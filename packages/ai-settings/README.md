@@ -7,13 +7,18 @@ MIT licensed. Styled with standard Tailwind / shadcn/ui tokens (`bg-background`,
 ## Features
 
 - **Provider order**: drag and drop via `@atlaskit/pragmatic-drag-and-drop` (lazy-loaded) plus keyboard Up / Down buttons.
-- **Per-provider on/off** and **model picker** (with suggested defaults and free-text model ids).
+- **Per-provider on/off** and **model picker** (`auto` by default, with a List button that loads live `/models` where CORS allows).
+- **Per-tier timeouts and retries**: first-byte wait (seconds) and retry count (0 to 5) under each provider row.
+- **Privacy per feature**: let the user choose `any`, `no-log` (skip services that may log prompts) or `local` (device/computer only) per feature, never looser than the app's floor.
+- **On-device model download rules**: Wi-Fi-only size threshold, largest model limit, and allow/block on phones. Downloads still require a user tap.
+- **Ollama Connect card**: opt-in card for running AI on this computer (`OLLAMA_ORIGINS=https://oriz.in`). Explains the browser's local-network prompt and never touches `localhost` before a Connect click.
 - **BYOK key fields**: Gemini, OpenRouter (with PKCE "Connect with OpenRouter" button), Groq, Cohere, Anthropic, and custom OpenAI-compatible URL. Shows a short notice that the key stays on this device and is sent only to that provider.
-- **Storage and sync**: settings and keys are stored plain in `localStorage` (`oz-ai:settings`) and synced plain to Firebase through `@chirag127/sync` (`store.connectSync(syncStore)`) when signed in.
+- **Storage and sync**: settings and keys are stored plain in `localStorage` (`oz-ai:settings`, schema 2 with automatic migration from schema 1) and synced plain to Firebase through `@chirag127/sync` (`store.connectSync(syncStore)`) when signed in.
 - **Local usage meter**: counts answers per provider per local day (`oz-ai:usage`).
+- **Import and export**: export settings as JSON (keys omitted unless "Include my keys" is checked); importing a file without keys preserves the keys already on the device.
 - **Once-per-device AI consent dialog**: shared across every app on the same origin (`oz-ai:consent`).
-- **`<AiAssist>` button**: streams an AI answer into the field next to it, asks for consent once per device, and supports `privacy="local"` for personal-data fields.
-- **Reset**: restores default order, switches and models, and clears keys and usage counts after confirmation.
+- **`<AiAssist>` button**: streams an AI answer into the field next to it, asks for consent once per device, and supports `privacy="no-log"` or `privacy="local"`.
+- **Reset**: restores default order, switches, models, timeouts, retries and rules, and clears keys and usage counts after confirmation.
 
 ## Install
 
@@ -31,8 +36,14 @@ import {
   AiSettingsPanel,
   createAiSettingsStore,
   createSettingsClient,
+  privacyFor,
 } from '@chirag127/ai-settings';
 import { useMemo, useState } from 'react';
+
+const FEATURES = [
+  { id: 'headline', label: 'Headline ideas' },
+  { id: 'notes', label: 'Private notes', floor: 'no-log' as const },
+];
 
 export function SettingsAndAssist() {
   const store = useMemo(() => createAiSettingsStore(), []);
@@ -48,11 +59,13 @@ export function SettingsAndAssist() {
           instruction="Suggest a short headline for this draft."
           value={headline}
           onFill={setHeadline}
+          privacy={privacyFor(store.get(), 'headline')}
         />
       </div>
 
       <AiSettingsPanel
         store={store}
+        features={FEATURES}
         openRouterCallbackUrl="https://oriz.in/settings/"
         webLLM={() => import('@mlc-ai/web-llm')}
       />

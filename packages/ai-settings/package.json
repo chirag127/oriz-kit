@@ -1,7 +1,7 @@
 {
   "name": "@chirag127/ai-settings",
-  "version": "0.1.0",
-  "description": "React AI settings panel for @chirag127/oz-ai: provider order (drag and drop plus keyboard), on/off, your own keys, model pick, local usage meter, once-per-device consent dialog and an AiAssist button.",
+  "version": "0.2.0",
+  "description": "Comprehensive React AI settings panel for @chirag127/oz-ai: provider order (drag and drop plus keyboard), on/off, live model lists, per-tier timeouts and retries, privacy per feature, on-device download rules, Ollama Connect card, BYOK keys, local usage meter, import/export JSON, consent dialog and AiAssist.",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,

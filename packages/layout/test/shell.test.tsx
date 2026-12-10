@@ -1,8 +1,20 @@
 // @vitest-environment happy-dom
 import * as React from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { type NavGroup, type PagefindModule, SearchPalette, SiteShell, ThemeToggle } from '../src/index.js';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  type NavGroup,
+  type PagefindModule,
+  preloadTooltips,
+  SearchPalette,
+  SiteShell,
+  ThemeToggle,
+} from '../src/index.js';
+
+// Tooltips load in their own chunk after hydration; load them up front so every test sees the wired triggers.
+beforeAll(async () => {
+  await preloadTooltips();
+});
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -231,6 +243,30 @@ describe('SiteShell, ThemeToggle and lazy SearchPalette', () => {
     expect(container.querySelector('main')?.textContent).toContain('Plain page');
   });
 
+  it('names the header search button by its visible label, so the Ctrl K hint never causes a name mismatch', async () => {
+    mockViewportWidth(1280);
+    await React.act(async () => {
+      root.render(
+        <SiteShell brand={{ name: 'Oriz' }} search={{ label: 'Search dev tools...' }}>
+          <p>Page</p>
+        </SiteShell>,
+      );
+    });
+
+    const button = container.querySelector<HTMLButtonElement>('header search button');
+    expect(button).not.toBeNull();
+    // axe label-content-name-mismatch (WCAG 2.5.3) applies to aria-label; the name comes from the content instead.
+    expect(button?.hasAttribute('aria-label')).toBe(false);
+    expect(button?.getAttribute('aria-keyshortcuts')).toBe('Control+K Meta+K');
+    // The label stays in the accessible name on phones too (screen-reader only below md).
+    const label = button?.querySelector('[data-slot="search-label"]');
+    expect(label?.textContent).toBe('Search dev tools...');
+    expect(label?.className).toContain('sr-only');
+    expect(label?.className).toContain('md:not-sr-only');
+    // The shortcut hint is visual only.
+    expect(button?.querySelector('kbd')?.closest('[aria-hidden="true"]')).not.toBeNull();
+  });
+
   it('loads Pagefind lazily on Ctrl+K, queries debouncedSearch, and navigates on selection', async () => {
     mockViewportWidth(1280);
     const debouncedSearch = vi.fn(async (q: string) => ({
@@ -297,6 +333,265 @@ describe('SiteShell, ThemeToggle and lazy SearchPalette', () => {
       item?.click();
     });
     expect(onNavigate).toHaveBeenCalledWith('/pdf/merge/');
+  });
+
+  describe('collapsible desktop sidebar', () => {
+    const NAV = {
+      label: 'Tools',
+      items: [{ title: 'Home', href: '/' }],
+      groups: GROUPS,
+      bottomItems: [{ title: 'Help', href: '/help/' }],
+    };
+
+    async function renderShell(props: Partial<React.ComponentProps<typeof SiteShell>> = {}): Promise<void> {
+      mockViewportWidth(1280);
+      await React.act(async () => {
+        root.render(
+          <SiteShell brand={{ name: 'Oriz' }} nav={NAV} currentPath="/pdf/merge/" search={false} {...props}>
+            <p>Page</p>
+          </SiteShell>,
+        );
+      });
+    }
+
+    function sidebar(): HTMLElement {
+      const el = container.querySelector<HTMLElement>('aside[data-slot="site-sidebar"]');
+      if (!el) throw new Error('sidebar not rendered');
+      return el;
+    }
+
+    function toggleButton(): HTMLButtonElement | null {
+      return container.querySelector<HTMLButtonElement>(
+        'aside button[aria-label="Collapse sidebar"], aside button[aria-label="Expand sidebar"]',
+      );
+    }
+
+    async function wait(ms: number): Promise<void> {
+      await React.act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, ms));
+      });
+    }
+
+    function expectNoStickyOrFixed(): void {
+      for (const el of Array.from(container.querySelectorAll<HTMLElement>('[class]'))) {
+        const classes = el.className.split(/\s+/);
+        expect(classes).not.toContain('sticky');
+        expect(classes).not.toContain('fixed');
+        expect(classes).not.toContain('h-svh');
+        expect(classes.some((c) => c.startsWith('top-'))).toBe(false);
+      }
+    }
+
+    it('collapses and expands from the toggle and sets aria-expanded, aria-controls and data-state', async () => {
+      await renderShell();
+
+      const aside = sidebar();
+      const button = toggleButton();
+      expect(aside.getAttribute('data-state')).toBe('expanded');
+      expect(aside.className).toContain('w-64');
+      expect(button?.getAttribute('aria-label')).toBe('Collapse sidebar');
+      expect(button?.getAttribute('aria-expanded')).toBe('true');
+      expect(button?.getAttribute('aria-controls')).toBe(aside.id);
+      expect(aside.id).not.toBe('');
+
+      await React.act(async () => {
+        button?.click();
+      });
+      expect(aside.getAttribute('data-state')).toBe('collapsed');
+      expect(aside.className).toContain('w-14');
+      expect(aside.className).not.toContain('w-64');
+      expect(button?.getAttribute('aria-label')).toBe('Expand sidebar');
+      expect(button?.getAttribute('aria-expanded')).toBe('false');
+      // Icons only: labels stay as accessible names but are visually hidden, group items are hidden.
+      const home = aside.querySelector('a[href="/"]');
+      expect(home?.querySelector('.sr-only')?.textContent).toBe('Home');
+      expect(aside.querySelector('[data-slot="collapsible-content"]')?.className).toContain('hidden');
+      expectNoStickyOrFixed();
+
+      await React.act(async () => {
+        button?.click();
+      });
+      expect(aside.getAttribute('data-state')).toBe('expanded');
+      expect(button?.getAttribute('aria-expanded')).toBe('true');
+      expect(home?.querySelector('.sr-only')).toBeNull();
+    });
+
+    it('persists the collapsed state to localStorage and restores it on a new render', async () => {
+      await renderShell();
+      expect(window.localStorage.getItem('oriz:sidebar-collapsed')).toBeNull();
+
+      await React.act(async () => {
+        toggleButton()?.click();
+      });
+      expect(window.localStorage.getItem('oriz:sidebar-collapsed')).toBe('true');
+
+      // A fresh mount reads the stored value after mount.
+      await React.act(async () => {
+        root.unmount();
+      });
+      root = createRoot(container);
+      await renderShell();
+      expect(sidebar().getAttribute('data-state')).toBe('collapsed');
+
+      await React.act(async () => {
+        toggleButton()?.click();
+      });
+      expect(window.localStorage.getItem('oriz:sidebar-collapsed')).toBe('false');
+    });
+
+    it('survives storage that throws, honours defaultSidebarCollapsed and hides the toggle when not collapsible', async () => {
+      vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+        throw new Error('blocked');
+      });
+      vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+        throw new Error('blocked');
+      });
+      await renderShell({ defaultSidebarCollapsed: true });
+      expect(sidebar().getAttribute('data-state')).toBe('collapsed');
+      await React.act(async () => {
+        toggleButton()?.click();
+      });
+      expect(sidebar().getAttribute('data-state')).toBe('expanded');
+
+      vi.restoreAllMocks();
+      window.localStorage.setItem('oriz:sidebar-collapsed', 'true');
+      await renderShell({ collapsible: false });
+      expect(toggleButton()).toBeNull();
+      expect(sidebar().getAttribute('data-state')).toBe('expanded');
+      expect(sidebar().className).toContain('w-64');
+    });
+
+    it('peeks open on hover after the intent delay without reflowing the content, and closes on mouseleave', async () => {
+      window.localStorage.setItem('oriz:sidebar-collapsed', 'true');
+      await renderShell();
+      const aside = sidebar();
+      const panel = aside.querySelector<HTMLElement>('[data-slot="site-sidebar-panel"]');
+      expect(aside.getAttribute('data-state')).toBe('collapsed');
+      expect(aside.hasAttribute('data-peek')).toBe(false);
+
+      await React.act(async () => {
+        aside.dispatchEvent(new MouseEvent('mouseenter'));
+      });
+      await wait(60);
+      expect(aside.hasAttribute('data-peek')).toBe(false);
+      await wait(150);
+      expect(aside.getAttribute('data-peek')).toBe('true');
+      // The aside keeps its rail footprint; the expanded panel overlays the content.
+      expect(aside.className).toContain('w-14');
+      expect(aside.className).toContain('relative');
+      expect(panel?.className).toContain('absolute');
+      expect(panel?.className).toContain('w-64');
+      expect(aside.querySelector('a[href="/"] .sr-only')).toBeNull();
+      expectNoStickyOrFixed();
+
+      await React.act(async () => {
+        aside.dispatchEvent(new MouseEvent('mouseleave'));
+      });
+      expect(aside.hasAttribute('data-peek')).toBe(false);
+      expect(panel?.className).not.toContain('absolute');
+
+      // A quick pass (leave before the delay) never peeks.
+      await React.act(async () => {
+        aside.dispatchEvent(new MouseEvent('mouseenter'));
+      });
+      await React.act(async () => {
+        aside.dispatchEvent(new MouseEvent('mouseleave'));
+      });
+      await wait(200);
+      expect(aside.hasAttribute('data-peek')).toBe(false);
+    });
+
+    it('peeks open on keyboard focus within and closes when focus leaves or on Escape', async () => {
+      window.localStorage.setItem('oriz:sidebar-collapsed', 'true');
+      await renderShell();
+      const aside = sidebar();
+      const link = aside.querySelector<HTMLAnchorElement>('a[href="/"]');
+      const help = aside.querySelector<HTMLAnchorElement>('a[href="/help/"]');
+
+      await React.act(async () => {
+        link?.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+      });
+      expect(aside.getAttribute('data-peek')).toBe('true');
+
+      // Moving focus inside the sidebar keeps it open.
+      await React.act(async () => {
+        link?.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: help }));
+      });
+      expect(aside.getAttribute('data-peek')).toBe('true');
+
+      await React.act(async () => {
+        help?.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: document.body }));
+      });
+      expect(aside.hasAttribute('data-peek')).toBe(false);
+
+      await React.act(async () => {
+        link?.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+      });
+      expect(aside.getAttribute('data-peek')).toBe('true');
+      await React.act(async () => {
+        link?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      });
+      expect(aside.hasAttribute('data-peek')).toBe(false);
+    });
+
+    it('wires Base UI tooltips on rail links and group triggers only while collapsed, and on header icon buttons', async () => {
+      await renderShell();
+      const aside = sidebar();
+      const home = aside.querySelector<HTMLAnchorElement>('a[href="/"]');
+      const groupTrigger = aside.querySelector<HTMLButtonElement>(
+        `button[aria-expanded]:not([aria-controls="${aside.id}"])`,
+      );
+
+      // Expanded: the trigger wiring is present but disabled.
+      expect(home?.hasAttribute('data-trigger-disabled')).toBe(true);
+      expect(home?.hasAttribute('data-base-ui-tooltip-trigger')).toBe(false);
+
+      await React.act(async () => {
+        toggleButton()?.click();
+      });
+      // Collapsed: live tooltip triggers that keep their accessible names.
+      expect(home?.hasAttribute('data-base-ui-tooltip-trigger')).toBe(true);
+      expect(home?.hasAttribute('data-trigger-disabled')).toBe(false);
+      expect(home?.querySelector('.sr-only')?.textContent).toBe('Home');
+      // The first-letter fallback icon is decorative.
+      expect(home?.querySelector('[aria-hidden="true"]')?.textContent).toBe('H');
+      expect(groupTrigger?.hasAttribute('data-base-ui-tooltip-trigger')).toBe(true);
+      expect(groupTrigger?.textContent).toContain('PDF');
+      // The link is still the same element (no remount) and still a link.
+      expect(aside.querySelector('a[href="/"]')).toBe(home);
+
+      // Header icon buttons carry label tooltips.
+      const gear = container.querySelector('header a[href="https://oriz.in/settings/"]');
+      expect(gear?.hasAttribute('data-base-ui-tooltip-trigger')).toBe(true);
+      const theme = container.querySelector('header button[aria-label^="Switch to"]');
+      expect(theme?.hasAttribute('data-base-ui-tooltip-trigger')).toBe(true);
+      expect(
+        container.querySelector('header button[aria-label="Open menu"]')?.hasAttribute('data-base-ui-tooltip-trigger'),
+      ).toBe(true);
+    });
+
+    it('uses reduced-motion safe classes and ships a prefers-reduced-motion rule', async () => {
+      await renderShell();
+      const aside = sidebar();
+      expect(aside.className).toContain('transition-[width]');
+      expect(aside.className).toContain('duration-200');
+      expect(aside.className).toContain('motion-reduce:transition-none');
+      const chevron = aside.querySelector('[data-slot="collapsible-trigger"] svg');
+      expect(chevron?.getAttribute('class')).toContain('group-data-[state=open]/collapsible:rotate-90');
+      expect(chevron?.getAttribute('class')).toContain('motion-reduce:transition-none');
+      for (const link of Array.from(aside.querySelectorAll('a'))) {
+        expect(link.className).toContain('motion-reduce:transition-none');
+        expect(link.className).toContain('hover:bg-sidebar-accent');
+        expect(link.className).toContain('focus-visible:bg-sidebar-accent');
+      }
+
+      const { readFileSync } = await import('node:fs');
+      const { join } = await import('node:path');
+      const css = readFileSync(join(process.cwd(), 'src', 'theme.css'), 'utf8');
+      expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)/);
+      expect(css).toContain('[data-slot="site-sidebar"]');
+      expect(css).toContain('[data-slot="tooltip-content"]');
+    });
   });
 
   it('toggles dark class and persists to localStorage', async () => {

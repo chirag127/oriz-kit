@@ -1,6 +1,6 @@
 'use client';
 
-import { type AiClient, type AiClientOptions, createAiClient } from '@chirag127/oz-ai';
+import { type AiClient, type AiClientOptions, type ChainConfig, createAiClient } from '@chirag127/oz-ai';
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import {
   AI_CONSENT_EVENT,
@@ -23,26 +23,36 @@ export function useAiSettings(store: AiSettingsStore): AiSettings {
  */
 export function createSettingsClient(
   store: AiSettingsStore,
-  opts: Omit<AiClientOptions, 'order' | 'enabled' | 'keys' | 'models' | 'customUrl'> = {},
+  opts: Omit<
+    AiClientOptions,
+    'order' | 'enabled' | 'keys' | 'models' | 'customUrl' | 'ollamaUrl' | 'timeouts' | 'retries'
+  > = {},
 ): AiClient & { dispose(): void } {
-  const s = store.get();
-  const client = createAiClient({
-    ...opts,
+  const chainOf = (s: AiSettings): ChainConfig => ({
     order: s.order,
     enabled: s.enabled,
     keys: s.keys,
     models: s.models,
     customUrl: s.customUrl,
+    ollamaUrl: s.ollamaUrl || undefined,
+    timeouts: s.timeouts,
+    retries: s.retries,
+  });
+  const client = createAiClient({
+    ...opts,
+    ...chainOf(store.get()),
     onAnswer: (p) => {
       store.recordUsage(p);
       opts.onAnswer?.(p);
     },
   });
-  const stop = store.subscribe(() => {
-    const n = store.get();
-    client.configure({ order: n.order, enabled: n.enabled, keys: n.keys, models: n.models, customUrl: n.customUrl });
+  // The English setting applies per request, so it follows the store without recreating the client.
+  const chat = client.chat.bind(client);
+  const stop = store.subscribe(() => client.configure(chainOf(store.get())));
+  return Object.assign(client, {
+    chat: (req: Parameters<AiClient['chat']>[0]) => chat({ english: store.get().english, ...req }),
+    dispose: stop,
   });
-  return Object.assign(client, { dispose: stop });
 }
 
 export interface UseAiConsent {

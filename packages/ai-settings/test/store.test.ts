@@ -65,7 +65,7 @@ describe('parseSettings', () => {
       customUrl: 5,
     });
     expect(s.order[0]).toBe('groq');
-    expect(s.order).toHaveLength(12);
+    expect(s.order).toHaveLength(19);
     expect(s.enabled).toEqual({ groq: true });
     expect(s.keys).toEqual({ groq: 'k' });
     expect(s.models).toEqual({ groq: 'm' });
@@ -93,7 +93,7 @@ describe('createAiSettingsStore', () => {
     store.recordUsage('groq');
     store.reset();
     expect(store.get().keys).toEqual({});
-    expect(store.get().order[0]).toBe('pollinations');
+    expect(store.get().order[0]).toBe('g4f');
     expect(store.usageOn()).toEqual({});
   });
 

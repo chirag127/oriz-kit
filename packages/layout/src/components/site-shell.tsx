@@ -1,12 +1,16 @@
 'use client';
 
+import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import * as React from 'react';
 import { useIsMobile } from '../hooks/use-mobile.js';
+import { useSidebarRail } from '../hooks/use-sidebar-rail.js';
 import { cn } from '../lib/utils.js';
 import type { LinkComponent } from '../link.js';
 import { type Crumb, hasNavLinks, type NavItem, ORIZ_SECTIONS, ORIZ_SETTINGS_HREF, type SiteNav } from '../nav.js';
 import type { PagefindModule } from '../search/pagefind.js';
+import { Button } from '../ui/button.js';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '../ui/sheet.js';
+import { LabelTooltip } from './label-tooltip.js';
 import { SearchPalette } from './search-palette.js';
 import { SidebarNav } from './sidebar-nav.js';
 import { SiteBreadcrumbs } from './site-breadcrumbs.js';
@@ -47,6 +51,10 @@ export interface SiteShellProps {
   sidebarHeader?: React.ReactNode;
   /** Content below the sidebar nav (desktop sidebar and phone drawer). */
   sidebarFooter?: React.ReactNode;
+  /** Allow collapsing the desktop sidebar to an icon rail (default `true`). */
+  collapsible?: boolean;
+  /** Initial desktop sidebar state before `localStorage` is read on mount (default `false`, expanded). */
+  defaultSidebarCollapsed?: boolean;
   /** Current page pathname (e.g. from `usePathname()`). */
   currentPath?: string;
   /** Breadcrumb trail rendered above the main content. */
@@ -83,7 +91,7 @@ function collectFallbackItems(nav: SiteNav | undefined, sections: readonly NavIt
 }
 
 /**
- * Site shell: a full-width header with the global sections, a left sidebar with the current app's grouped
+ * Site shell: a full-width header with the global sections, a collapsible left sidebar with the current app's grouped
  * navigation (a drawer on phones), breadcrumbs, a centered content column and a footer.
  * Nothing is sticky or fixed: the header and the sidebar scroll away with the page.
  */
@@ -95,6 +103,8 @@ export function SiteShell({
   headerActions,
   sidebarHeader,
   sidebarFooter,
+  collapsible = true,
+  defaultSidebarCollapsed = false,
   currentPath = '/',
   breadcrumbs = [],
   footer,
@@ -107,7 +117,13 @@ export function SiteShell({
 }: SiteShellProps) {
   const [drawerOpen, setDrawerOpen] = React.useState(false);
   const [searchOpen, setSearchOpen] = React.useState(false);
+  const sidebarId = React.useId();
+  const sidebarRef = React.useRef<HTMLElement | null>(null);
   const isMobile = useIsMobile();
+  const { collapsed, peek, toggle } = useSidebarRail(sidebarRef, {
+    collapsible,
+    defaultCollapsed: defaultSidebarCollapsed,
+  });
 
   // The drawer is for phones only; close it when the window grows to the desktop layout.
   React.useEffect(() => {
@@ -120,6 +136,9 @@ export function SiteShell({
   const searchEnabled = search !== false && search.enabled !== false;
   const searchConfig = search === false ? undefined : search;
   const fallbackItems = React.useMemo(() => collectFallbackItems(nav, sections), [nav, sections]);
+  const peeking = collapsed && peek;
+  const rail = collapsed && !peek;
+  const toggleLabel = collapsed ? 'Expand sidebar' : 'Collapse sidebar';
 
   return (
     <div className="flex min-h-svh flex-col">
@@ -147,12 +166,55 @@ export function SiteShell({
       <div className="flex w-full flex-1">
         {hasSidebar && nav && (
           <aside
+            ref={sidebarRef}
+            id={sidebarId}
             data-slot="site-sidebar"
-            className="hidden w-64 shrink-0 border-r bg-sidebar text-sidebar-foreground lg:block"
+            data-state={collapsed ? 'collapsed' : 'expanded'}
+            data-peek={peeking ? 'true' : undefined}
+            className={cn(
+              'relative hidden shrink-0 border-r bg-sidebar text-sidebar-foreground transition-[width] duration-200 ease-out motion-reduce:transition-none lg:block',
+              collapsed ? 'w-14' : 'w-64',
+            )}
           >
-            {sidebarHeader && <div className="p-2">{sidebarHeader}</div>}
-            <SidebarNav nav={nav} currentPath={currentPath} linkComponent={linkComponent} />
-            {sidebarFooter && <div className="p-2">{sidebarFooter}</div>}
+            <div
+              data-slot="site-sidebar-panel"
+              className={cn(
+                peeking
+                  ? 'absolute inset-0 right-auto bottom-auto z-30 min-h-full w-64 border-r border-sidebar-border bg-sidebar text-sidebar-foreground shadow-lg transition-[width,box-shadow] duration-200 ease-out motion-reduce:transition-none'
+                  : 'w-full',
+              )}
+            >
+              {collapsible && (
+                <div className={cn('flex items-center px-2 pt-2', rail ? 'justify-center' : 'justify-end')}>
+                  <LabelTooltip label={toggleLabel} side="right" delay={rail ? 0 : 300}>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      onClick={toggle}
+                      aria-label={toggleLabel}
+                      aria-expanded={!collapsed}
+                      aria-controls={sidebarId}
+                      className="text-sidebar-foreground/80 transition-colors duration-150 ease-out hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:bg-sidebar-accent focus-visible:text-sidebar-accent-foreground motion-reduce:transition-none"
+                    >
+                      {collapsed ? (
+                        <PanelLeftOpen className="size-4" aria-hidden="true" />
+                      ) : (
+                        <PanelLeftClose className="size-4" aria-hidden="true" />
+                      )}
+                    </Button>
+                  </LabelTooltip>
+                </div>
+              )}
+              {sidebarHeader && <div className={cn('p-2', rail && 'hidden')}>{sidebarHeader}</div>}
+              <SidebarNav
+                nav={nav}
+                currentPath={currentPath}
+                collapsed={collapsible ? rail : undefined}
+                linkComponent={linkComponent}
+              />
+              {sidebarFooter && <div className={cn('p-2', rail && 'hidden')}>{sidebarFooter}</div>}
+            </div>
           </aside>
         )}
 

@@ -1,6 +1,15 @@
 export { AiAssist, type AiAssistProps } from './ai-assist.js';
 export { AI_CONSENT_TEXT, AiConsentDialog, type AiConsentDialogProps } from './consent-dialog.js';
 export { createSettingsClient, type UseAiConsent, useAiConsent, useAiSettings } from './hooks.js';
+export {
+  type AiFeature,
+  DownloadRulesSection,
+  ImportExportSection,
+  OllamaCard,
+  type OllamaCardProps,
+  PRIVACY_LABELS,
+  PrivacySection,
+} from './sections.js';
 export { AiSettingsPanel, type AiSettingsPanelProps, PANEL_PROVIDERS, WEBLLM_DEFAULT_BYTES } from './settings-panel.js';
 export {
   AI_CONSENT_EVENT,
@@ -10,20 +19,34 @@ export {
   type AiSettingsStore,
   type AiSettingsStoreOptions,
   CONSENT_KEY,
+  checkDownload,
   clearAiConsent,
   createAiSettingsStore,
   DAILY_LIMITS,
+  DEFAULT_DOWNLOAD_RULES,
+  type DownloadCheck,
+  type DownloadEnv,
+  type DownloadRules,
   defaultSettings,
+  exportSettings,
   hasAiConsent,
+  isPrivacy,
   localDay,
+  migrateOrder,
   moveBy,
   moveTo,
   parseSettings,
+  parseSettingsImport,
+  privacyFor,
   readAiConsent,
+  readDownloadEnv,
+  SETTINGS_EXPORT_FORMAT,
   SETTINGS_KEY,
+  SETTINGS_SCHEMA,
   type SettingsPatch,
   type SettingsSync,
   SYNC_KEY,
+  strictestPrivacy,
   USAGE_KEY,
   writeAiConsent,
 } from './store.js';

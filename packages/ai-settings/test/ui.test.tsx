@@ -35,7 +35,7 @@ describe('AiSettingsPanel', () => {
   it('lists providers in order and hides Puter by default', async () => {
     const store = createAiSettingsStore({ storage: window.localStorage });
     await render(<AiSettingsPanel store={store} />);
-    expect(rows()[0]).toBe('pollinations');
+    expect(rows()[0]).toBe('g4f');
     expect(rows()).not.toContain('puter');
     expect(container.textContent).toContain('Your key stays on this device and is sent only to that provider.');
   });
@@ -44,8 +44,9 @@ describe('AiSettingsPanel', () => {
     const store = createAiSettingsStore({ storage: window.localStorage });
     await render(<AiSettingsPanel store={store} />);
     await click(container.querySelector('[aria-label="Move Chrome built-in AI up"]'));
-    expect(rows().slice(0, 2)).toEqual(['chrome-ai', 'pollinations']);
-    expect(store.get().order.slice(0, 2)).toEqual(['chrome-ai', 'pollinations']);
+    const at = rows().indexOf('chrome-ai');
+    expect(rows()[at + 1]).toBe('grexlabs');
+    expect(store.get().order.indexOf('chrome-ai')).toBeLessThan(store.get().order.indexOf('grexlabs'));
   });
 
   it('saves a key and a model, and toggles a provider', async () => {
@@ -95,6 +96,101 @@ describe('createSettingsClient', () => {
     store.update({ keys: { groq: 'k' } });
     expect(client.providers).toContain('groq');
     client.dispose();
+  });
+
+  it('passes timeouts, retries, Ollama URL and the English switch to the client', async () => {
+    const store = createAiSettingsStore({ storage: window.localStorage });
+    const bodies: Array<Record<string, unknown>> = [];
+    const urls: string[] = [];
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      urls.push(String(input));
+      bodies.push(JSON.parse(String(init?.body ?? '{}')));
+      return new Response(`data: ${JSON.stringify({ choices: [{ delta: { content: 'ok' } }] })}\n\ndata: [DONE]\n\n`, {
+        headers: { 'content-type': 'text/event-stream' },
+      });
+    }) as unknown as typeof fetch;
+    store.update({
+      enabled: { g4f: false, 'g4f-oss': false, 'g4f-nvidia': false, 'g4f-groq': false, 'g4f-community': false },
+      english: false,
+      retries: { pollinations: 0 },
+    });
+    const client = createSettingsClient(store, { storage: null, fetch: fetchMock });
+    expect(await client.chat({ messages: [{ role: 'user', content: 'hi' }] }).text).toBe('ok');
+    expect(urls[0]).toBe('https://text.pollinations.ai/openai');
+    expect(bodies[0]?.messages).toHaveLength(1);
+    store.update({ english: true });
+    await client.chat({ messages: [{ role: 'user', content: 'hi' }] }).text;
+    expect(bodies[1]?.messages).toHaveLength(2);
+    client.dispose();
+  });
+});
+
+describe('AiSettingsPanel sections', () => {
+  it('Ollama Connect probes only after a click and turns the tier on', async () => {
+    const store = createAiSettingsStore({ storage: window.localStorage });
+    const probe = vi.fn(async () => ({ ok: true, url: 'http://localhost:11434', models: ['llama3.2:1b'] }));
+    await render(<AiSettingsPanel store={store} probeOllama={probe} />);
+    const card = container.querySelector('[data-slot="ollama-card"]');
+    expect(card?.textContent).toContain('OLLAMA_ORIGINS=https://oriz.in');
+    expect(probe).not.toHaveBeenCalled();
+    await click([...(card?.querySelectorAll('button') ?? [])].find((b) => b.textContent === 'Connect'));
+    await vi.waitFor(() => expect(card?.querySelector('[role=status]')?.textContent).toContain('llama3.2:1b'));
+    expect(probe).toHaveBeenCalledTimes(1);
+    expect(store.get().enabled.ollama).toBe(true);
+    expect(store.get().models.ollama).toBe('llama3.2:1b');
+  });
+
+  it('shows privacy per feature and never offers a level looser than the floor', async () => {
+    const store = createAiSettingsStore({ storage: window.localStorage });
+    await render(
+      <AiSettingsPanel
+        store={store}
+        features={[
+          { id: 'headline', label: 'Headline ideas' },
+          { id: 'notes', label: 'Private notes', floor: 'no-log' },
+        ]}
+      />,
+    );
+    const notes = container.querySelector('[data-feature="notes"] select') as HTMLSelectElement | null;
+    expect(notes?.value).toBe('no-log');
+    expect(notes?.querySelector('option[value="any"]')?.hasAttribute('disabled')).toBe(true);
+    const headline = container.querySelector('[data-feature="headline"] select') as HTMLSelectElement | null;
+    await React.act(async () => {
+      if (headline) headline.value = 'local';
+      headline?.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    expect(store.get().featurePrivacy.headline).toBe('local');
+  });
+
+  it('loads a live model list on demand and offers auto', async () => {
+    const store = createAiSettingsStore({ storage: window.localStorage });
+    const loadModels = vi.fn(async () => ['auto:free', 'llama:free']);
+    await render(<AiSettingsPanel store={store} loadModels={loadModels} />);
+    const row = container.querySelector('li[data-provider="grexlabs"]');
+    expect(loadModels).not.toHaveBeenCalled();
+    await click(row?.querySelector('[aria-label="Load models for GrexLabs"]'));
+    await vi.waitFor(() => expect(row?.textContent).toContain('2 models found.'));
+    const values = [...(row?.querySelectorAll('datalist option') ?? [])].map((o) => o.getAttribute('value'));
+    expect(values).toEqual(['auto', 'auto:free', 'llama:free']);
+  });
+
+  it('has timeout and retry fields per tier, import, export and the English switch', async () => {
+    const store = createAiSettingsStore({ storage: window.localStorage });
+    await render(<AiSettingsPanel store={store} />);
+    const row = container.querySelector('li[data-provider="g4f"]');
+    const [timeout, retries] = [...(row?.querySelectorAll('details input') ?? [])] as HTMLInputElement[];
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+    await React.act(async () => {
+      setter?.call(timeout, '8');
+      timeout?.dispatchEvent(new Event('input', { bubbles: true }));
+      setter?.call(retries, '0');
+      retries?.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(store.get().timeouts.g4f).toBe(8000);
+    expect(store.get().retries.g4f).toBe(0);
+    expect(container.textContent).toContain('Export settings');
+    expect(container.textContent).toContain('Import settings');
+    expect(container.textContent).toContain('Ask AI to answer in English');
   });
 });
 

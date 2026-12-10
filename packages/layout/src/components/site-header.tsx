@@ -6,6 +6,7 @@ import { cn } from '../lib/utils.js';
 import type { LinkComponent } from '../link.js';
 import { isActiveHref, isSectionActive, type NavItem } from '../nav.js';
 import { Button, buttonVariants } from '../ui/button.js';
+import { LabelTooltip } from './label-tooltip.js';
 import { ThemeToggle } from './theme-toggle.js';
 
 export interface SiteBrand {
@@ -55,23 +56,25 @@ export function SiteHeader({
     <header className={cn('w-full shrink-0 border-b bg-background', className)}>
       <div className="flex h-14 w-full items-center gap-2 px-3 sm:px-4">
         {onMenuOpen && (
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            onClick={onMenuOpen}
-            aria-label="Open menu"
-            aria-haspopup="dialog"
-            aria-expanded={menuOpen}
-            className="size-8 lg:hidden"
-          >
-            <Menu aria-hidden="true" />
-          </Button>
+          <LabelTooltip label="Open menu" side="bottom">
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={onMenuOpen}
+              aria-label="Open menu"
+              aria-haspopup="dialog"
+              aria-expanded={menuOpen}
+              className="size-8 focus-visible:bg-accent focus-visible:text-accent-foreground motion-reduce:transition-none lg:hidden"
+            >
+              <Menu aria-hidden="true" />
+            </Button>
+          </LabelTooltip>
         )}
 
         <Link
           href={brand.href ?? '/'}
-          className="inline-flex shrink-0 items-center gap-2 rounded-md px-1 text-sm font-semibold tracking-tight text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="inline-flex h-8 shrink-0 items-center gap-2 rounded-md px-1.5 text-sm font-semibold tracking-tight text-foreground transition-colors duration-150 ease-out hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
         >
           {brand.icon}
           <span>{brand.name}</span>
@@ -88,8 +91,8 @@ export function SiteHeader({
                   href={item.href}
                   aria-current={exact ? 'page' : undefined}
                   className={cn(
-                    'inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground [&>svg]:size-4',
-                    active ? 'bg-accent text-foreground' : 'text-muted-foreground',
+                    'inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium transition-colors duration-150 ease-out hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none [&>svg]:size-4',
+                    active ? 'bg-accent text-accent-foreground' : 'text-muted-foreground',
                   )}
                 >
                   {item.icon}
@@ -103,34 +106,45 @@ export function SiteHeader({
         <div className="ml-auto flex items-center gap-1">
           {onSearchOpen && (
             <search className="flex items-center">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={onSearchOpen}
-                aria-label={searchLabel}
-                aria-keyshortcuts="Control+K Meta+K"
-                className="h-9 w-9 justify-center px-0 text-muted-foreground md:w-56 md:justify-between md:px-3"
-              >
-                <span className="flex items-center gap-2 truncate">
-                  <Search className="size-4 shrink-0" aria-hidden="true" />
-                  <span className="hidden truncate md:inline">{searchLabel}</span>
-                </span>
-                <kbd className="pointer-events-none hidden rounded border bg-muted px-1.5 py-0.5 font-mono text-[11px] font-medium text-muted-foreground md:inline-block">
-                  Ctrl K
-                </kbd>
-              </Button>
+              <LabelTooltip label={searchLabel} side="bottom" contentClassName="md:hidden">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={onSearchOpen}
+                  aria-keyshortcuts="Control+K Meta+K"
+                  className="h-9 w-9 justify-center px-0 text-muted-foreground focus-visible:bg-accent focus-visible:text-accent-foreground motion-reduce:transition-none md:w-56 md:justify-between md:px-3"
+                >
+                  <span className="flex items-center gap-2 truncate">
+                    <Search className="size-4 shrink-0" aria-hidden="true" />
+                    {/* The visible label names the button (no aria-label), so axe label-content-name-mismatch passes. */}
+                    <span data-slot="search-label" className="sr-only truncate md:not-sr-only">
+                      {searchLabel}
+                    </span>
+                  </span>
+                  <span aria-hidden="true" className="hidden md:inline-flex">
+                    <kbd className="pointer-events-none rounded border bg-muted px-1.5 py-0.5 font-mono text-[11px] font-medium text-muted-foreground">
+                      Ctrl K
+                    </kbd>
+                  </span>
+                </Button>
+              </LabelTooltip>
             </search>
           )}
           {actions}
           {settingsHref && (
-            <Link
-              href={settingsHref}
-              aria-current={isActiveHref(settingsHref, currentPath) ? 'page' : undefined}
-              className={cn(buttonVariants({ variant: 'ghost', size: 'icon' }))}
-            >
-              <Settings className="size-4" aria-hidden="true" />
-              <span className="sr-only">Settings</span>
-            </Link>
+            <LabelTooltip label="Settings" side="bottom">
+              <Link
+                href={settingsHref}
+                aria-current={isActiveHref(settingsHref, currentPath) ? 'page' : undefined}
+                className={cn(
+                  buttonVariants({ variant: 'ghost', size: 'icon' }),
+                  'focus-visible:bg-accent focus-visible:text-accent-foreground motion-reduce:transition-none',
+                )}
+              >
+                <Settings className="size-4" aria-hidden="true" />
+                <span className="sr-only">Settings</span>
+              </Link>
+            </LabelTooltip>
           )}
           {showThemeToggle && <ThemeToggle />}
         </div>

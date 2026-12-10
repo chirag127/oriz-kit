@@ -1,6 +1,6 @@
 {
   "name": "@chirag127/layout",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "shadcn/ui site shell for Next.js static sites: non-sticky header with global sections, grouped app sidebar with a phone drawer, breadcrumbs, footer, theme toggle and a lazy Pagefind Ctrl+K search.",
   "license": "MIT",
   "type": "module",
@@ -45,6 +45,7 @@
     "react-dom": "^19.3.0"
   },
   "dependencies": {
+    "@base-ui/react": "1.9.0",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "cmdk": "1.1.1",
