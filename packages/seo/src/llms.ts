@@ -56,11 +56,18 @@ export function buildLlmsTxt(doc: LlmsDocument): string {
   return `${lines.join('\n')}\n`;
 }
 
-/**
- * Returns a plain-text HTTP Response suitable for an Astro `src/pages/llms.txt.ts` route.
- */
+/** Returns a plain-text `Response` holding the `llms.txt` document. */
 export function createLlmsTxtResponse(doc: LlmsDocument): Response {
   return new Response(buildLlmsTxt(doc), {
     headers: { 'Content-Type': 'text/plain; charset=utf-8' },
   });
+}
+
+/**
+ * Returns a `GET` handler for `app/llms.txt/route.ts`. Next.js reads route segment config only from
+ * the route file itself, so that file must also contain `export const dynamic = 'force-static'`;
+ * with `output: 'export'` the handler then runs once at build time and writes `llms.txt`.
+ */
+export function createLlmsTxtHandler(doc: LlmsDocument): () => Response {
+  return () => createLlmsTxtResponse(doc);
 }

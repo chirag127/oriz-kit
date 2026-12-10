@@ -1,13 +1,22 @@
 export interface SeoSiteConfig {
   readonly name: string;
+  /** Base URL of the site, for example `https://oriz.in` or `https://oriz.in/pdf/` for a folder app. */
   readonly url: string;
   readonly tagline?: string;
+  /** Default description for pages that set none (falls back to `tagline`). */
+  readonly description?: string;
   readonly locale?: string;
+  /** Default Open Graph image, resolved against `url`. Defaults to `og-default.png`. */
   readonly defaultOgImage?: string;
+  /** Organization logo, resolved against `url`. Defaults to `pwa-512.png`. */
   readonly logoPath?: string;
+  /** Twitter / X handle, with or without the leading `@`. */
+  readonly twitterHandle?: string;
 }
 
 export type JsonLdObject = Readonly<Record<string, unknown>>;
+
+export type TrailingSlash = 'always' | 'never' | 'preserve';
 
 export interface SeoPageInput {
   readonly title: string;
@@ -17,7 +26,7 @@ export interface SeoPageInput {
   readonly type?: 'website' | 'article';
   readonly noindex?: boolean;
   readonly includeOrganization?: boolean;
-  readonly trailingSlash?: 'always' | 'never' | 'preserve';
+  readonly trailingSlash?: TrailingSlash;
   readonly jsonLd?: readonly JsonLdObject[];
 }
 
@@ -33,10 +42,21 @@ export interface ResolvedSeoMeta {
   readonly jsonLd: readonly JsonLdObject[];
 }
 
-export function normalizePathname(
-  pathname: string,
-  trailingSlash: 'always' | 'never' | 'preserve' = 'preserve',
-): string {
+/**
+ * Returns the site URL as a base for relative paths: no query or hash, and a trailing slash on the
+ * path, so `new URL('favicon.ico', base)` stays inside a folder app such as `https://oriz.in/pdf/`.
+ */
+export function toSiteBase(siteUrl: string | URL): URL {
+  const base = new URL(siteUrl instanceof URL ? siteUrl.href : siteUrl);
+  base.hash = '';
+  base.search = '';
+  if (!base.pathname.endsWith('/')) {
+    base.pathname = `${base.pathname}/`;
+  }
+  return base;
+}
+
+export function normalizePathname(pathname: string, trailingSlash: TrailingSlash = 'preserve'): string {
   const withLeading = pathname.startsWith('/') ? pathname : `/${pathname}`;
   if (trailingSlash === 'preserve' || withLeading === '/') {
     return withLeading;
@@ -51,13 +71,16 @@ export function normalizePathname(
   return withLeading.endsWith('/') ? withLeading.slice(0, -1) || '/' : withLeading;
 }
 
+/**
+ * Absolute canonical URL for `path`. A path starting with `/` is taken from the origin; a relative path
+ * is resolved inside the site URL. Query and hash are dropped.
+ */
 export function resolveCanonicalUrl(
   siteUrl: string | URL,
   path: string = '/',
-  trailingSlash: 'always' | 'never' | 'preserve' = 'preserve',
+  trailingSlash: TrailingSlash = 'preserve',
 ): string {
-  const base = siteUrl instanceof URL ? siteUrl : new URL(siteUrl);
-  const resolved = new URL(path, base);
+  const resolved = new URL(path, toSiteBase(siteUrl));
   resolved.hash = '';
   resolved.search = '';
   resolved.pathname = normalizePathname(resolved.pathname, trailingSlash);
@@ -71,8 +94,25 @@ export function formatPageTitle(title: string, siteName: string, tagline?: strin
   return `${title} | ${siteName}`;
 }
 
+export function normalizeTwitterHandle(handle: string): string {
+  const trimmed = handle.trim();
+  return trimmed.startsWith('@') ? trimmed : `@${trimmed}`;
+}
+
+const JSON_LD_ESCAPES: Readonly<Record<string, string>> = {
+  '<': '\\u003c',
+  '>': '\\u003e',
+  '&': '\\u0026',
+  '\u2028': '\\u2028',
+  '\u2029': '\\u2029',
+};
+
+/**
+ * JSON for a `<script type="application/ld+json">` body. `<`, `>`, `&`, U+2028 and U+2029 are written as
+ * `\uXXXX` escapes, so a value can never close the script tag. The output is still valid JSON.
+ */
 export function serializeJsonLd(data: unknown): string {
-  return JSON.stringify(data).replace(/</g, '\\u003c');
+  return JSON.stringify(data).replace(/[<>&\u2028\u2029]/g, (char) => JSON_LD_ESCAPES[char] ?? char);
 }
 
 export function organizationJsonLd(options: {
@@ -96,10 +136,11 @@ export function organizationJsonLd(options: {
   return record;
 }
 
+/** Framework-free SEO values for one page. `buildMetadata` turns them into a Next.js `Metadata` object. */
 export function buildSeoMeta(site: SeoSiteConfig, page: SeoPageInput): ResolvedSeoMeta {
-  const base = new URL(site.url);
-  const canonical = resolveCanonicalUrl(base, page.path ?? '/', page.trailingSlash ?? 'preserve');
-  const imagePath = page.image ?? site.defaultOgImage ?? '/og-default.png';
+  const base = toSiteBase(site.url);
+  const canonical = resolveCanonicalUrl(base, page.path ?? base.pathname, page.trailingSlash ?? 'preserve');
+  const imagePath = page.image ?? site.defaultOgImage ?? 'og-default.png';
   const imageUrl = new URL(imagePath, base).href;
   const fullTitle = formatPageTitle(page.title, site.name, site.tagline);
   const includeOrganization = page.includeOrganization ?? true;
@@ -109,8 +150,8 @@ export function buildSeoMeta(site: SeoSiteConfig, page: SeoPageInput): ResolvedS
     jsonLd.push(
       organizationJsonLd({
         name: site.name,
-        url: site.url,
-        logo: new URL(site.logoPath ?? '/pwa-512.png', base).href,
+        url: base.href,
+        logo: new URL(site.logoPath ?? 'pwa-512.png', base).href,
       }),
     );
   }

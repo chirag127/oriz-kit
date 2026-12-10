@@ -1,6 +1,7 @@
 // Lazy AdSense loader. The network script loads only when the first slot comes near the viewport,
 // never at page load. Adapted from oriz-in src/components/AdsLoader.astro.
 import { type AdGateInput, type AdGateReason, adGate, type ConnectionLike } from './flags.js';
+import { readConnection } from './state.js';
 
 export const ADSENSE_SCRIPT_ID = 'oriz-adsense';
 
@@ -45,13 +46,6 @@ export interface LazyAdSlotHandle {
   /** True once the slot has requested an ad. */
   loaded(): boolean;
   destroy(): void;
-}
-
-function readConnection(): ConnectionLike | undefined {
-  if (typeof navigator === 'undefined') {
-    return undefined;
-  }
-  return (navigator as Navigator & { connection?: ConnectionLike }).connection;
 }
 
 function fill(container: HTMLElement, options: LazyAdSlotOptions, client: string, doc: Document): void {

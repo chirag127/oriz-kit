@@ -11,7 +11,7 @@ export interface ConnectionLike {
 }
 
 export interface AdGateInput {
-  /** Site flag, usually import.meta.env.PUBLIC_ADS_ENABLED. */
+  /** Site flag, usually process.env.NEXT_PUBLIC_ADS_ENABLED. */
   readonly enabled: string | boolean | undefined;
   /** Network client ID, for example ca-pub-XXXXXXXX. Empty means no ads. */
   readonly client: string | undefined;
@@ -20,9 +20,48 @@ export interface AdGateInput {
   /** Show ads before the visitor has made a consent choice. Default false. */
   readonly allowBeforeChoice?: boolean;
   readonly connection?: ConnectionLike | undefined;
+  /** Global off switch. When true, no ad loads anywhere. Defaults to `isAdsSwitchedOff()`. */
+  readonly switchedOff?: boolean;
 }
 
-export type AdGateReason = 'disabled' | 'no-client' | 'no-choice' | 'opted-out' | 'slow-connection' | 'ok';
+export type AdGateReason =
+  | 'switched-off'
+  | 'disabled'
+  | 'no-client'
+  | 'no-choice'
+  | 'opted-out'
+  | 'slow-connection'
+  | 'ok';
+
+/** Event dispatched on `document` when the global off switch is turned on. */
+export const ADS_OFF_EVENT = 'oriz:ads-off';
+
+declare global {
+  interface Window {
+    /** Global ads off switch (set by `switchAdsOff()` or an inline script before the app loads). */
+    __orizAdsOff?: boolean;
+  }
+}
+
+/**
+ * True when the global off switch is on: `window.__orizAdsOff === true`, or a
+ * `<meta name="oriz-ads" content="off">` tag in the page (lets a site turn ads off with one HTML change).
+ */
+export function isAdsSwitchedOff(doc: Document | undefined = globalThis.document): boolean {
+  if (typeof window !== 'undefined' && window.__orizAdsOff === true) {
+    return true;
+  }
+  const meta = doc?.querySelector?.('meta[name="oriz-ads"]');
+  return meta?.getAttribute('content')?.trim().toLowerCase() === 'off';
+}
+
+/** Turns ads off for the rest of the page view. Mounted slots stop and hide. */
+export function switchAdsOff(doc: Document | undefined = globalThis.document): void {
+  if (typeof window !== 'undefined') {
+    window.__orizAdsOff = true;
+  }
+  doc?.dispatchEvent(new Event(ADS_OFF_EVENT));
+}
 
 const SLOW_TYPES = new Set(['slow-2g', '2g']);
 
@@ -36,6 +75,9 @@ export function isSlowConnection(connection: ConnectionLike | undefined): boolea
 
 /** Decides whether an ad may load, with the reason so callers can log or test it. */
 export function adGate(input: AdGateInput): AdGateReason {
+  if (input.switchedOff ?? isAdsSwitchedOff()) {
+    return 'switched-off';
+  }
   if (!isTruthyFlag(input.enabled)) {
     return 'disabled';
   }

@@ -1,14 +1,14 @@
 # @chirag127/consent
 
-A small consent banner and a gate for analytics scripts.
+Consent banner and analytics gate for React and Next.js App Router (static export). Zero runtime dependencies.
 
-- Cloudflare Web Analytics: cookieless, always on when a token is set.
-- Google Analytics 4: Consent Mode v2 defaults are all denied; `gtag.js` loads only after the visitor allows analytics.
-- Microsoft Clarity: loads only after the visitor allows behaviour tracking, then gets `consentv2`. Withdrawing consent calls `clarity('consent', false)` and clears its cookies.
-- Global Privacy Control counts as "reject".
-- PostHog is not loaded here. It runs on app pages only; start it yourself with `onConsentChange()`.
+- Cloudflare Web Analytics: cookieless, rendered in static HTML whenever `cloudflareToken` is set.
+- Google Analytics 4: Consent Mode v2 starts denied, then updates on accept; `gtag.js` loads only after consent.
+- Microsoft Clarity: loads only after consent, then receives `consentv2`. Revoking consent calls `clarity('consent', false)` and clears its cookies.
+- PostHog: loads from the official PostHog CDN (`array.js`) only after consent, with no `posthog-js` dependency. Revoking consent calls `opt_out_capturing` and clears `ph_` cookies.
+- Global Privacy Control (`navigator.globalPrivacyControl`) counts as "reject".
 
-Ported from the oriz-in site. The storage key (`oriz_consent_v1`) and event (`oriz:consent`) are unchanged, so existing choices stay valid.
+The storage key (`oriz_consent_v1`) and event (`oriz:consent`) are unchanged from earlier versions, so stored visitor choices stay valid.
 
 ## Install
 
@@ -16,47 +16,68 @@ Ported from the oriz-in site. The storage key (`oriz_consent_v1`) and event (`or
 pnpm add @chirag127/consent
 ```
 
-## Astro usage
-
-```astro
----
-import AnalyticsHead from '@chirag127/consent/AnalyticsHead.astro';
-import ConsentBanner from '@chirag127/consent/ConsentBanner.astro';
-
-const gaId = import.meta.env.PUBLIC_GA_ID;
-const clarityId = import.meta.env.PUBLIC_CLARITY_ID;
----
-
-<html lang="en">
-  <head>
-    <AnalyticsHead cfBeaconToken={import.meta.env.PUBLIC_CF_BEACON_TOKEN} gaId={gaId} />
-  </head>
-  <body>
-    <slot />
-    <footer><button type="button" data-consent-open>Privacy choices</button></footer>
-    <ConsentBanner gaId={gaId} clarityId={clarityId} ads privacyHref="/legal/privacy/" />
-  </body>
-</html>
-```
-
-The banner uses Tailwind v4 utilities with the default shadcn/ui tokens. Tell Tailwind to scan the package:
+Add `@source` to your Tailwind v4 CSS so the banner's default shadcn/ui utility classes are scanned:
 
 ```css
-@source "../node_modules/@chirag127/consent/components";
+@source "../node_modules/@chirag127/consent/dist";
 ```
 
-## Plain TypeScript
+## Next.js App Router usage
 
-```ts
-import { initConsentBanner, onConsentChange } from '@chirag127/consent';
+Render `Analytics` and `ConsentBanner` in your root layout, and put `ConsentSettingsButton` in your footer.
 
-const root = document.querySelector<HTMLElement>('[data-consent-banner]');
-if (root) initConsentBanner({ root, config: { gaId: 'G-XXXXXXX', clarityId: 'abcd1234' } });
+```tsx
+import { Analytics, ConsentBanner, ConsentSettingsButton } from '@chirag127/consent';
 
-// App pages only: start PostHog after consent.
-onConsentChange((choice) => {
-  if (choice.surveys || choice.analytics) void import('posthog-js').then(({ default: ph }) => ph.init('phc_...'));
-});
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <head>
+        <Analytics
+          cloudflareToken={process.env.NEXT_PUBLIC_CF_BEACON_TOKEN}
+          ga4Id={process.env.NEXT_PUBLIC_GA4_ID}
+          clarityId={process.env.NEXT_PUBLIC_CLARITY_ID}
+          posthog={
+            process.env.NEXT_PUBLIC_POSTHOG_KEY && process.env.NEXT_PUBLIC_POSTHOG_HOST
+              ? { key: process.env.NEXT_PUBLIC_POSTHOG_KEY, host: process.env.NEXT_PUBLIC_POSTHOG_HOST }
+              : undefined
+          }
+        />
+      </head>
+      <body>
+        {children}
+        <footer>
+          <ConsentSettingsButton />
+        </footer>
+        <ConsentBanner privacyHref="/legal/privacy/" />
+      </body>
+    </html>
+  );
+}
 ```
 
-Markup hooks: `[data-consent-accept]`, `[data-consent-reject]`, `[data-consent-save]`, `input[data-consent-choice="analytics|behaviour|surveys|adsOptOut"]`, `[data-consent-status]`, and `[data-consent-open]` anywhere on the page.
+## Hook
+
+Use `useConsent()` in any client component to read the stored choice or trigger actions:
+
+```tsx
+'use client';
+
+import { useConsent } from '@chirag127/consent';
+
+export function AdGuard({ children }: { children: React.ReactNode }) {
+  const { choice, ready } = useConsent();
+  if (!ready || choice?.adsOptOut) return null;
+  return <>{children}</>;
+}
+```
+
+## Framework-free helpers
+
+`readConsent`, `writeConsent`, `createConsentChoice`, `onConsentChange`, `applyConsent`, `saveConsent`, `acceptConsent`, `rejectConsent`, `openConsentSettings`, and `initConsentBanner` have no React dependency and work in plain browser scripts too.
+
+## Limits
+
+- Stored choices expire after 180 days (`CONSENT_MAX_AGE_DAYS`).
+- When browser storage is blocked, the choice still applies for the current page view in memory.
+- GA4, Clarity and PostHog scripts are never rendered into static HTML; they are injected only in the browser after an "accept" choice.

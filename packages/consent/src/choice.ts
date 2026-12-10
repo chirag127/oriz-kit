@@ -8,7 +8,7 @@ export interface ConsentChoice {
   readonly analytics: boolean;
   /** Microsoft Clarity. */
   readonly behaviour: boolean;
-  /** Surveys and product analytics (PostHog on app pages; loaded by the app, not by this package). */
+  /** Surveys and product analytics (PostHog, loaded from its CDN through AnalyticsConfig.posthog). */
   readonly surveys: boolean;
   /** The visitor asked not to see ads. */
   readonly adsOptOut: boolean;
@@ -21,6 +21,13 @@ export const CONSENT_VERSION = 1;
 export const CONSENT_MAX_AGE_DAYS = 180;
 /** CustomEvent dispatched on `document` after a choice is saved. `detail` is the ConsentChoice. */
 export const CONSENT_EVENT = 'oriz:consent';
+/** Event dispatched on `document` to show the banner again (a "Privacy choices" link or button). */
+export const CONSENT_OPEN_EVENT = 'oriz:consent-open';
+
+/** Asks the banner on this page to open with the stored choice filled in. */
+export function openConsentBanner(doc: Document | undefined = globalThis.document): void {
+  doc?.dispatchEvent(new Event(CONSENT_OPEN_EVENT));
+}
 
 export function createConsentChoice(partial: ConsentFlags, now: Date = new Date()): ConsentChoice {
   return {

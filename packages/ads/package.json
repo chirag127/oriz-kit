@@ -1,7 +1,7 @@
 {
   "name": "@chirag127/ads",
-  "version": "0.1.0",
-  "description": "Flag-gated, lazy-loaded ad slot for Astro and static sites. Off by default; respects the consent ads opt-out.",
+  "version": "0.2.0",
+  "description": "AdSense for Next.js static export: AdsProvider with a global off switch, lazy AdSlot, and AdsToggle. Loads after idle or first interaction, never on Data Saver or 2G.",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,
@@ -23,7 +23,6 @@
   },
   "files": [
     "dist",
-    "components",
     "README.md"
   ],
   "exports": {
@@ -31,15 +30,16 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./AdSlot.astro": "./components/AdSlot.astro"
+    "./package.json": "./package.json"
   },
   "peerDependencies": {
-    "astro": "^5.0.0 || ^6.0.0 || ^7.0.0"
+    "react": "^19.3.0"
   },
-  "peerDependenciesMeta": {
-    "astro": {
-      "optional": true
-    }
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "scripts": {
     "clean": "node ../../scripts/clean.ts dist",

@@ -1,7 +1,7 @@
 {
   "name": "@chirag127/seo",
-  "version": "0.1.0",
-  "description": "SEO meta, canonical URL, JSON-LD, sitemap, robots.txt and llms.txt helpers and Astro component.",
+  "version": "0.2.0",
+  "description": "SEO helpers for Next.js App Router static export: Metadata builder, JSON-LD builders and <JsonLd />, sitemap, robots and llms.txt.",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,
@@ -23,7 +23,6 @@
   },
   "files": [
     "dist",
-    "components",
     "README.md"
   ],
   "exports": {
@@ -31,20 +30,23 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./Seo.astro": "./components/Seo.astro"
+    "./package.json": "./package.json"
   },
   "peerDependencies": {
-    "astro": "^5.0.0 || ^6.0.0 || ^7.0.0"
-  },
-  "peerDependenciesMeta": {
-    "astro": {
-      "optional": true
-    }
+    "next": "^16.0.0",
+    "react": "^19.3.0"
   },
   "scripts": {
     "clean": "node ../../scripts/clean.ts dist",
     "build": "pnpm clean && tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   }
 }

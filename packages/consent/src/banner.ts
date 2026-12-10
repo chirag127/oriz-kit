@@ -1,7 +1,9 @@
-// Wires the consent banner markup (components/ConsentBanner.astro, or your own markup with the same
-// data attributes). Ported from the inline script in oriz-in src/components/ConsentBanner.astro.
+// Wires plain HTML consent banner markup that uses the data attributes below (no framework).
+// React and Next.js apps use <ConsentBanner /> and <Analytics /> from `@chirag127/consent` instead.
+// Ported from the inline script in oriz-in src/components/ConsentBanner.astro.
 import {
   CONSENT_EVENT,
+  CONSENT_OPEN_EVENT,
   CONSENT_STORAGE_KEY,
   type ConsentChoice,
   type ConsentFlags,
@@ -11,13 +13,13 @@ import {
   readConsent,
   writeConsent,
 } from './choice.js';
-import { type AnalyticsConfig, applyConsent } from './gate.js';
+import { type AnalyticsConfig, applyConsent, needsConsentBanner } from './gate.js';
 
 export interface ConsentBannerOptions {
   /** The banner element. It must carry the `hidden` attribute until the script decides to show it. */
   readonly root: HTMLElement;
   readonly config: AnalyticsConfig;
-  /** Show the banner when no choice is stored. Defaults to true when GA4 or Clarity is configured. */
+  /** Show the banner when no choice is stored. Defaults to true when GA4, Clarity or PostHog is configured. */
   readonly needsBanner?: boolean;
   readonly storage?: Storage | undefined;
   readonly storageKey?: string;
@@ -41,7 +43,7 @@ export function initConsentBanner(options: ConsentBannerOptions): ConsentBannerH
   const doc = options.doc ?? root.ownerDocument;
   const storage = 'storage' in options ? options.storage : getSafeStorage();
   const key = options.storageKey ?? CONSENT_STORAGE_KEY;
-  const needsBanner = options.needsBanner ?? Boolean(config.gaId || config.clarityId);
+  const needsBanner = options.needsBanner ?? needsConsentBanner(config);
   const status = root.querySelector<HTMLElement>('[data-consent-status]');
   const cleanups: Array<() => void> = [];
 
@@ -110,6 +112,8 @@ export function initConsentBanner(options: ConsentBannerOptions): ConsentBannerH
     }
   };
   on('[data-consent-open]', open, doc);
+  doc.addEventListener(CONSENT_OPEN_EVENT, open);
+  cleanups.push(() => doc.removeEventListener(CONSENT_OPEN_EVENT, open));
 
   return {
     open,

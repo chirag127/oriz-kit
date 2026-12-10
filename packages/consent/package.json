@@ -1,7 +1,7 @@
 {
   "name": "@chirag127/consent",
-  "version": "0.1.0",
-  "description": "Small consent banner and gate: Cloudflare Web Analytics always, GA4 and Microsoft Clarity only after consent.",
+  "version": "0.2.0",
+  "description": "Consent banner and analytics gate for React and Next.js: Cloudflare Web Analytics always, GA4, Microsoft Clarity and PostHog only after consent.",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,
@@ -23,7 +23,6 @@
   },
   "files": [
     "dist",
-    "components",
     "README.md"
   ],
   "exports": {
@@ -31,16 +30,16 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./AnalyticsHead.astro": "./components/AnalyticsHead.astro",
-    "./ConsentBanner.astro": "./components/ConsentBanner.astro"
+    "./package.json": "./package.json"
   },
   "peerDependencies": {
-    "astro": "^5.0.0 || ^6.0.0 || ^7.0.0"
+    "react": "^19.3.0"
   },
-  "peerDependenciesMeta": {
-    "astro": {
-      "optional": true
-    }
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "scripts": {
     "clean": "node ../../scripts/clean.ts dist",
