@@ -21,6 +21,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           persist-credentials: false
+          submodules: recursive
 
       - name: Set up pnpm
         uses: pnpm/action-setup@v6
@@ -48,3 +49,10 @@ jobs:
 
       - name: Check demo output and JS budget
         run: pnpm check:demo
+
+      # Playwright is a dependency of examples/next-demo, so run its CLI from there.
+      - name: Install Playwright Chromium
+        run: pnpm --filter @chirag127/oriz-kit-demo exec playwright install --with-deps chromium
+
+      - name: End-to-end tests
+        run: pnpm test:e2e

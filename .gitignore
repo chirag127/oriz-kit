@@ -1,6 +1,11 @@
 node_modules/
 dist/
-.astro/
+.next/
+out/
+.wrangler/
+playwright-report/
+test-results/
+next-env.d.ts
 *.tsbuildinfo
 .env
 .env.*

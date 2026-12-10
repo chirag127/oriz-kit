@@ -1,8 +1,8 @@
 {
-  "name": "web-kit",
+  "name": "oriz-kit",
   "version": "0.0.0",
   "private": true,
-  "description": "Minimal shared TypeScript and Astro packages under the @chirag127 scope.",
+  "description": "Shared Next.js (App Router, static export) packages under the @chirag127 scope.",
   "license": "MIT",
   "type": "module",
   "packageManager": "pnpm@12.28.0",
@@ -10,10 +10,13 @@
     "node": ">=22.14.0"
   },
   "scripts": {
-    "build": "pnpm -r --filter \"./packages/*\" build && pnpm --filter @chirag127/web-kit-demo build",
-    "typecheck": "pnpm -r --filter \"./packages/*\" typecheck && tsc -p tsconfig.json",
-    "test": "pnpm -r --filter \"./packages/*\" test",
+    "prepare": "node scripts/install-hooks.ts",
+    "build": "pnpm -r --filter \"./packages/*\" build && pnpm --filter @chirag127/oriz-kit-demo build",
+    "typecheck": "pnpm -r --filter \"./packages/*\" typecheck && pnpm --filter @chirag127/oriz-kit-demo typecheck && tsc -p tsconfig.json",
+    "test": "pnpm -r --filter \"./packages/*\" test && vitest run",
+    "test:e2e": "pnpm --filter @chirag127/oriz-kit-demo test:e2e",
     "check:demo": "node scripts/check-demo.ts",
+    "check:budget": "node scripts/check-budget.ts",
     "lint": "biome check .",
     "format": "biome check --write .",
     "check": "pnpm lint && pnpm build && pnpm typecheck && pnpm test && pnpm check:demo",
@@ -22,12 +25,11 @@
     "release": "changeset publish"
   },
   "devDependencies": {
-    "@astrojs/check": "0.9.12",
     "@biomejs/biome": "2.6.10",
     "@changesets/cli": "3.1.0",
     "@types/node": "26.6.11",
-    "astro": "7.4.14",
     "happy-dom": "21.0.4",
+    "lefthook": "2.3.2",
     "typescript": "6.0.3",
     "vitest": "5.1.2"
   }

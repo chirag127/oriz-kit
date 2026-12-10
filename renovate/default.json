@@ -1,0 +1,19 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Shared Renovate preset for chirag127 repos. Source for default.json in chirag127/renovate-config; repos extend \"github>chirag127/renovate-config\".",
+  "extends": ["config:recommended"],
+  "packageRules": [
+    {
+      "description": "One grouped PR for all own @chirag127 packages, with no release-age wait.",
+      "matchPackageNames": ["@chirag127/**"],
+      "groupName": "chirag127 packages",
+      "groupSlug": "chirag127",
+      "minimumReleaseAge": null
+    },
+    {
+      "description": "Automerge minor and patch updates. Renovate merges only after the required checks pass.",
+      "matchUpdateTypes": ["minor", "patch"],
+      "automerge": true
+    }
+  ]
+}

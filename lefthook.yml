@@ -1,0 +1,13 @@
+# Git hooks (decision f8, 2026-12-10). `pnpm install` installs them through the `prepare` script.
+pre-commit:
+  parallel: true
+  jobs:
+    - name: secrets
+      run: node scripts/scan-staged-secrets.ts
+    - name: biome
+      run: pnpm exec biome check --staged --no-errors-on-unmatched --files-ignore-unknown=true
+
+pre-push:
+  jobs:
+    - name: lint
+      run: pnpm lint
