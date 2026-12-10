@@ -6,14 +6,14 @@
   "type": "module",
   "sideEffects": false,
   "author": "Chirag Singhal",
-  "homepage": "https://github.com/chirag127/web-kit/tree/main/packages/seo#readme",
+  "homepage": "https://github.com/chirag127/oriz-kit/tree/main/packages/seo#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/chirag127/web-kit.git",
+    "url": "git+https://github.com/chirag127/oriz-kit.git",
     "directory": "packages/seo"
   },
   "bugs": {
-    "url": "https://github.com/chirag127/web-kit/issues"
+    "url": "https://github.com/chirag127/oriz-kit/issues"
   },
   "publishConfig": {
     "access": "public"

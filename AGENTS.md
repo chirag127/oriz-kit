@@ -1,6 +1,6 @@
-# web-kit agent instructions
+# oriz-kit agent instructions
 
-Minimal pnpm workspace monorepo (`chirag127/web-kit`) holding shared TypeScript and Astro packages
+Minimal pnpm workspace monorepo (`chirag127/oriz-kit`) holding shared TypeScript and Astro packages
 under the `@chirag127` scope (`@chirag127/seo`, `@chirag127/consent`, `@chirag127/ads`).
 
 ## Commands

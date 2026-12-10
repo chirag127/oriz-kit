@@ -1,13 +1,13 @@
 ---
-
-type: Index
-title: web-kit knowledge index
-updated: 2026-12-10
+okf_version: "0.3"
+title: oriz-kit knowledge index
+description: Shared npm packages for oriz.in sites (repo chirag127/oriz-kit, renamed from web-kit on 2026-12-10).
+license: MIT
 ---
 
-# web-kit knowledge
+# oriz-kit knowledge
 
-- Monorepo: `chirag127/web-kit`, pnpm workspaces (`pnpm@12.28.0`), Changesets (`@changesets/cli@3.1.0`),
+- Monorepo: `chirag127/oriz-kit` (renamed from `web-kit`, decision f3 2026-12-10), pnpm workspaces (`pnpm@12.28.0`), Changesets (`@changesets/cli@3.1.0`),
   Biome (`@biomejs/biome@2.6.10`), TypeScript 6.0.3, Vitest 5.1.2.
 - Packages shipped in phase 1 (decision r17, 2026-12-10):
   - `@chirag127/seo` — ported from `oriz-in` `src/components/Seo.astro`, `src/pages/llms.txt.ts` and

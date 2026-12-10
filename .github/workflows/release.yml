@@ -4,7 +4,7 @@
 # One-time setup before enabling publishes:
 #   1. In GitHub repo settings -> Actions -> General, enable
 #      "Allow GitHub Actions to create and approve pull requests".
-#   2. On npmjs.com, add chirag127/web-kit with workflow filename `release.yml` as a Trusted Publisher
+#   2. On npmjs.com, add chirag127/oriz-kit with workflow filename `release.yml` as a Trusted Publisher
 #      on each @chirag127/* package.
 #   3. In GitHub repo settings -> Secrets and variables -> Actions -> Variables, set
 #      NPM_TRUSTED_PUBLISHING=true. Until that variable is set, `pack` still verifies tarballs on main
