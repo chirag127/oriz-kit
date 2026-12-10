@@ -1,0 +1,5 @@
+@import "tailwindcss";
+@import "@chirag127/layout/theme.css";
+@source "../node_modules/@chirag127/layout/dist";
+@source "../node_modules/@chirag127/consent/dist";
+@source "../node_modules/@chirag127/ads/dist";
