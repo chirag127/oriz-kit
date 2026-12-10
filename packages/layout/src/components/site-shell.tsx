@@ -4,7 +4,7 @@ import * as React from 'react';
 import { useIsMobile } from '../hooks/use-mobile.js';
 import { cn } from '../lib/utils.js';
 import type { LinkComponent } from '../link.js';
-import { type Crumb, hasNavLinks, type NavItem, ORIZ_SECTIONS, type SiteNav } from '../nav.js';
+import { type Crumb, hasNavLinks, type NavItem, ORIZ_SECTIONS, ORIZ_SETTINGS_HREF, type SiteNav } from '../nav.js';
 import type { PagefindModule } from '../search/pagefind.js';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '../ui/sheet.js';
 import { SearchPalette } from './search-palette.js';
@@ -37,9 +37,11 @@ export interface SiteShellProps {
   brand: SiteBrand;
   /** The current app's local navigation, shown in the left sidebar from 1024px and in the phone drawer. */
   nav?: SiteNav;
-  /** Global sections in the header (default `ORIZ_SECTIONS`: Tools, Blog, Data, Cards, AI, Help). Pass `[]` to hide. */
+  /** Global sections in the header (default `ORIZ_SECTIONS`: Tools, Blog, Data, Cards, Help). Pass `[]` to hide. */
   sections?: readonly NavItem[];
-  /** Extra controls in the header before the theme toggle. */
+  /** Gear button target next to the theme toggle (default `ORIZ_SETTINGS_HREF`, the AI and account settings). `false` hides it. */
+  settingsHref?: string | false;
+  /** Extra controls in the header before the settings gear and the theme toggle. */
   headerActions?: React.ReactNode;
   /** Content above the sidebar nav (desktop sidebar and phone drawer). */
   sidebarHeader?: React.ReactNode;
@@ -89,6 +91,7 @@ export function SiteShell({
   brand,
   nav,
   sections = ORIZ_SECTIONS,
+  settingsHref = ORIZ_SETTINGS_HREF,
   headerActions,
   sidebarHeader,
   sidebarFooter,
@@ -136,6 +139,7 @@ export function SiteShell({
         menuOpen={drawerOpen}
         onSearchOpen={searchEnabled ? () => setSearchOpen(true) : undefined}
         searchLabel={searchConfig?.label ?? searchConfig?.placeholder ?? 'Search...'}
+        settingsHref={settingsHref}
         showThemeToggle={showThemeToggle}
         linkComponent={linkComponent}
       />

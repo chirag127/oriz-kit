@@ -93,7 +93,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
 | Area | Shows | Prop |
 | --- | --- | --- |
-| Header (full width, top) | Logo and site name, global sections, search button, theme toggle | `brand`, `sections`, `headerActions` |
+| Header (full width, top) | Logo and site name, global sections, search button, settings gear, theme toggle | `brand`, `sections`, `headerActions`, `settingsHref` |
 | Sidebar (left) | The current app's own links and groups | `nav`, `sidebarHeader`, `sidebarFooter` |
 | Main | Breadcrumbs, then the page | `breadcrumbs`, `contentWidth`, `children` |
 | Footer | Brand, tagline, link columns | `footer` |
@@ -104,8 +104,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 | --- | --- | --- | --- |
 | `brand` | `{ name; href?; icon? }` | required | `icon` is the logo element. |
 | `nav` | `SiteNav` | none | No sidebar when it has no links. |
-| `sections` | `readonly NavItem[]` | `ORIZ_SECTIONS` | Tools, Blog, Data, Cards, AI, Help on `https://oriz.in`. Pass `[]` to hide. On oriz.in itself pass `orizSections('')` for relative, highlightable links. |
-| `headerActions` | `ReactNode` | none | Shown before the theme toggle. |
+| `sections` | `readonly NavItem[]` | `ORIZ_SECTIONS` | Tools, Blog, Data, Cards, Help on `https://oriz.in`. Pass `[]` to hide. On oriz.in itself pass `orizSections('')` for relative, highlightable links. AI is not a section; it lives on the settings page. |
+| `settingsHref` | `string \| false` | `ORIZ_SETTINGS_HREF` | Gear icon link next to the theme toggle, to `https://oriz.in/settings/` (AI and account settings). On oriz.in itself pass `orizSettingsHref('')`. `false` hides it. |
+| `headerActions` | `ReactNode` | none | Shown before the settings gear and the theme toggle. |
 | `sidebarHeader`, `sidebarFooter` | `ReactNode` | none | Shown above and below the sidebar nav, also in the drawer. |
 | `currentPath` | `string` | `'/'` | Marks the active link, opens its group, highlights the header section. |
 | `breadcrumbs` | `readonly Crumb[]` | `[]` | `{ title; href? }`; the last one is the current page. |
@@ -146,7 +147,7 @@ The group that holds the current page starts open. Other groups start closed unl
 
 ## Layout behavior
 
-- **Header**: full width, not sticky. The sections show from `1024px` (`lg:`). Below that, a menu button opens the drawer.
+- **Header**: full width, not sticky. The sections show from `1024px` (`lg:`). Below that, a menu button opens the drawer. The settings gear and the theme toggle show at every width.
 - **Sidebar**: a plain `<aside>`, `16rem` wide from `1024px`, not sticky. Below `1024px` it is hidden and its nav appears in a left drawer (shadcn `Sheet`), followed by the global sections. The drawer closes when a link is clicked.
 - **Content width**: centered, `max-w-5xl` (1024px) by default.
 - **Search**: `Ctrl+K` / `Cmd+K` or the header search button opens `SearchPalette`. Neither the `cmdk` dialog chunk nor `/pagefind/pagefind.js` loads until the palette opens. Build the index after `next build` with `pagefind --site out`.

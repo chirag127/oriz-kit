@@ -44,7 +44,8 @@ export function hasNavLinks(nav: SiteNav | undefined): boolean {
 }
 
 /**
- * The global oriz.in sections shown in the header: Tools, Blog, Data, Cards, AI, Help.
+ * The global oriz.in sections shown in the header: Tools, Blog, Data, Cards, Help.
+ * AI is not a section: AI and account options live on the settings page behind the header gear button.
  * Pass `''` as the base on oriz.in itself to get relative links that can be marked active.
  */
 export function orizSections(base = 'https://oriz.in'): NavItem[] {
@@ -54,13 +55,20 @@ export function orizSections(base = 'https://oriz.in'): NavItem[] {
     { title: 'Blog', href: `${root}/blog/` },
     { title: 'Data', href: `${root}/data/` },
     { title: 'Cards', href: `${root}/cards/` },
-    { title: 'AI', href: `${root}/ai/` },
     { title: 'Help', href: `${root}/help/` },
   ];
 }
 
 /** Default header sections with absolute `https://oriz.in` links (for apps on subdomains). */
 export const ORIZ_SECTIONS: readonly NavItem[] = orizSections();
+
+/** The shared settings page (AI and account) linked from the header gear button. Pass `''` on oriz.in itself. */
+export function orizSettingsHref(base = 'https://oriz.in'): string {
+  return `${base.replace(/\/+$/, '')}/settings/`;
+}
+
+/** Default header settings link: `https://oriz.in/settings/`. */
+export const ORIZ_SETTINGS_HREF: string = orizSettingsHref();
 
 const ABSOLUTE_URL = /^[a-z][a-z0-9+.-]*:/i;
 

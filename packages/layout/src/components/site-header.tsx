@@ -1,11 +1,11 @@
 'use client';
 
-import { Menu, Search } from 'lucide-react';
+import { Menu, Search, Settings } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { cn } from '../lib/utils.js';
 import type { LinkComponent } from '../link.js';
 import { isActiveHref, isSectionActive, type NavItem } from '../nav.js';
-import { Button } from '../ui/button.js';
+import { Button, buttonVariants } from '../ui/button.js';
 import { ThemeToggle } from './theme-toggle.js';
 
 export interface SiteBrand {
@@ -20,7 +20,7 @@ export interface SiteHeaderProps {
   /** Global site sections shown from 1024px (for example `ORIZ_SECTIONS`). */
   sections?: readonly NavItem[];
   currentPath?: string;
-  /** Extra controls shown before the theme toggle (e.g. Account button). */
+  /** Extra controls shown before the settings gear and the theme toggle. */
   actions?: ReactNode;
   /** Opens the phone drawer. Omit to hide the menu button. The button shows only below 1024px. */
   onMenuOpen?: () => void;
@@ -29,6 +29,8 @@ export interface SiteHeaderProps {
   /** Opens the Ctrl+K search palette. Omit to hide the search button. */
   onSearchOpen?: () => void;
   searchLabel?: string;
+  /** Settings page (AI and account) for the gear button next to the theme toggle. Omit or pass `false` to hide it. */
+  settingsHref?: string | false;
   showThemeToggle?: boolean;
   linkComponent?: LinkComponent;
   className?: string;
@@ -44,6 +46,7 @@ export function SiteHeader({
   menuOpen = false,
   onSearchOpen,
   searchLabel = 'Search...',
+  settingsHref = false,
   showThemeToggle = true,
   linkComponent: Link = 'a',
   className,
@@ -119,6 +122,16 @@ export function SiteHeader({
             </search>
           )}
           {actions}
+          {settingsHref && (
+            <Link
+              href={settingsHref}
+              aria-current={isActiveHref(settingsHref, currentPath) ? 'page' : undefined}
+              className={cn(buttonVariants({ variant: 'ghost', size: 'icon' }))}
+            >
+              <Settings className="size-4" aria-hidden="true" />
+              <span className="sr-only">Settings</span>
+            </Link>
+          )}
           {showThemeToggle && <ThemeToggle />}
         </div>
       </div>

@@ -20,7 +20,9 @@ export {
   type NavItem,
   normalizePath,
   ORIZ_SECTIONS,
+  ORIZ_SETTINGS_HREF,
   orizSections,
+  orizSettingsHref,
   type SiteNav,
 } from './nav.js';
 export {

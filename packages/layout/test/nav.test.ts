@@ -9,7 +9,9 @@ import {
   type NavGroup,
   normalizePath,
   ORIZ_SECTIONS,
+  ORIZ_SETTINGS_HREF,
   orizSections,
+  orizSettingsHref,
 } from '../src/nav.js';
 
 describe('nav helpers', () => {
@@ -64,10 +66,14 @@ describe('nav helpers', () => {
   });
 
   it('builds the oriz.in header sections and marks a section active for pages below it', () => {
-    expect(ORIZ_SECTIONS.map((s) => s.title)).toEqual(['Tools', 'Blog', 'Data', 'Cards', 'AI', 'Help']);
+    expect(ORIZ_SECTIONS.map((s) => s.title)).toEqual(['Tools', 'Blog', 'Data', 'Cards', 'Help']);
+    expect(ORIZ_SECTIONS.some((s) => s.title === 'AI')).toBe(false);
     expect(ORIZ_SECTIONS[0]?.href).toBe('https://oriz.in/tools/');
-    expect(orizSections('').map((s) => s.href)).toEqual(['/tools/', '/blog/', '/data/', '/cards/', '/ai/', '/help/']);
+    expect(orizSections('').map((s) => s.href)).toEqual(['/tools/', '/blog/', '/data/', '/cards/', '/help/']);
     expect(orizSections('https://example.com/')[1]?.href).toBe('https://example.com/blog/');
+    expect(ORIZ_SETTINGS_HREF).toBe('https://oriz.in/settings/');
+    expect(orizSettingsHref('')).toBe('/settings/');
+    expect(orizSettingsHref('https://example.com/')).toBe('https://example.com/settings/');
 
     expect(isSectionActive('/blog/', '/blog/some-post/')).toBe(true);
     expect(isSectionActive('/blog/', '/blogroll/')).toBe(false);

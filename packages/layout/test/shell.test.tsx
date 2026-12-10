@@ -133,7 +133,12 @@ describe('SiteShell, ThemeToggle and lazy SearchPalette', () => {
     const sections = Array.from(container.querySelectorAll('header nav[aria-label="Sections"] a')).map(
       (a) => a.textContent,
     );
-    expect(sections).toEqual(['Tools', 'Blog', 'Data', 'Cards', 'AI', 'Help']);
+    expect(sections).toEqual(['Tools', 'Blog', 'Data', 'Cards', 'Help']);
+
+    // A gear link to the shared AI and account settings sits right before the theme toggle.
+    const gear = container.querySelector('header a[href="https://oriz.in/settings/"]');
+    expect(gear?.textContent).toBe('Settings');
+    expect(gear?.nextElementSibling?.getAttribute('aria-label')).toMatch(/^Switch to (dark|light) mode$/);
     const sidebar = container.querySelector('aside[data-slot="site-sidebar"]');
     expect(sidebar?.className).toContain('w-64');
     expect(sidebar?.className).toContain('lg:block');
@@ -212,11 +217,13 @@ describe('SiteShell, ThemeToggle and lazy SearchPalette', () => {
 
     await React.act(async () => {
       root.render(
-        <SiteShell brand={{ name: 'Oriz' }} sections={[]} search={false}>
+        <SiteShell brand={{ name: 'Oriz' }} sections={[]} settingsHref={false} search={false}>
           <p>Plain page</p>
         </SiteShell>,
       );
     });
+
+    expect(container.querySelector('header a[href$="/settings/"]')).toBeNull();
 
     expect(container.querySelector('aside[data-slot="site-sidebar"]')).toBeNull();
     expect(container.querySelector('nav[aria-label="Sections"]')).toBeNull();
