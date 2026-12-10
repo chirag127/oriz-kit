@@ -1,33 +1,53 @@
-# @chirag127/oriz-kit
+# oriz-kit
 
-Minimal shared TypeScript and Astro packages for `oriz.in` and related static sites.
+Shared npm packages for `oriz.in` sites built with Next.js 16 App Router as static exports.
 
 ## Packages
 
-| Package                                              | What it does                                                                                                                                |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`@chirag127/seo`](./packages/seo/README.md)         | Meta tags, canonical URLs, JSON-LD builders, `@astrojs/sitemap` filter, `robots.txt` and `llms.txt` helpers, plus `<Seo />`.                |
-| [`@chirag127/consent`](./packages/consent/README.md) | Small consent banner and gate: Cloudflare Web Analytics always, GA4 Consent Mode v2 and Microsoft Clarity only after consent, GPC honoured. |
-| [`@chirag127/ads`](./packages/ads/README.md)         | Flag-gated, lazy-loaded ad slot (`IntersectionObserver`, off by default, off on Data Saver/2G, respects ads opt-out).                       |
+| Package | What it does |
+| --- | --- |
+| [`@chirag127/seo`](./packages/seo/README.md) | Next.js `Metadata`, JSON-LD, sitemap, `robots.txt` and `llms.txt` helpers. |
+| [`@chirag127/consent`](./packages/consent/README.md) | Consent banner and gate. Cloudflare Web Analytics always; GA4, Clarity and PostHog only after consent. |
+| [`@chirag127/ads`](./packages/ads/README.md) | Lazy-loaded AdSense slot with a global off switch. Off on Data Saver and 2G. |
+| [`@chirag127/layout`](./packages/layout/README.md) | shadcn/ui Sidebar site shell with header, nav, breadcrumbs, footer and search. |
+| `@chirag127/auth` | Firebase Auth sign-in with Google and email links. |
+| [`@chirag127/sync`](./packages/sync/README.md) | Firestore sync with an offline cache and a Google Drive backup. |
+| [`@chirag127/telegram`](./packages/telegram/README.md) | Send-only Telegram alerts with the user's own bot token. |
+| [`@chirag127/oz-ai`](./packages/ai/README.md) | Browser AI client (Git submodule `chirag127/oz-ai`). |
 
-## Quick start
+Packages ship built JavaScript and type definitions. With Tailwind v4, add one line per package to your CSS:
+
+```css
+@source "../node_modules/@chirag127/layout/dist";
+```
+
+## Develop
 
 ```bash
+git clone --recurse-submodules https://github.com/chirag127/oriz-kit.git
 pnpm install
 pnpm check
 ```
+
+`pnpm check` runs lint, build, typecheck, unit tests and the demo check. The demo check builds on the
+static export in `examples/next-demo/out` and fails if any page loads more than 220 KB of gzipped
+JavaScript. Run `pnpm check:budget <outDir>` for the same budget check on any static export.
+
+`pnpm install` also installs Git hooks: a betterleaks secret scan and Biome on commit, lint on push.
 
 ## Releases (Changesets + npm trusted publishing)
 
 1. Run `pnpm changeset` and commit the generated Markdown file.
 2. Merge to `main`. The `Release` workflow opens a "Version Packages" pull request.
-3. Merging that pull request builds, verifies, packs and publishes to npm using GitHub OIDC trusted publishing (no long-lived `NPM_TOKEN`).
+3. Merging that pull request builds, verifies, packs and publishes to npm with GitHub OIDC trusted
+   publishing (no long-lived `NPM_TOKEN`).
+4. Renovate opens one grouped "oriz-kit packages" update in each app repository and automerges it on green CI.
 
 ### One-time publish setup
 
 1. In GitHub repository settings under **Actions > General**, turn on **Allow GitHub Actions to create and approve pull requests**.
-2. Create the initial `@chirag127/*` packages on npm (or configure Trusted Publishers in each package's settings on npmjs.com) with repository `chirag127/oriz-kit` and workflow filename `release.yml`.
-3. Add repository variable `NPM_TRUSTED_PUBLISHING=true` under **Settings > Secrets and variables > Actions > Variables**. Until it is set, `Release` still packs and checks tarballs on `main` and skips the npm upload step.
+2. On npmjs.com, add a Trusted Publisher on each `@chirag127/*` package with repository `chirag127/oriz-kit` and workflow filename `release.yml`.
+3. Add repository variable `NPM_TRUSTED_PUBLISHING=true` under **Settings > Secrets and variables > Actions > Variables**. Until it is set, `Release` still packs and checks tarballs on `main` and skips the npm upload.
 
 ## License
 
