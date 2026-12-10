@@ -1,0 +1,3 @@
+[submodule "packages/ai"]
+	path = packages/ai
+	url = https://github.com/chirag127/oz-ai.git

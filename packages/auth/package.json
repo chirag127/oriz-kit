@@ -1,0 +1,71 @@
+{
+  "name": "@chirag127/auth",
+  "version": "0.1.0",
+  "description": "Firebase Auth (Spark) for static Next.js sites: lazy Google sign-in, Worker + Resend email links, a React sign-in panel and a Cloudflare Worker handler.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "author": "Chirag Singhal",
+  "homepage": "https://github.com/chirag127/oriz-kit/tree/main/packages/auth#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chirag127/oriz-kit.git",
+    "directory": "packages/auth"
+  },
+  "bugs": {
+    "url": "https://github.com/chirag127/oriz-kit/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.14.0"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./react": {
+      "types": "./dist/react/index.d.ts",
+      "import": "./dist/react/index.js"
+    },
+    "./worker": {
+      "types": "./dist/worker/index.d.ts",
+      "import": "./dist/worker/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "firebase": "13.5.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "wrangler": "4.173.0"
+  },
+  "scripts": {
+    "clean": "node ../../scripts/clean.ts dist",
+    "build": "pnpm clean && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  }
+}

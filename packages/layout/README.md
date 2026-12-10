@@ -1,0 +1,153 @@
+# @chirag127/layout
+
+Shared shadcn/ui site shell for Next.js static export (`output: 'export'`) sites. It has a full-width header with the global oriz.in sections, a left sidebar with the current app's grouped navigation (`sidebar-02` style collapsible groups), breadcrumbs, a footer, a light/dark theme toggle, a lazy Pagefind `Ctrl+K` search palette, and the neutral `oriz-pdf` Tailwind v4 theme CSS.
+
+Nothing in the shell is sticky or fixed. The header and the sidebar scroll away with the page.
+
+## Install
+
+```bash
+pnpm add @chirag127/layout
+```
+
+## Setup
+
+### 1. Import the theme CSS
+
+In `app/globals.css`:
+
+```css
+@import "tailwindcss";
+@import "@chirag127/layout/theme.css";
+```
+
+`theme.css` (shipped as `dist/theme.css`) includes `@source "../dist"` so Tailwind v4 scans the compiled components automatically. If your bundler does not resolve package-relative `@source`, add `@source "../node_modules/@chirag127/layout/dist";` to `app/globals.css`.
+
+### 2. Avoid theme flash in `app/layout.tsx`
+
+```tsx
+import { themeInitScript } from '@chirag127/layout';
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body>{children}</body>
+    </html>
+  );
+}
+```
+
+### 3. Wrap pages in `<SiteShell>`
+
+```tsx
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { SiteShell, type SiteNav } from '@chirag127/layout';
+
+const nav: SiteNav = {
+  label: 'Documents',
+  items: [{ title: 'All tools', href: '/' }],
+  groups: [
+    {
+      title: 'Organize PDF',
+      hub: { title: 'All PDF tools', href: '/pdf/' },
+      items: [
+        { title: 'Merge PDF', href: '/pdf/merge/' },
+        { title: 'Split PDF', href: '/pdf/split/' },
+      ],
+    },
+    { title: 'Invoice', items: [{ title: 'Invoice maker', href: '/invoice/' }] },
+    { title: 'Resume', items: [{ title: 'Resume builder', href: '/resume/' }] },
+  ],
+  bottomItems: [{ title: 'Help', href: '/help/' }],
+};
+
+export function AppShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+
+  return (
+    <SiteShell
+      brand={{ name: 'Oriz Documents', href: '/' }}
+      nav={nav}
+      currentPath={pathname}
+      linkComponent={Link}
+      breadcrumbs={[{ title: 'Home', href: '/' }, { title: 'Merge PDF' }]}
+      footer={{
+        brandName: 'Oriz',
+        tagline: 'Free browser tools that keep files on your device.',
+        columns: [{ title: 'Tools', items: [{ title: 'PDF tools', href: '/pdf/' }] }],
+      }}
+    >
+      {children}
+    </SiteShell>
+  );
+}
+```
+
+## What goes where
+
+| Area | Shows | Prop |
+| --- | --- | --- |
+| Header (full width, top) | Logo and site name, global sections, search button, theme toggle | `brand`, `sections`, `headerActions` |
+| Sidebar (left) | The current app's own links and groups | `nav`, `sidebarHeader`, `sidebarFooter` |
+| Main | Breadcrumbs, then the page | `breadcrumbs`, `contentWidth`, `children` |
+| Footer | Brand, tagline, link columns | `footer` |
+
+## `SiteShell` props
+
+| Prop | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `brand` | `{ name; href?; icon? }` | required | `icon` is the logo element. |
+| `nav` | `SiteNav` | none | No sidebar when it has no links. |
+| `sections` | `readonly NavItem[]` | `ORIZ_SECTIONS` | Tools, Blog, Data, Cards, AI, Help on `https://oriz.in`. Pass `[]` to hide. On oriz.in itself pass `orizSections('')` for relative, highlightable links. |
+| `headerActions` | `ReactNode` | none | Shown before the theme toggle. |
+| `sidebarHeader`, `sidebarFooter` | `ReactNode` | none | Shown above and below the sidebar nav, also in the drawer. |
+| `currentPath` | `string` | `'/'` | Marks the active link, opens its group, highlights the header section. |
+| `breadcrumbs` | `readonly Crumb[]` | `[]` | `{ title; href? }`; the last one is the current page. |
+| `footer` | `SiteFooterProps` | none | Omit to skip the footer. |
+| `search` | `SiteSearchConfig \| false` | `{}` | Pagefind options: `bundlePath`, `loadPagefind`, `label`, `placeholder`, `maxResults`, `debounceMs`, `onNavigate`. |
+| `contentWidth` | `'default' \| 'prose' \| 'full'` | `'default'` | `max-w-5xl` (1024px), `max-w-3xl`, or full width. |
+| `showThemeToggle` | `boolean` | `true` | |
+| `linkComponent` | `LinkComponent` | `'a'` | Pass `next/link`. |
+| `mainClassName` | `string` | none | Extra classes on the content column. |
+
+## Nav config
+
+```ts
+interface SiteNav {
+  label?: string;                    // <nav> label, default "App"
+  items?: readonly NavItem[];        // links above the groups
+  groups?: readonly NavGroup[];      // collapsible groups
+  bottomItems?: readonly NavItem[];  // links below a separator
+}
+
+interface NavGroup {
+  title: string;
+  items: NavItem[];
+  icon?: ReactNode;
+  hub?: NavItem;         // shown last; any page under its path opens the group
+  defaultOpen?: boolean; // open even when the current page is elsewhere
+}
+
+interface NavItem {
+  title: string;
+  href: string;
+  icon?: ReactNode;
+  badge?: ReactNode;
+}
+```
+
+The group that holds the current page starts open. Other groups start closed unless `defaultOpen` is set.
+
+## Layout behavior
+
+- **Header**: full width, not sticky. The sections show from `1024px` (`lg:`). Below that, a menu button opens the drawer.
+- **Sidebar**: a plain `<aside>`, `16rem` wide from `1024px`, not sticky. Below `1024px` it is hidden and its nav appears in a left drawer (shadcn `Sheet`), followed by the global sections. The drawer closes when a link is clicked.
+- **Content width**: centered, `max-w-5xl` (1024px) by default.
+- **Search**: `Ctrl+K` / `Cmd+K` or the header search button opens `SearchPalette`. Neither the `cmdk` dialog chunk nor `/pagefind/pagefind.js` loads until the palette opens. Build the index after `next build` with `pagefind --site out`.
+- **Pieces**: `SiteHeader`, `SidebarNav`, `SiteBreadcrumbs`, `SiteFooter`, `SearchPalette` and `ThemeToggle` are exported on their own. shadcn/ui primitives are under `@chirag127/layout/ui/*` (for example `@chirag127/layout/ui/sheet`).

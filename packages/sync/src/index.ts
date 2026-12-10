@@ -1,0 +1,48 @@
+// Backend-neutral sync store and opt-in Google Drive backup.
+// Firestore lives at `@chirag127/sync/firestore` so Firebase stays out of bundles until dynamic-imported.
+
+export {
+  assertKey,
+  cloneValue,
+  createMemoryDocStore,
+  createSyncStore,
+  type DocStore,
+  type ImportResult,
+  isNewer,
+  isQuotaError,
+  MAX_VALUE_BYTES,
+  nextQuotaReset,
+  parseRecord,
+  parseSyncExport,
+  SYNC_EXPORT_FORMAT,
+  SYNC_EXPORT_VERSION,
+  type SyncExport,
+  SyncFormatError,
+  type SyncRecord,
+  type SyncStatus,
+  type SyncStatusInfo,
+  type SyncStore,
+  type SyncStoreOptions,
+  toSyncExport,
+} from './core.js';
+
+export {
+  type AccessTokenProvider,
+  createDriveBackup,
+  createGisTokenProvider,
+  DEFAULT_BACKUP_FILE_NAME,
+  DRIVE_FILE_SCOPE,
+  type DriveBackupClient,
+  type DriveBackupOptions,
+  type DriveBackupResult,
+  DriveError,
+  type DriveFileMeta,
+  type DriveRestoreResult,
+  GIS_SCRIPT_URL,
+  type GisClientError,
+  type GisOAuth2,
+  type GisTokenClient,
+  type GisTokenClientConfig,
+  type GisTokenProviderOptions,
+  type GisTokenResponse,
+} from './drive.js';
