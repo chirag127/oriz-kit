@@ -1,0 +1,50 @@
+{
+  "name": "@chirag127/ads",
+  "version": "0.1.0",
+  "description": "Flag-gated, lazy-loaded ad slot for Astro and static sites. Off by default; respects the consent ads opt-out.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "author": "Chirag Singhal",
+  "homepage": "https://github.com/chirag127/web-kit/tree/main/packages/ads#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chirag127/web-kit.git",
+    "directory": "packages/ads"
+  },
+  "bugs": {
+    "url": "https://github.com/chirag127/web-kit/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.14.0"
+  },
+  "files": [
+    "dist",
+    "components",
+    "README.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./AdSlot.astro": "./components/AdSlot.astro"
+  },
+  "peerDependencies": {
+    "astro": "^5.0.0 || ^6.0.0 || ^7.0.0"
+  },
+  "peerDependenciesMeta": {
+    "astro": {
+      "optional": true
+    }
+  },
+  "scripts": {
+    "clean": "node ../../scripts/clean.ts dist",
+    "build": "pnpm clean && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  }
+}

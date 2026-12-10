@@ -1,0 +1,94 @@
+---
+// Reserved, labelled ad area. Renders nothing unless `enabled` is "true"/"1" and a client and unit are set.
+// Place it below the main content. The network script loads only when the slot nears the viewport, only
+// after a consent choice without the ads opt-out, and never on Data Saver or 2G.
+// Adapted from oriz-in src/components/AdSlot.astro and AdsLoader.astro.
+import { isTruthyFlag } from '../dist/flags.js';
+
+export interface Props {
+  enabled?: string | boolean | undefined;
+  client?: string | undefined;
+  /** Ad unit ID (AdSense data-ad-slot). Named `unit` because `slot` is reserved in Astro. */
+  unit?: string | undefined;
+  format?: string;
+  label?: string;
+  /** Load before the visitor has made a consent choice. Default false. */
+  allowBeforeChoice?: boolean;
+  class?: string;
+}
+
+const {
+  enabled,
+  client,
+  unit,
+  format = 'auto',
+  label = 'Advertisement',
+  allowBeforeChoice = false,
+  class: className = 'my-8 min-h-[120px] rounded-md border border-dashed p-3 text-center',
+} = Astro.props;
+
+const render = isTruthyFlag(enabled) && Boolean(client) && Boolean(unit);
+---
+
+{
+  render && (
+    <aside
+      class={className}
+      aria-label={label}
+      data-ad-container
+      data-ad-client={client}
+      data-ad-unit={unit}
+      data-ad-format={format}
+      data-ad-before-choice={allowBeforeChoice ? 'true' : 'false'}
+      data-pagefind-ignore="all"
+      hidden
+    >
+      <p class="text-xs text-muted-foreground">{label}</p>
+      <div data-ad-target />
+    </aside>
+  )
+}
+
+{
+  render && (
+    <script>
+      import { lazyLoadAdSlot } from '../dist/index.js';
+
+      const STORAGE_KEY = 'oriz_consent_v1';
+      function readAdsOptOut(): { adsOptOut: boolean } | null {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return null;
+          const parsed: unknown = JSON.parse(raw);
+          if (typeof parsed !== 'object' || parsed === null) return null;
+          return { adsOptOut: (parsed as Record<string, unknown>).adsOptOut === true };
+        } catch {
+          return null;
+        }
+      }
+
+      function start(): void {
+        for (const container of document.querySelectorAll<HTMLElement>('[data-ad-container]')) {
+          if (container.dataset.adStarted === 'true') continue;
+          const target = container.querySelector<HTMLElement>('[data-ad-target]') ?? container;
+          const handle = lazyLoadAdSlot(target, {
+            enabled: true,
+            client: container.dataset.adClient,
+            slot: container.dataset.adUnit ?? '',
+            format: container.dataset.adFormat,
+            consent: readAdsOptOut(),
+            allowBeforeChoice: container.dataset.adBeforeChoice === 'true',
+          });
+          if (handle.reason === 'ok') {
+            container.dataset.adStarted = 'true';
+            container.hidden = false;
+          }
+        }
+      }
+
+      start();
+      // Re-check after the visitor saves a consent choice (@chirag127/consent dispatches this event).
+      document.addEventListener('oriz:consent', start);
+    </script>
+  )
+}
