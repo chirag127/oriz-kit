@@ -1,0 +1,80 @@
+'use client';
+
+import { type AiClient, type AiClientOptions, createAiClient } from '@chirag127/oz-ai';
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import {
+  AI_CONSENT_EVENT,
+  type AiSettings,
+  type AiSettingsStore,
+  CONSENT_KEY,
+  clearAiConsent,
+  readAiConsent,
+  writeAiConsent,
+} from './store.js';
+
+/** The current settings; re-renders on every change (this tab, other tabs, synced devices). */
+export function useAiSettings(store: AiSettingsStore): AiSettings {
+  return useSyncExternalStore(store.subscribe, store.get, store.get);
+}
+
+/**
+ * An oz-ai client that follows the store: every settings change reconfigures it, and every finished answer is
+ * added to the local usage count.
+ */
+export function createSettingsClient(
+  store: AiSettingsStore,
+  opts: Omit<AiClientOptions, 'order' | 'enabled' | 'keys' | 'models' | 'customUrl'> = {},
+): AiClient & { dispose(): void } {
+  const s = store.get();
+  const client = createAiClient({
+    ...opts,
+    order: s.order,
+    enabled: s.enabled,
+    keys: s.keys,
+    models: s.models,
+    customUrl: s.customUrl,
+    onAnswer: (p) => {
+      store.recordUsage(p);
+      opts.onAnswer?.(p);
+    },
+  });
+  const stop = store.subscribe(() => {
+    const n = store.get();
+    client.configure({ order: n.order, enabled: n.enabled, keys: n.keys, models: n.models, customUrl: n.customUrl });
+  });
+  return Object.assign(client, { dispose: stop });
+}
+
+export interface UseAiConsent {
+  /** `undefined` until the user decided on this device. */
+  granted: boolean | undefined;
+  accept(): void;
+  decline(): void;
+  /** Forget the decision, so the dialog shows again. */
+  reset(): void;
+}
+
+/** The once-per-device AI consent, shared by every app on the same origin (and kept in sync across tabs). */
+export function useAiConsent(storage?: Storage): UseAiConsent {
+  const read = useCallback(() => readAiConsent(storage)?.granted, [storage]);
+  const [granted, setGranted] = useState<boolean | undefined>(undefined);
+  useEffect(() => {
+    setGranted(read());
+    const onChange = () => setGranted(read());
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === CONSENT_KEY) onChange();
+    };
+    window.addEventListener(AI_CONSENT_EVENT, onChange);
+    window.addEventListener('storage', onStorage);
+    return () => {
+      window.removeEventListener(AI_CONSENT_EVENT, onChange);
+      window.removeEventListener('storage', onStorage);
+    };
+  }, [read]);
+  return {
+    granted,
+    accept: useCallback(() => writeAiConsent(true, storage), [storage]),
+    decline: useCallback(() => writeAiConsent(false, storage), [storage]),
+    reset: useCallback(() => clearAiConsent(storage), [storage]),
+  };
+}
