@@ -1,0 +1,77 @@
+---
+import { MenuIcon, MoonIcon, SunIcon } from 'lucide-react';
+import { buttonVariants, type NavItem } from '../../dist/index.js';
+
+interface Props {
+  name: string;
+  homeHref: string;
+  badge: string;
+  nav?: readonly NavItem[];
+  navLabel?: string;
+  allLabel?: string;
+}
+const { name, homeHref, badge, nav = [], navLabel = 'Sections', allLabel = 'Home' } = Astro.props;
+const current = Astro.url.pathname;
+---
+
+<header class="z-40 border-b bg-background/95 backdrop-blur lg:sticky lg:top-0">
+  <div class="mx-auto flex h-14 max-w-5xl items-center gap-3 px-4 sm:px-6">
+    <a href={homeHref} class="flex items-center gap-2 font-semibold">
+      <span class="grid size-7 place-items-center rounded-md bg-primary text-xs font-bold text-primary-foreground" aria-hidden="true">{badge}</span>
+      <span>{name}</span>
+    </a>
+    <nav aria-label={navLabel} class="ml-4 hidden md:block">
+      <ul class="flex gap-1">
+        {
+          nav.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                aria-current={current === item.href ? 'page' : undefined}
+                class:list={[buttonVariants({ variant: 'ghost', size: 'sm' }), current === item.href && 'bg-muted text-foreground']}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <div class="ml-auto flex items-center gap-1">
+      <slot name="actions" />
+      <button
+        type="button"
+        id="theme-toggle"
+        class={buttonVariants({ variant: 'ghost', size: 'icon' })}
+        aria-label="Switch between light and dark mode"
+        title="Switch between light and dark mode"
+      >
+        <SunIcon className="hidden dark:block" aria-hidden="true" />
+        <MoonIcon className="block dark:hidden" aria-hidden="true" />
+      </button>
+      <details class="relative md:hidden">
+        <summary class:list={[buttonVariants({ variant: 'ghost', size: 'icon' }), 'list-none [&::-webkit-details-marker]:hidden']} aria-label="Open menu" title="Menu">
+          <MenuIcon aria-hidden="true" />
+        </summary>
+        <nav aria-label={`${navLabel} (menu)`} class="absolute right-0 mt-2 w-56 rounded-lg border bg-popover p-2 shadow-lg">
+          <ul class="grid gap-1">
+            <li><a href={homeHref} class={buttonVariants({ variant: 'ghost', size: 'sm' })}>{allLabel}</a></li>
+            {nav.map((item) => <li><a href={item.href} class:list={[buttonVariants({ variant: 'ghost', size: 'sm' }), 'w-full justify-start']}>{item.label}</a></li>)}
+          </ul>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>
+
+<script>
+  document.getElementById('theme-toggle')?.addEventListener('click', () => {
+    const dark = !document.documentElement.classList.contains('dark');
+    document.documentElement.classList.toggle('dark', dark);
+    try {
+      localStorage.setItem('theme', dark ? 'dark' : 'light');
+    } catch {
+      // Storage blocked: keep the choice for this page only.
+    }
+  });
+</script>

@@ -1,0 +1,26 @@
+---
+import { ChevronRightIcon } from 'lucide-react';
+import type { NavItem } from '../../dist/index.js';
+
+interface Props {
+  items: readonly NavItem[];
+}
+const { items } = Astro.props;
+---
+
+<nav aria-label="Breadcrumb" class="mb-4">
+  <ol class="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
+    {
+      items.map((item, index) => (
+        <li class="inline-flex items-center gap-1.5">
+          {index > 0 && <ChevronRightIcon className="size-3.5" aria-hidden="true" />}
+          {index === items.length - 1 ? (
+            <span aria-current="page" class="font-medium text-foreground">{item.label}</span>
+          ) : (
+            <a href={item.href} class="hover:text-foreground hover:underline">{item.label}</a>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</nav>
