@@ -4,7 +4,6 @@ import { pwaInfo } from 'virtual:pwa-info';
 import BaseLayout from '@chirag127/oriz-shell/BaseLayout.astro';
 import Footer from '@chirag127/oriz-shell/Footer.astro';
 import Header from '@chirag127/oriz-shell/Header.astro';
-import Sidebar from '@chirag127/oriz-shell/Sidebar.astro';
 import { NAV } from '../nav';
 
 interface Props {
@@ -13,7 +12,13 @@ interface Props {
 }
 const { title, description } = Astro.props;
 const current = NAV.find((n) => n.href === Astro.url.pathname);
-const crumbs = current && current.href !== '/docs/' ? [{ label: 'Docs', href: '/docs/' }, current] : [];
+const crumbs =
+  current && current.href !== '/docs/'
+    ? [{ label: 'Oriz', href: '/' }, { label: 'Docs', href: '/docs/' }, current]
+    : [
+        { label: 'Oriz', href: '/' },
+        { label: 'Docs', href: '/docs/' },
+      ];
 ---
 
 <BaseLayout title={`${title} | Oriz Docs`} description={description} siteName="Oriz Docs" siteUrl="https://oriz.in" breadcrumbs={crumbs}>
@@ -23,7 +28,6 @@ const crumbs = current && current.href !== '/docs/' ? [{ label: 'Docs', href: '/
     {pwaInfo && <Fragment set:html={pwaInfo.webManifest.linkTag} />}
   </Fragment>
   <Header slot="header" name="Oriz Docs" homeHref="/docs/" badge="DOC" nav={NAV} navLabel="Docs pages" allLabel="Docs home" />
-  <Sidebar slot="sidebar" items={NAV} label="Docs pages" />
   <article class="prose-docs max-w-3xl">
     <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
     <p class="mt-2 text-lg text-muted-foreground">{description}</p>
