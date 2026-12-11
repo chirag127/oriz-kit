@@ -19,8 +19,24 @@ const sample = JSON.stringify(
   null,
   2,
 );
+const faqs: [string, string][] = [
+  ['Do I need an API key?', 'No. The files are public. There is no sign-up.'],
+  [
+    'Are there rate limits?',
+    "Only the CDN's own limits. jsDelivr is generous for normal use. Cache the file on your side for heavy use.",
+  ],
+  [
+    'Can I call it from the browser?',
+    'Yes. jsDelivr and GitHub raw both send CORS headers, so fetch() works from any page.',
+  ],
+];
+const faq = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+};
 ---
-<DocsLayout title="Introduction" file="index.astro" description="oriz.in has no backend. Data lives in public GitHub repos as JSON files that you can read from any CDN, with no API key.">
+<DocsLayout faq={faq} title="Introduction" file="index.astro" description="oriz.in has no backend. Data lives in public GitHub repos as JSON files that you can read from any CDN, with no API key.">
   <h2 id="quick-start">Quick start</h2>
   <p>Pick a dataset repo and file name, then read it over HTTPS.</p>
   <CodeTabs id="qs" tabs={tabs} />
@@ -28,20 +44,17 @@ const sample = JSON.stringify(
   <pre><code>{sample}</code></pre>
   <h2 id="how">How it works</h2>
   <ol class="steps">
-    <li><strong>1. Action runs.</strong> A scheduled GitHub Action fetches or builds a dataset.</li>
-    <li><strong>2. JSON is committed.</strong> The result lands as a file under <code>data/</code> in a public repo.</li>
-    <li><strong>3. CDN serves it.</strong> Sites and your code read the file over HTTPS. No key, no server.</li>
+    <li><strong>Action runs.</strong> A scheduled GitHub Action fetches or builds a dataset.</li>
+    <li><strong>JSON is committed.</strong> The result lands as a file under <code>data/</code> in a public repo.</li>
+    <li><strong>CDN serves it.</strong> Sites and your code read the file over HTTPS. No key, no server.</li>
   </ol>
   <h2 id="why">Why no backend</h2>
   <p>A static file on a CDN costs nothing to run, cannot go down with a server, and is cached close to readers worldwide. Git history keeps every past version, so you can pin data to a commit and get the same bytes forever.</p>
   <p>The trade-off is freshness: data changes only when the Action runs, usually once a day. Each file carries an <code>updatedAt</code> time so you can tell how old it is.</p>
   <h2 id="faq">FAQ</h2>
-  <h3 id="faq-key">Do I need an API key?</h3>
-  <p>No. The files are public. There is no sign-up.</p>
-  <h3 id="faq-limits">Are there rate limits?</h3>
-  <p>Only the CDN's own limits. jsDelivr is generous for normal use. Cache the file on your side for heavy use.</p>
-  <h3 id="faq-cors">Can I call it from the browser?</h3>
-  <p>Yes. jsDelivr and GitHub raw both send CORS headers, so <code>fetch()</code> works from any page.</p>
+  <div class="faq">
+    {faqs.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}
+  </div>
   <h2 id="next">Next steps</h2>
   <div class="card-grid">
     <a href="/docs/api/overview/"><span class="block font-semibold">Overview</span><span class="text-sm text-foreground/75">URLs and limits.</span></a>

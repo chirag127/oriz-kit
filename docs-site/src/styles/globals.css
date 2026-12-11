@@ -6,7 +6,7 @@
   @apply mt-10 mb-3 scroll-mt-20 text-xl font-semibold;
 }
 .prose-docs h3 {
-  @apply mt-6 mb-2 text-base font-semibold;
+  @apply mt-6 mb-2 scroll-mt-20 text-base font-semibold;
 }
 .prose-docs p {
   @apply my-3 leading-7;
@@ -32,7 +32,7 @@
 }
 
 .docs-grid {
-  @apply mx-auto grid gap-10 lg:grid-cols-[14rem_minmax(0,1fr)] xl:grid-cols-[14rem_minmax(0,1fr)_12rem];
+  @apply mx-auto grid w-full max-w-[1400px] gap-10 lg:grid-cols-[15rem_minmax(0,1fr)] xl:grid-cols-[15rem_minmax(0,1fr)_13rem];
 }
 .docs-side,
 .docs-toc {
@@ -76,8 +76,43 @@
   @apply block rounded-lg border p-4 no-underline transition-colors hover:border-primary;
 }
 .prose-docs ol.steps {
-  @apply my-4 grid list-none gap-3 pl-0 sm:grid-cols-3;
+  @apply my-6 grid list-none gap-0 border-l-2 pl-0 ml-4;
+  counter-reset: step;
 }
 .prose-docs ol.steps li {
-  @apply rounded-lg border p-4;
+  @apply relative pb-6 pl-8;
+  counter-increment: step;
+}
+.prose-docs ol.steps li::before {
+  content: counter(step);
+  @apply absolute -left-[17px] top-0 grid size-8 place-items-center rounded-full border-2 border-primary bg-background text-sm font-bold text-primary;
+}
+.prose-docs ol.steps li strong {
+  @apply block text-lg;
+}
+.faq details {
+  @apply border-b py-1;
+}
+.faq summary {
+  @apply flex min-h-11 cursor-pointer list-none items-center justify-between py-2 text-lg font-semibold focus-visible:ring-2 focus-visible:ring-ring;
+}
+.faq summary::after {
+  content: "+";
+  @apply text-xl text-foreground/70;
+}
+.faq details[open] summary::after {
+  content: "\2212";
+}
+.prose-docs pre,
+.code-tabs,
+.card-grid a,
+.pager {
+  @apply border-border bg-card;
+}
+.prose-docs pre {
+  mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
+}
+.prose-docs pre:hover,
+.prose-docs pre:focus-within {
+  mask-image: none;
 }

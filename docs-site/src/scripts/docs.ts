@@ -183,7 +183,20 @@ function initActions() {
     });
 }
 
+function initDrawer() {
+  const d = document.getElementById('docs-drawer') as HTMLDialogElement | null;
+  if (!d) return;
+  for (const b of document.querySelectorAll('[data-nav-open]')) b.addEventListener('click', () => d.showModal());
+  d.querySelector('[data-nav-close]')?.addEventListener('click', () => d.close());
+  d.addEventListener('click', (e) => {
+    if (e.target === d) d.close();
+  });
+}
+
 export function initDocs() {
+  initDrawer();
+  if (/Mac|iPhone|iPad/.test(navigator.platform))
+    for (const k of document.querySelectorAll('[data-kbd]')) k.textContent = '⌘K';
   initAnchors();
   document.querySelectorAll<HTMLElement>('[data-content] pre').forEach(addCopy);
   initTabs();
