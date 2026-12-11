@@ -2,6 +2,10 @@
 
 Shared npm packages for `oriz.in` sites built with Next.js 16 App Router as static exports.
 
+This repository is the `kit/` submodule of the top umbrella `chirag127/oriz-root` (the oriz.in home site, with
+`apps/` = oriz-apps and `guides/` = oriz-guides). Sites never read this folder at build time: each app and hub
+copies the tarballs it needs from `.tarballs/` into its own `vendor/`.
+
 ## Packages
 
 | Package | What it does |

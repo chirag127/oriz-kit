@@ -2,6 +2,8 @@
 
 pnpm workspace (`chirag127/oriz-kit`, public, MIT) with shared npm packages under the `@chirag127` scope
 for Next.js 16 App Router sites built as static exports. Read `okf/index.md` first.
+It is the `kit/` submodule of the top umbrella `chirag127/oriz-root` (`apps/` = oriz-apps, `guides/` = oriz-guides).
+Consumers copy tarballs from `.tarballs/` into their own `vendor/`; no build reads this folder.
 
 ## Layout
 

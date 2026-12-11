@@ -11,3 +11,4 @@ license: MIT
 - [commands](commands.md): every repo command, what it checks and its healthy output.
 - [decisions](decisions.md): owner decisions that shape the kit (grill rounds 18 and 19).
 - Agent rules: `../AGENTS.md`.
+- Location: the `kit/` submodule of the top umbrella `chirag127/oriz-root` (with `apps/` = oriz-apps, `guides/` = oriz-guides).
