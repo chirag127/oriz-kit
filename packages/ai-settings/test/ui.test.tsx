@@ -168,10 +168,24 @@ describe('AiSettingsPanel sections', () => {
     await render(<AiSettingsPanel store={store} loadModels={loadModels} />);
     const row = container.querySelector('li[data-provider="grexlabs"]');
     expect(loadModels).not.toHaveBeenCalled();
-    await click(row?.querySelector('[aria-label="Load models for GrexLabs"]'));
+    await click([...(row?.querySelectorAll('button') ?? [])].find((b) => b.textContent === 'List models for GrexLabs'));
     await vi.waitFor(() => expect(row?.textContent).toContain('2 models found.'));
     const values = [...(row?.querySelectorAll('datalist option') ?? [])].map((o) => o.getAttribute('value'));
     expect(values).toEqual(['auto', 'auto:free', 'llama:free']);
+  });
+
+  it('gives the model List button an accessible name that starts with its visible text (WCAG 2.5.3)', async () => {
+    const store = createAiSettingsStore({ storage: window.localStorage });
+    await render(<AiSettingsPanel store={store} />);
+    const button = [...(container.querySelectorAll('li[data-provider="grexlabs"] button') ?? [])].find((b) =>
+      b.textContent?.startsWith('List'),
+    );
+    expect(button).toBeDefined();
+    // No aria-label: the name comes from the content, the visible "List" plus a screen-reader-only suffix.
+    expect(button?.hasAttribute('aria-label')).toBe(false);
+    expect(button?.textContent).toBe('List models for GrexLabs');
+    const hidden = button?.querySelector('.sr-only');
+    expect(hidden?.textContent).toBe(' models for GrexLabs');
   });
 
   it('has timeout and retry fields per tier, import, export and the English switch', async () => {

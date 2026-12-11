@@ -16,7 +16,7 @@ import {
   type WebLLMModule,
 } from '@chirag127/oz-ai';
 import { useEffect, useId, useRef, useState } from 'react';
-import { useAiConsent, useAiSettings } from './hooks.js';
+import { useAiConsent, useAiSettings, useHydrated } from './hooks.js';
 import {
   type AiFeature,
   DownloadRulesSection,
@@ -31,6 +31,9 @@ import { type AiSettingsStore, checkDownload, DAILY_LIMITS, moveBy, moveTo } fro
 
 /** WebLLM smallest model download, in bytes (sum of the Hugging Face files, 2026-12-11). */
 export const WEBLLM_DEFAULT_BYTES = 207_242_960;
+
+const NO_USAGE: Partial<Record<ProviderId, number>> = {};
+const SERVER_NETWORK = { saveData: false, effectiveType: undefined, slow: false } as const;
 
 export interface AiSettingsPanelProps {
   store: AiSettingsStore;
@@ -146,11 +149,11 @@ function ModelField({
             type="button"
             className={smallButtonClass}
             disabled={state === 'busy'}
-            aria-label={`Load models for ${info.label}`}
             title="Load the list of models"
             onClick={load}
           >
             {state === 'busy' ? '...' : 'List'}
+            <span className="sr-only">{` models for ${info.label}`}</span>
           </button>
         )}
       </div>
@@ -366,8 +369,10 @@ function WebLLMDownload({ store, webLLM }: { store: AiSettingsStore; webLLM: () 
   const model = s.models.webllm && s.models.webllm !== 'auto' ? s.models.webllm : WEBLLM_DEFAULT_MODEL;
   const [state, setState] = useState<'unknown' | 'missing' | 'loading' | 'ready' | 'error'>('unknown');
   const [progress, setProgress] = useState(0);
-  const advice = downloadAdvice(WEBLLM_DEFAULT_BYTES);
-  const rule = checkDownload(WEBLLM_DEFAULT_BYTES, s.downloads);
+  // navigator differs between the server and the device: read it only after hydration.
+  const hydrated = useHydrated();
+  const advice = downloadAdvice(WEBLLM_DEFAULT_BYTES, hydrated ? undefined : SERVER_NETWORK);
+  const rule = checkDownload(WEBLLM_DEFAULT_BYTES, s.downloads, hydrated ? undefined : {});
 
   useEffect(() => {
     let live = true;
@@ -434,7 +439,9 @@ export function AiSettingsPanel({
   const consent = useAiConsent(store.storage);
   const shown = s.order.map(providerInfo).filter((p) => showHidden || !p.hidden);
   const visible = new Set(shown.map((p) => p.id));
-  const usage = store.usageOn();
+  // Usage lives in localStorage: read it only after hydration so the static HTML matches the first render.
+  const hydrated = useHydrated();
+  const usage = hydrated ? store.usageOn() : NO_USAGE;
 
   return (
     <section className={className} aria-label="AI settings">

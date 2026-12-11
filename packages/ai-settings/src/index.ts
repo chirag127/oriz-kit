@@ -1,6 +1,6 @@
 export { AiAssist, type AiAssistProps } from './ai-assist.js';
 export { AI_CONSENT_TEXT, AiConsentDialog, type AiConsentDialogProps } from './consent-dialog.js';
-export { createSettingsClient, type UseAiConsent, useAiConsent, useAiSettings } from './hooks.js';
+export { createSettingsClient, type UseAiConsent, useAiConsent, useAiSettings, useHydrated } from './hooks.js';
 export {
   type AiFeature,
   DownloadRulesSection,

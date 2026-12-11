@@ -8,13 +8,35 @@ import {
   type AiSettingsStore,
   CONSENT_KEY,
   clearAiConsent,
+  defaultSettings,
   readAiConsent,
   writeAiConsent,
 } from './store.js';
 
-/** The current settings; re-renders on every change (this tab, other tabs, synced devices). */
+const noopSubscribe = () => () => undefined;
+
+/**
+ * False on the server and during hydration, true after. Gate every render-time read of `localStorage` or
+ * `navigator` on it, so the static HTML and the first client render match (React error #418 otherwise).
+ */
+export function useHydrated(): boolean {
+  return useSyncExternalStore(
+    noopSubscribe,
+    () => true,
+    () => false,
+  );
+}
+
+// The server has no localStorage, so the static HTML always shows the defaults.
+const SERVER_SETTINGS: AiSettings = defaultSettings();
+const serverSettings = () => SERVER_SETTINGS;
+
+/**
+ * The current settings; re-renders on every change (this tab, other tabs, synced devices). The server and the
+ * hydration pass see the defaults; the stored settings show right after hydration.
+ */
 export function useAiSettings(store: AiSettingsStore): AiSettings {
-  return useSyncExternalStore(store.subscribe, store.get, store.get);
+  return useSyncExternalStore(store.subscribe, store.get, serverSettings);
 }
 
 /**
