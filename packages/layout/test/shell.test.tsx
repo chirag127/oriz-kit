@@ -263,6 +263,9 @@ describe('SiteShell, ThemeToggle and lazy SearchPalette', () => {
     expect(label?.textContent).toBe('Search dev tools...');
     expect(label?.className).toContain('sr-only');
     expect(label?.className).toContain('md:not-sr-only');
+    // md:not-sr-only resets white-space and overflow, so a long label wrapped to two lines.
+    // md:truncate (emitted after it) restores one line with an ellipsis.
+    expect(label?.className).toContain('md:truncate');
     // The shortcut hint is visual only.
     expect(button?.querySelector('kbd')?.closest('[aria-hidden="true"]')).not.toBeNull();
   });

@@ -114,15 +114,15 @@ export function SiteHeader({
                   aria-keyshortcuts="Control+K Meta+K"
                   className="h-9 w-9 justify-center px-0 text-muted-foreground focus-visible:bg-accent focus-visible:text-accent-foreground motion-reduce:transition-none md:w-56 md:justify-between md:px-3"
                 >
-                  <span className="flex items-center gap-2 truncate">
+                  <span className="flex min-w-0 items-center gap-2">
                     <Search className="size-4 shrink-0" aria-hidden="true" />
                     {/* The visible label names the button (no aria-label), so axe label-content-name-mismatch passes. */}
-                    <span data-slot="search-label" className="sr-only truncate md:not-sr-only">
+                    <span data-slot="search-label" className="sr-only md:not-sr-only md:truncate">
                       {searchLabel}
                     </span>
                   </span>
-                  <span aria-hidden="true" className="hidden md:inline-flex">
-                    <kbd className="pointer-events-none rounded border bg-muted px-1.5 py-0.5 font-mono text-[11px] font-medium text-muted-foreground">
+                  <span aria-hidden="true" className="hidden shrink-0 md:inline-flex">
+                    <kbd className="pointer-events-none whitespace-nowrap rounded border bg-muted px-1.5 py-0.5 font-mono text-[11px] font-medium text-muted-foreground">
                       Ctrl K
                     </kbd>
                   </span>
