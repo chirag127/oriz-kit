@@ -1,9 +1,0 @@
-:root {
-  --sl-font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --sl-color-accent: #262626;
-  --sl-color-accent-high: #171717;
-}
-:root[data-theme="dark"] {
-  --sl-color-accent: #e5e5e5;
-  --sl-color-accent-high: #fafafa;
-}

@@ -1,0 +1,8 @@
+<svg role="img" aria-label="Oriz Docs" xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="11.52" fill="#171717"/>
+  <g transform="translate(0 0)">
+    <path d="M17.92 10.24h19.2l10.24 10.24v33.28h-29.44z" fill="#fafafa"/>
+    <path d="M37.12 10.24v10.24h10.24" fill="#d4d4d4"/>
+    <text x="32.64" y="42.24" font-family="Arial, sans-serif" font-weight="700" font-size="8.96" text-anchor="middle" fill="#171717">PDF</text>
+  </g>
+</svg>

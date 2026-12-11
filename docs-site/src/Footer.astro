@@ -1,8 +1,0 @@
----
-import Default from '@astrojs/starlight/components/Footer.astro';
-
-const year = new Date().getFullYear();
----
-<Default><slot /></Default>
-<footer class="oriz-footer"><p>&copy; {year} oriz.in. <a href="/privacy/">Privacy</a> &middot; <a href="/terms/">Terms</a></p></footer>
-<style>.oriz-footer{padding:1rem 0;border-top:1px solid var(--sl-color-hairline);font-size:.875rem}a{color:inherit}</style>

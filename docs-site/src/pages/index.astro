@@ -1,0 +1,17 @@
+---
+import DocsLayout from '../layouts/DocsLayout.astro';
+---
+<DocsLayout title="Introduction" description="oriz.in has no backend. Data lives in public GitHub repos as JSON files.">
+  <h2 id="how">How it works</h2>
+  <ul>
+    <li>A scheduled GitHub Action fetches or builds a dataset.</li>
+    <li>The Action commits the result as a JSON file under <code>data/</code> in a public repo.</li>
+    <li>Sites and your code read the file over HTTPS from a CDN. No API key, no server.</li>
+  </ul>
+  <h2 id="next">Next steps</h2>
+  <ul>
+    <li><a href="/docs/api/overview/">Overview</a>: URLs and limits.</li>
+    <li><a href="/docs/api/schema/">File format</a>: the JSON shape.</li>
+    <li><a href="/docs/api/fetching/">Fetching data</a>: code samples.</li>
+  </ul>
+</DocsLayout>

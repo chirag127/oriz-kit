@@ -1,0 +1,32 @@
+@import "@chirag127/oriz-design/globals.css";
+@source "../../node_modules/@chirag127/oriz-shell/dist";
+@source "../../node_modules/@chirag127/oriz-shell/src/astro";
+
+.prose-docs h2 {
+  @apply mt-10 mb-3 scroll-mt-20 text-xl font-semibold;
+}
+.prose-docs h3 {
+  @apply mt-6 mb-2 text-base font-semibold;
+}
+.prose-docs p {
+  @apply my-3 leading-7;
+}
+.prose-docs ul {
+  @apply my-3 list-disc space-y-1 pl-6;
+}
+.prose-docs a {
+  @apply underline underline-offset-4;
+}
+.prose-docs :not(pre) > code {
+  @apply rounded bg-muted px-1.5 py-0.5 font-mono text-sm;
+}
+.prose-docs pre {
+  @apply my-4 overflow-x-auto rounded-lg border bg-muted p-4 font-mono text-sm;
+}
+.prose-docs table {
+  @apply my-4 w-full text-sm;
+}
+.prose-docs th,
+.prose-docs td {
+  @apply border-b px-2 py-2 text-left align-top;
+}

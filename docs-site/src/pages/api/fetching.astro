@@ -1,0 +1,21 @@
+---
+import DocsLayout from '../../layouts/DocsLayout.astro';
+
+const js = `const url = 'https://cdn.jsdelivr.net/gh/chirag127/<repo>@main/data/<name>.json';
+const res = await fetch(url);
+if (!res.ok) throw new Error(\`HTTP \${res.status}\`);
+const { version, updatedAt, items } = await res.json();
+if (version !== 1) throw new Error('Unsupported schema version');`;
+const sh = `curl -s https://cdn.jsdelivr.net/gh/chirag127/<repo>@main/data/<name>.json | jq '.items | length'`;
+---
+<DocsLayout title="Fetching data" description="Read a data file from the browser, Node or the shell.">
+  <h2 id="js">JavaScript</h2>
+  <pre><code>{js}</code></pre>
+  <h2 id="shell">Shell</h2>
+  <pre><code>{sh}</code></pre>
+  <h2 id="tips">Tips</h2>
+  <ul>
+    <li>Check <code>version</code> before you read <code>items</code>.</li>
+    <li>Cache the file and compare <code>updatedAt</code> to skip work.</li>
+  </ul>
+</DocsLayout>
