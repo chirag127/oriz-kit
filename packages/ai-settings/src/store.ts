@@ -10,6 +10,7 @@ import {
   type Privacy,
   type ProviderId,
 } from '@chirag127/oz-ai';
+import { providerGroup, sortByGroup } from './groups.js';
 
 export const SETTINGS_KEY = 'oz-ai:settings';
 export const USAGE_KEY = 'oz-ai:usage';
@@ -19,8 +20,11 @@ export const SYNC_KEY = 'ai-settings';
 export const AI_CONSENT_VERSION = 1;
 /** Fired on `window` when consent changes in this tab. */
 export const AI_CONSENT_EVENT = 'oz-ai:consent';
-/** Settings schema. 2 added gpt4free, GrexLabs, Ollama, timeouts, retries, privacy per feature and download rules. */
-export const SETTINGS_SCHEMA = 2;
+/**
+ * Settings schema. 2 added gpt4free, GrexLabs, Ollama, timeouts, retries, privacy per feature and download rules.
+ * 3 sorts the try order by provider group and adds `keysFirst`.
+ */
+export const SETTINGS_SCHEMA = 3;
 /** The `format` field of an exported settings file. */
 export const SETTINGS_EXPORT_FORMAT = 'oz-ai-settings';
 
@@ -52,6 +56,8 @@ export interface AiSettings extends ChainConfig {
   featurePrivacy: Record<string, Privacy>;
   /** Ask every AI service to answer in English. */
   english: boolean;
+  /** Try the user's own keys before the free services. */
+  keysFirst: boolean;
   downloads: DownloadRules;
   schema: number;
   /** Milliseconds since the epoch. The newer copy wins when syncing. 0 means never changed. */
@@ -60,7 +66,7 @@ export interface AiSettings extends ChainConfig {
 
 export function defaultSettings(): AiSettings {
   return {
-    order: normalizeOrder([]),
+    order: sortByGroup(normalizeOrder([]), false),
     enabled: {},
     keys: {},
     models: {},
@@ -70,6 +76,7 @@ export function defaultSettings(): AiSettings {
     retries: {},
     featurePrivacy: {},
     english: true,
+    keysFirst: false,
     downloads: { ...DEFAULT_DOWNLOAD_RULES },
     schema: SETTINGS_SCHEMA,
     updatedAt: 0,
@@ -90,7 +97,7 @@ const V2_IDS: readonly ProviderId[] = [...G4F_IDS, 'grexlabs', 'ollama'];
  * relative to the user's own order: gpt4free right before Pollinations, GrexLabs right after it, Ollama after LLM7.
  */
 export function migrateOrder(order: readonly unknown[], schema: number): unknown[] {
-  if (schema >= SETTINGS_SCHEMA) return [...order];
+  if (schema >= 2) return [...order];
   const out = order.filter((id): id is ProviderId => isProviderId(id) && !V2_IDS.includes(id));
   const insert = (anchor: ProviderId, ids: readonly ProviderId[], after: boolean) => {
     const at = out.indexOf(anchor);
@@ -144,8 +151,13 @@ export function parseSettings(raw: unknown): AiSettings {
       if (FEATURE_ID.test(id) && isPrivacy(level)) featurePrivacy[id] = level;
   }
   const d = isRecord(raw.downloads) ? raw.downloads : {};
+  const order = normalizeOrder(migrateOrder(Array.isArray(raw.order) ? raw.order : [], schema));
+  // Schema 3 sorts the order by group. Anyone who put one of their own keys first before that keeps it first.
+  const savedFirst = Array.isArray(raw.order) ? raw.order.find(isProviderId) : undefined;
+  const keysFirst =
+    schema >= 3 ? raw.keysFirst === true : savedFirst !== undefined && providerGroup(savedFirst) === 'keys';
   return {
-    order: normalizeOrder(migrateOrder(Array.isArray(raw.order) ? raw.order : [], schema)),
+    order: sortByGroup(order, keysFirst),
     enabled,
     keys,
     models,
@@ -155,6 +167,7 @@ export function parseSettings(raw: unknown): AiSettings {
     retries,
     featurePrivacy,
     english: typeof raw.english === 'boolean' ? raw.english : true,
+    keysFirst,
     downloads: {
       wifiOnlyAboveMb: clampNumber(d.wifiOnlyAboveMb, 0, 100_000, DEFAULT_DOWNLOAD_RULES.wifiOnlyAboveMb),
       maxMb: clampNumber(d.maxMb, 0, 100_000, DEFAULT_DOWNLOAD_RULES.maxMb),
@@ -165,7 +178,7 @@ export function parseSettings(raw: unknown): AiSettings {
   };
 }
 
-/** The settings as a JSON file. Keys are left out unless `includeKeys` is true. */
+/** The settings as a JSON file. Keys are left out unless `includeKeys` is true (sync always includes them). */
 export function exportSettings(settings: AiSettings, opts: { includeKeys?: boolean } = {}): string {
   const { updatedAt: _updatedAt, keys, ...rest } = settings;
   const data = opts.includeKeys ? { ...rest, keys } : rest;
@@ -454,7 +467,7 @@ export const hasAiConsent = (storage?: Storage): boolean => readAiConsent(storag
 
 // ---------- Order helpers ----------
 
-/** Moves `id` one visible step up (-1) or down (+1). Hidden providers keep their places. */
+/** Moves `id` one visible step up (-1) or down (+1). Hidden providers keep their places. Pass a group's members as `visible` to move inside that group. */
 export function moveBy(order: readonly ProviderId[], id: ProviderId, delta: -1 | 1, visible: ReadonlySet<ProviderId>) {
   const next = [...order];
   const from = next.indexOf(id);

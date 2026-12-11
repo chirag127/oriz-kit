@@ -49,8 +49,16 @@ describe('schema 2 settings', () => {
       'llm7',
       'ollama',
     ]);
-    expect(parseSettings({ order: v1 }).order.slice(0, 8)).toEqual([
+    // Gemini was first, so the schema 3 migration keeps own keys first; each group stays one block.
+    const migrated = parseSettings({ order: v1 });
+    expect(migrated.keysFirst).toBe(true);
+    expect(migrated.order.slice(0, 13)).toEqual([
       'gemini',
+      'openrouter',
+      'groq',
+      'cohere',
+      'anthropic',
+      'custom',
       'g4f',
       'g4f-oss',
       'g4f-nvidia',

@@ -1,7 +1,7 @@
 {
   "name": "@chirag127/consent",
-  "version": "0.2.0",
-  "description": "Consent banner and analytics gate for React and Next.js: Cloudflare Web Analytics always, GA4, Microsoft Clarity and PostHog only after consent.",
+  "version": "0.3.0",
+  "description": "Consent bar and analytics gate for React and Next.js: an in-flow bar decided before paint by a head script, Cloudflare Web Analytics always, GA4, Microsoft Clarity and PostHog only after consent.",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,
@@ -38,6 +38,7 @@
   "devDependencies": {
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
+    "axe-core": "4.14.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

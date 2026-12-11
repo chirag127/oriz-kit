@@ -3,7 +3,14 @@ import type { ChatDelta } from '@chirag127/oz-ai';
 import * as React from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AiAssist, AiSettingsPanel, CONSENT_KEY, createAiSettingsStore, createSettingsClient } from '../src/index.js';
+import {
+  AiAssist,
+  AiSettingsPanel,
+  CONSENT_KEY,
+  createAiSettingsStore,
+  createSettingsClient,
+  KEY_NOTICE,
+} from '../src/index.js';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -37,16 +44,20 @@ describe('AiSettingsPanel', () => {
     await render(<AiSettingsPanel store={store} />);
     expect(rows()[0]).toBe('g4f');
     expect(rows()).not.toContain('puter');
-    expect(container.textContent).toContain('Your key stays on this device and is sent only to that provider.');
+    expect(container.textContent).toContain(KEY_NOTICE);
+    expect(container.textContent).not.toContain('stays on this device');
   });
 
-  it('moves a provider with the keyboard buttons', async () => {
+  it('moves a provider with the up and down buttons, inside its group', async () => {
     const store = createAiSettingsStore({ storage: window.localStorage });
     await render(<AiSettingsPanel store={store} />);
-    await click(container.querySelector('[aria-label="Move Chrome built-in AI up"]'));
-    const at = rows().indexOf('chrome-ai');
-    expect(rows()[at + 1]).toBe('grexlabs');
-    expect(store.get().order.indexOf('chrome-ai')).toBeLessThan(store.get().order.indexOf('grexlabs'));
+    // The first row of a group cannot move up into the group above.
+    expect(container.querySelector('[aria-label="Move Chrome built-in AI up"]')?.hasAttribute('disabled')).toBe(true);
+    await click(container.querySelector('[aria-label="Move WebLLM (on this device) up"]'));
+    const at = rows().indexOf('webllm');
+    expect(rows()[at + 1]).toBe('chrome-ai');
+    expect(store.get().order.indexOf('webllm')).toBeLessThan(store.get().order.indexOf('chrome-ai'));
+    expect(store.get().order.indexOf('webllm')).toBeGreaterThan(store.get().order.indexOf('grexlabs'));
   });
 
   it('saves a key and a model, and toggles a provider', async () => {
@@ -64,7 +75,7 @@ describe('AiSettingsPanel', () => {
     expect(store.get().keys.gemini).toBe('AIza-test');
     expect(store.get().models.gemini).toBe('gemini-2.5-flash');
     expect(key?.type).toBe('password');
-    await click(container.querySelector('li[data-provider="ai-horde"] input[type=checkbox]'));
+    await click(container.querySelector('li[data-provider="ai-horde"] [role=switch]'));
     expect(store.get().enabled['ai-horde']).toBe(true);
   });
 
@@ -75,15 +86,13 @@ describe('AiSettingsPanel', () => {
     expect(container.querySelector('li[data-provider="openrouter"] [data-usage]')?.textContent).toBe('1 of 50 today');
   });
 
-  it('reset removes keys after confirm', async () => {
+  it('reset removes keys after the user confirms in the alert dialog', async () => {
     const store = createAiSettingsStore({ storage: window.localStorage });
     store.update({ keys: { groq: 'k' } });
-    // happy-dom has no window.confirm; browsers do.
-    const confirm = vi.fn(() => true);
-    Object.defineProperty(window, 'confirm', { configurable: true, writable: true, value: confirm });
     await render(<AiSettingsPanel store={store} />);
     await click([...container.querySelectorAll('button')].find((b) => b.textContent === 'Reset AI settings'));
-    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(store.get().keys).toEqual({ groq: 'k' });
+    await click([...container.querySelectorAll('[role="alertdialog"] button')].find((b) => b.textContent === 'Reset'));
     expect(store.get().keys).toEqual({});
   });
 });
@@ -192,7 +201,8 @@ describe('AiSettingsPanel sections', () => {
     const store = createAiSettingsStore({ storage: window.localStorage });
     await render(<AiSettingsPanel store={store} />);
     const row = container.querySelector('li[data-provider="g4f"]');
-    const [timeout, retries] = [...(row?.querySelectorAll('details input') ?? [])] as HTMLInputElement[];
+    const timeout = row?.querySelector('input[data-field="timeout"]') as HTMLInputElement | null;
+    const retries = row?.querySelector('input[data-field="retries"]') as HTMLInputElement | null;
     const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
     await React.act(async () => {
       setter?.call(timeout, '8');

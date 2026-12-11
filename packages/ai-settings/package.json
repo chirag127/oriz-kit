@@ -1,7 +1,7 @@
 {
   "name": "@chirag127/ai-settings",
-  "version": "0.2.1",
-  "description": "Comprehensive React AI settings panel for @chirag127/oz-ai: provider order (drag and drop plus keyboard), on/off, live model lists, per-tier timeouts and retries, privacy per feature, on-device download rules, Ollama Connect card, BYOK keys, local usage meter, import/export JSON, consent dialog and AiAssist.",
+  "version": "0.3.0",
+  "description": "React AI settings panel for @chirag127/oz-ai: providers in four groups with one-line rows (drag, arrow keys, switch, closed details), \"Try my own keys first\", live model lists, timeouts and retries, privacy per feature by app, download rules, Ollama Connect, BYOK keys that always sync, usage meter, settings file import and export, alert-dialog reset, consent dialog and AiAssist.",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,
@@ -51,6 +51,7 @@
   "devDependencies": {
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
+    "axe-core": "4.14.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

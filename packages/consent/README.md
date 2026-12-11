@@ -24,15 +24,18 @@ Add `@source` to your Tailwind v4 CSS so the banner's default shadcn/ui utility 
 
 ## Next.js App Router usage
 
-Render `Analytics` and `ConsentBanner` in your root layout, and put `ConsentSettingsButton` in your footer.
+Add `consentInitScript` to `<head>` (next to the theme init script), render `Analytics` in `<head>`, put `ConsentBar` at the top of the main content under the header, and put `ConsentSettingsButton` in your footer.
+
+The bar sits in the page flow and never covers content. Before paint the head script sets `<html data-consent="unset">` only when no valid choice is stored and Global Privacy Control is off; the bar's CSS shows it only then, so nothing shifts after hydration. After Accept or Reject it never shows again unless "Privacy choices" reopens it. Pass `needed={needsConsentBanner(config)}` to render nothing when no GA4, Clarity or PostHog is configured. `ConsentBanner` is an alias of `ConsentBar`.
 
 ```tsx
-import { Analytics, ConsentBanner, ConsentSettingsButton } from '@chirag127/consent';
+import { Analytics, ConsentBar, ConsentSettingsButton, consentInitScript } from '@chirag127/consent';
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <head>
+        <script dangerouslySetInnerHTML={{ __html: consentInitScript }} />
         <Analytics
           cloudflareToken={process.env.NEXT_PUBLIC_CF_BEACON_TOKEN}
           ga4Id={process.env.NEXT_PUBLIC_GA4_ID}
@@ -45,11 +48,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body>
+        <ConsentBar privacyHref="/privacy/" />
         {children}
         <footer>
           <ConsentSettingsButton />
         </footer>
-        <ConsentBanner privacyHref="/legal/privacy/" />
       </body>
     </html>
   );

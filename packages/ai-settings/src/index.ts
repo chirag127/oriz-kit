@@ -1,14 +1,38 @@
 export { AiAssist, type AiAssistProps } from './ai-assist.js';
 export { AI_CONSENT_TEXT, AiConsentDialog, type AiConsentDialogProps } from './consent-dialog.js';
+export {
+  GROUP_LABELS,
+  groupOrder,
+  KEY_NOTICE,
+  OPEN_GROUPS_KEY,
+  PROVIDER_BADGES,
+  PROVIDER_GROUPS,
+  type ProviderGroupId,
+  type ProviderGroupInfo,
+  providerGroup,
+  sortByGroup,
+} from './groups.js';
 export { createSettingsClient, type UseAiConsent, useAiConsent, useAiSettings, useHydrated } from './hooks.js';
 export {
   type AiFeature,
+  ConfirmDialog,
+  type ConfirmDialogProps,
+  DownloadRulesFields,
   DownloadRulesSection,
+  Fold,
+  ImportExportFields,
   ImportExportSection,
   OllamaCard,
   type OllamaCardProps,
   PRIVACY_LABELS,
+  PrivacyFields,
   PrivacySection,
+  privacySummary,
+  SettingsFileFields,
+  type SettingsFileFieldsProps,
+  Switch,
+  SwitchField,
+  type SwitchProps,
 } from './sections.js';
 export { AiSettingsPanel, type AiSettingsPanelProps, PANEL_PROVIDERS, WEBLLM_DEFAULT_BYTES } from './settings-panel.js';
 export {

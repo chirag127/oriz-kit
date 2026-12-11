@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  BYOK_KEY_NOTICE,
   downloadAdvice,
   fetchProviderModels,
   isByokId,
@@ -16,15 +15,31 @@ import {
   type WebLLMModule,
 } from '@chirag127/oz-ai';
 import { useEffect, useId, useRef, useState } from 'react';
+import {
+  GROUP_LABELS,
+  groupOrder,
+  KEY_NOTICE,
+  OPEN_GROUPS_KEY,
+  PROVIDER_BADGES,
+  type ProviderGroupId,
+  providerGroup,
+} from './groups.js';
 import { useAiConsent, useAiSettings, useHydrated } from './hooks.js';
 import {
   type AiFeature,
-  DownloadRulesSection,
-  ImportExportSection,
+  Chevron,
+  ConfirmDialog,
+  DownloadRulesFields,
+  Fold,
+  helpClass,
+  ImportExportFields,
+  iconButtonClass,
   inputClass,
   OllamaCard,
   type OllamaCardProps,
-  PrivacySection,
+  PrivacyFields,
+  Switch,
+  SwitchField,
   smallButtonClass,
 } from './sections.js';
 import { type AiSettingsStore, checkDownload, DAILY_LIMITS, moveBy, moveTo } from './store.js';
@@ -34,6 +49,8 @@ export const WEBLLM_DEFAULT_BYTES = 207_242_960;
 
 const NO_USAGE: Partial<Record<ProviderId, number>> = {};
 const SERVER_NETWORK = { saveData: false, effectiveType: undefined, slow: false } as const;
+const DEFAULT_OPEN: readonly ProviderGroupId[] = ['free'];
+const labelClass = 'text-base font-medium';
 
 export interface AiSettingsPanelProps {
   store: AiSettingsStore;
@@ -43,10 +60,12 @@ export interface AiSettingsPanelProps {
   openRouterCallbackUrl?: string;
   /** Loader for WebLLM, for example `() => import('@mlc-ai/web-llm')`. Enables the Download button. */
   webLLM?: () => Promise<WebLLMModule>;
-  /** The app's AI features, for the privacy-per-feature list. Empty hides that section. */
+  /** The app's AI features, for the privacy-per-feature list. Empty hides that part. */
   features?: readonly AiFeature[];
-  /** Show the Ollama Connect card. Default true (it never touches localhost before a click). */
+  /** Show the Ollama Connect steps in the Ollama row details. Default true (no localhost call before a click). */
   showOllama?: boolean;
+  /** Show the AI settings file import and export under "More AI settings". Default true. */
+  showImportExport?: boolean;
   /** Overrides the Ollama probe and the model list fetch (tests). */
   probeOllama?: OllamaCardProps['probe'];
   loadModels?: typeof fetchProviderModels;
@@ -78,7 +97,11 @@ function useRowDnd(
         const b = dropTargetForElements({
           element,
           getData: () => ({ providerId: id }),
-          canDrop: ({ source }) => source.data.providerId !== id,
+          // Rows move only inside their own group.
+          canDrop: ({ source }) => {
+            const from = source.data.providerId;
+            return typeof from === 'string' && from !== id && providerGroup(from as ProviderId) === providerGroup(id);
+          },
           onDragEnter: () => setOver(true),
           onDragLeave: () => setOver(false),
           onDrop: ({ source }) => {
@@ -132,10 +155,10 @@ function ModelField({
 
   return (
     <div className="space-y-1">
-      <label htmlFor={id} className="text-xs font-medium">
+      <label htmlFor={id} className={labelClass}>
         Model
       </label>
-      <div className="flex gap-1">
+      <div className="flex gap-2">
         <input
           id={id}
           className={inputClass}
@@ -163,156 +186,243 @@ function ModelField({
           <option key={m} value={m} />
         ))}
       </datalist>
-      {state === 'done' && <p className="text-xs text-muted-foreground">{list.length} models found.</p>}
+      {state === 'done' && <p className={helpClass}>{list.length} models found.</p>}
     </div>
   );
 }
 
-function AdvancedFields({ info, store }: { info: ProviderInfo; store: AiSettingsStore }) {
+function TimeoutFields({ info, store }: { info: ProviderInfo; store: AiSettingsStore }) {
   const s = useAiSettings(store);
   const id = useId();
   const defaultSec = Math.round((info.timeoutMs ?? TTFB_MS) / 1000);
   const timeout = s.timeouts[info.id];
   const retries = s.retries[info.id];
   return (
-    <details className="text-xs">
-      <summary className="cursor-pointer select-none text-muted-foreground transition-colors hover:text-foreground">
-        Timeout and retries
-      </summary>
-      <div className="mt-2 grid gap-2 sm:grid-cols-2">
-        <div className="space-y-1">
-          <label htmlFor={`${id}-t`} className="font-medium">
-            Wait for a first answer (seconds)
-          </label>
-          <input
-            id={`${id}-t`}
-            type="number"
-            min={1}
-            max={300}
-            className={inputClass}
-            placeholder={String(defaultSec)}
-            value={timeout ? Math.round(timeout / 1000) : ''}
-            onChange={(e) => {
-              const sec = Number(e.target.value);
-              const next = { ...s.timeouts };
-              if (e.target.value && sec > 0) next[info.id] = sec * 1000;
-              else delete next[info.id];
-              store.update({ timeouts: next });
-            }}
-          />
-        </div>
-        <div className="space-y-1">
-          <label htmlFor={`${id}-r`} className="font-medium">
-            Retries
-          </label>
-          <input
-            id={`${id}-r`}
-            type="number"
-            min={0}
-            max={5}
-            className={inputClass}
-            placeholder="1"
-            value={retries ?? ''}
-            onChange={(e) => {
-              const next = { ...s.retries };
-              if (e.target.value === '') delete next[info.id];
-              else next[info.id] = Number(e.target.value);
-              store.update({ retries: next });
-            }}
-          />
-        </div>
+    <div className="grid gap-3 sm:grid-cols-2">
+      <div className="space-y-1">
+        <label htmlFor={`${id}-t`} className={labelClass}>
+          Wait for a first answer (seconds)
+        </label>
+        <input
+          id={`${id}-t`}
+          type="number"
+          inputMode="numeric"
+          data-field="timeout"
+          min={1}
+          max={300}
+          className={`${inputClass} tabular-nums`}
+          placeholder={String(defaultSec)}
+          value={timeout ? Math.round(timeout / 1000) : ''}
+          onChange={(e) => {
+            const sec = Number(e.target.value);
+            const next = { ...s.timeouts };
+            if (e.target.value && sec > 0) next[info.id] = sec * 1000;
+            else delete next[info.id];
+            store.update({ timeouts: next });
+          }}
+        />
       </div>
-    </details>
+      <div className="space-y-1">
+        <label htmlFor={`${id}-r`} className={labelClass}>
+          Retries
+        </label>
+        <input
+          id={`${id}-r`}
+          type="number"
+          inputMode="numeric"
+          data-field="retries"
+          min={0}
+          max={5}
+          className={`${inputClass} tabular-nums`}
+          placeholder="1"
+          value={retries ?? ''}
+          onChange={(e) => {
+            const next = { ...s.retries };
+            if (e.target.value === '') delete next[info.id];
+            else next[info.id] = Number(e.target.value);
+            store.update({ retries: next });
+          }}
+        />
+      </div>
+    </div>
   );
 }
+
+const ArrowIcon = ({ up }: { up?: boolean }) => (
+  <svg
+    aria-hidden="true"
+    viewBox="0 0 24 24"
+    width="20"
+    height="20"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d={up ? 'm18 15-6-6-6 6' : 'm6 9 6 6 6-6'} />
+  </svg>
+);
+
+const GripIcon = () => (
+  <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+    {[5, 12, 19].flatMap((y) => [9, 15].map((x) => <circle key={`${x}-${y}`} cx={x} cy={y} r="1.6" />))}
+  </svg>
+);
 
 interface RowProps {
   info: ProviderInfo;
   index: number;
   count: number;
   store: AiSettingsStore;
-  visible: ReadonlySet<ProviderId>;
+  groupIds: ReadonlySet<ProviderId>;
   usage: number;
+  showOllama: boolean;
+  probeOllama?: OllamaCardProps['probe'];
   openRouterCallbackUrl?: string;
   webLLM?: () => Promise<WebLLMModule>;
   loadModels: typeof fetchProviderModels;
+  announce(text: string): void;
 }
 
+/** One provider: a 56 px line (handle, name, badge, arrows, switch, details button) and closed details. */
 function ProviderRow({
   info,
   index,
   count,
   store,
-  visible,
+  groupIds,
   usage,
+  showOllama,
+  probeOllama,
   openRouterCallbackUrl,
   webLLM,
   loadModels,
+  announce,
 }: RowProps) {
   const s = useAiSettings(store);
   const rowRef = useRef<HTMLLIElement>(null);
   const handleRef = useRef<HTMLButtonElement>(null);
   const keyId = useId();
+  const panelId = `${keyId}-details`;
+  const [open, setOpen] = useState(false);
   const on = isEnabled(info.id, s.enabled);
-  const over = useRowDnd(rowRef, handleRef, info.id, (from, to) => store.update({ order: moveTo(s.order, from, to) }));
-  const move = (delta: -1 | 1) => store.update({ order: moveBy(s.order, info.id, delta, visible) });
   const limit = DAILY_LIMITS[info.id];
   const byok = isByokId(info.id) ? info.id : undefined;
+  const badge = PROVIDER_BADGES[info.id];
+
+  const placeOf = (order: readonly ProviderId[]) => order.filter((id) => groupIds.has(id)).indexOf(info.id) + 1;
+  const commit = (order: ProviderId[], focus: boolean) => {
+    store.update({ order });
+    const at = placeOf(store.get().order);
+    announce(`Moved ${info.label} to place ${at} of ${count}.`);
+    // Reordering moves DOM nodes, which can drop focus: put it back on the handle.
+    if (focus) setTimeout(() => handleRef.current?.focus(), 0);
+  };
+  const move = (delta: -1 | 1, focus = false) => {
+    const next = moveBy(s.order, info.id, delta, groupIds);
+    if (next.indexOf(info.id) !== s.order.indexOf(info.id)) commit(next, focus);
+  };
+  const over = useRowDnd(rowRef, handleRef, info.id, (from, to) => {
+    store.update({ order: moveTo(s.order, from, to) });
+    const moved = providerInfo(from);
+    const at = store
+      .get()
+      .order.filter((id) => groupIds.has(id))
+      .indexOf(from);
+    announce(`Moved ${moved.label} to place ${at + 1} of ${count}.`);
+  });
+
+  const arrows = (text: boolean) => (
+    <>
+      <button
+        type="button"
+        className={text ? smallButtonClass : iconButtonClass}
+        aria-label={text ? undefined : `Move ${info.label} up`}
+        title={text ? undefined : 'Move up'}
+        disabled={index === 0}
+        onClick={() => move(-1)}
+      >
+        {text ? 'Move up' : <ArrowIcon up />}
+      </button>
+      <button
+        type="button"
+        className={text ? smallButtonClass : iconButtonClass}
+        aria-label={text ? undefined : `Move ${info.label} down`}
+        title={text ? undefined : 'Move down'}
+        disabled={index === count - 1}
+        onClick={() => move(1)}
+      >
+        {text ? 'Move down' : <ArrowIcon />}
+      </button>
+    </>
+  );
 
   return (
     <li
       ref={rowRef}
       data-provider={info.id}
-      className={`space-y-2 rounded-md border p-3 transition-[box-shadow,opacity,background-color] duration-150 hover:bg-accent/40 motion-reduce:transition-none ${over ? 'ring-2 ring-ring' : ''} ${on ? '' : 'opacity-70'}`}
+      data-state={on ? 'on' : 'off'}
+      className={`rounded-md border bg-background transition-[box-shadow,background-color] duration-150 motion-reduce:transition-none ${over ? 'ring-2 ring-ring' : ''}`}
     >
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex min-h-14 items-center gap-1 px-1">
         <button
           ref={handleRef}
           type="button"
-          aria-label={`Drag ${info.label}`}
-          title="Drag to reorder"
-          className="cursor-grab rounded px-1 text-muted-foreground transition-colors hover:text-foreground active:cursor-grabbing"
+          aria-label={`Reorder ${info.label}`}
+          aria-describedby={`${keyId}-hint`}
+          title="Drag, or press the up and down arrow keys, to reorder"
+          className={`${iconButtonClass} cursor-grab active:cursor-grabbing`}
+          onKeyDown={(e) => {
+            if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+              e.preventDefault();
+              move(e.key === 'ArrowUp' ? -1 : 1, true);
+            }
+          }}
         >
-          ⠿
+          <GripIcon />
         </button>
-        <label className="flex min-w-0 flex-1 items-center gap-2">
-          <input
-            type="checkbox"
-            checked={on}
-            onChange={(e) => store.update({ enabled: { ...s.enabled, [info.id]: e.target.checked } })}
-          />
-          <span className="font-medium">{info.label}</span>
-          <span className="text-xs text-muted-foreground">{info.cost}</span>
-        </label>
-        <span className="text-xs text-muted-foreground" data-usage>
-          {limit ? `${usage} of ${limit} today` : `${usage} today`}
+        <span id={`${keyId}-hint`} hidden>
+          Press the up or down arrow key to move it.
         </span>
+        <span data-slot="provider-name" title={info.label} className="min-w-0 flex-1 truncate text-base font-medium">
+          {info.label}
+        </span>
+        {badge && (
+          <span
+            data-slot="provider-badge"
+            className="shrink-0 rounded-md border px-2 py-0.5 text-sm whitespace-nowrap text-muted-foreground"
+          >
+            {badge}
+          </span>
+        )}
+        <span className="hidden shrink-0 sm:contents">{arrows(false)}</span>
+        <Switch
+          checked={on}
+          label={`Use ${info.label}`}
+          onCheckedChange={(checked) => store.update({ enabled: { ...s.enabled, [info.id]: checked } })}
+        />
         <button
           type="button"
-          className={smallButtonClass}
-          aria-label={`Move ${info.label} up`}
-          title="Move up"
-          disabled={index === 0}
-          onClick={() => move(-1)}
+          className={iconButtonClass}
+          aria-label={`${info.label} details`}
+          aria-expanded={open}
+          aria-controls={panelId}
+          onClick={() => setOpen(!open)}
         >
-          ↑
-        </button>
-        <button
-          type="button"
-          className={smallButtonClass}
-          aria-label={`Move ${info.label} down`}
-          title="Move down"
-          disabled={index === count - 1}
-          onClick={() => move(1)}
-        >
-          ↓
+          <Chevron open={open} />
         </button>
       </div>
-      {info.notice && <p className="text-xs text-muted-foreground">{info.notice}</p>}
-      <div className="grid gap-2 sm:grid-cols-2">
+      <div id={panelId} hidden={!open} className="space-y-3 border-t px-3 pt-3 pb-4">
+        {info.notice && <p className={helpClass}>{info.notice}</p>}
+        <p className="text-sm">
+          <span className="font-medium">Cost: </span>
+          {info.cost}
+        </p>
+        <div className="flex flex-wrap gap-2 sm:hidden">{arrows(true)}</div>
         {byok && (
           <div className="space-y-1">
-            <label htmlFor={keyId} className="text-xs font-medium">
+            <label htmlFor={keyId} className={labelClass}>
               API key
             </label>
             <input
@@ -326,16 +436,20 @@ function ProviderRow({
               onChange={(e) => store.update({ keys: { ...s.keys, [byok]: e.target.value } })}
             />
             {info.keyUrl && (
-              <a href={info.keyUrl} target="_blank" rel="noreferrer" className="text-xs underline hover:no-underline">
+              <a
+                href={info.keyUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-11 items-center text-base underline hover:no-underline"
+              >
                 Get a key
               </a>
             )}
           </div>
         )}
-        {hasModelPicker(info) && <ModelField info={info} store={store} loadModels={loadModels} />}
         {byok === 'custom' && (
-          <div className="space-y-1 sm:col-span-2">
-            <label htmlFor={`${keyId}-url`} className="text-xs font-medium">
+          <div className="space-y-1">
+            <label htmlFor={`${keyId}-url`} className={labelClass}>
               Base URL (OpenAI-compatible)
             </label>
             <input
@@ -357,9 +471,15 @@ function ProviderRow({
             Connect with OpenRouter
           </button>
         )}
+        {hasModelPicker(info) && <ModelField info={info} store={store} loadModels={loadModels} />}
+        <TimeoutFields info={info} store={store} />
+        <p className="text-sm tabular-nums">
+          <span className="font-medium">Used today: </span>
+          <span data-usage>{limit ? `${usage} of ${limit} today` : `${usage} today`}</span>
+        </p>
+        {info.id === 'webllm' && webLLM && <WebLLMDownload store={store} webLLM={webLLM} />}
+        {info.id === 'ollama' && showOllama && <OllamaCard store={store} probe={probeOllama} />}
       </div>
-      {info.id === 'webllm' && webLLM && <WebLLMDownload store={store} webLLM={webLLM} />}
-      <AdvancedFields info={info} store={store} />
     </li>
   );
 }
@@ -397,11 +517,11 @@ function WebLLMDownload({ store, webLLM }: { store: AiSettingsStore; webLLM: () 
     }
   };
 
-  if (state === 'ready') return <p className="text-xs text-muted-foreground">The model is on this device.</p>;
+  if (state === 'ready') return <p className={helpClass}>The model is on this device.</p>;
   return (
     <div className="space-y-1">
       {(rule.reason ?? rule.warning ?? advice.warning) && (
-        <p className="text-xs text-muted-foreground">{rule.reason ?? rule.warning ?? advice.warning}</p>
+        <p className={helpClass}>{rule.reason ?? rule.warning ?? advice.warning}</p>
       )}
       <button
         type="button"
@@ -412,7 +532,7 @@ function WebLLMDownload({ store, webLLM }: { store: AiSettingsStore; webLLM: () 
         {state === 'loading' ? `Downloading ${Math.round(progress * 100)}%` : `Download model (${advice.size})`}
       </button>
       {state === 'error' && (
-        <p role="alert" className="text-xs text-destructive">
+        <p role="alert" className="text-sm text-destructive">
           The download failed. This device may not support WebGPU.
         </p>
       )}
@@ -420,9 +540,31 @@ function WebLLMDownload({ store, webLLM }: { store: AiSettingsStore; webLLM: () 
   );
 }
 
+function readOpenGroups(storage: Storage | undefined): ProviderGroupId[] | undefined {
+  try {
+    const raw = JSON.parse(storage?.getItem(OPEN_GROUPS_KEY) ?? 'null');
+    if (!Array.isArray(raw)) return undefined;
+    return raw.filter((g): g is ProviderGroupId => typeof g === 'string' && g in GROUP_LABELS);
+  } catch {
+    return undefined;
+  }
+}
+
+function writeOpenGroups(storage: Storage | undefined, groups: readonly ProviderGroupId[]): void {
+  try {
+    storage?.setItem(OPEN_GROUPS_KEY, JSON.stringify(groups));
+  } catch {
+    // Blocked storage: the groups just start closed next time.
+  }
+}
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
 /**
- * The AI settings panel: provider order, on/off, keys, models (live lists), timeouts and retries per tier,
- * privacy per feature, download rules, Ollama Connect, usage, consent, import, export and reset.
+ * The AI settings panel. It renders fully in the static HTML with the default settings, then shows the stored
+ * settings after hydration. Providers sit in four groups (free, on this device, own keys, opt-in); each row is
+ * one line with closed details. "More AI settings" holds privacy per feature, downloads, import and export,
+ * language and consent. Reset asks in an alert dialog.
  */
 export function AiSettingsPanel({
   store,
@@ -431,67 +573,153 @@ export function AiSettingsPanel({
   webLLM,
   features = [],
   showOllama = true,
+  showImportExport = true,
   probeOllama,
   loadModels = fetchProviderModels,
-  className = 'space-y-4',
+  className = 'space-y-6',
 }: AiSettingsPanelProps) {
   const s = useAiSettings(store);
   const consent = useAiConsent(store.storage);
   const shown = s.order.map(providerInfo).filter((p) => showHidden || !p.hidden);
-  const visible = new Set(shown.map((p) => p.id));
   // Usage lives in localStorage: read it only after hydration so the static HTML matches the first render.
   const hydrated = useHydrated();
   const usage = hydrated ? store.usageOn() : NO_USAGE;
+  const [status, setStatus] = useState('');
+  const [confirmReset, setConfirmReset] = useState(false);
+  const [openGroups, setOpenGroups] = useState<ReadonlySet<ProviderGroupId>>(() => new Set(DEFAULT_OPEN));
+  const openRef = useRef(openGroups);
+  openRef.current = openGroups;
+  const id = useId();
+
+  // The open groups are a per-viewer convenience in localStorage, read after hydration.
+  useEffect(() => {
+    const saved = readOpenGroups(store.storage);
+    if (saved) setOpenGroups(new Set(saved));
+  }, [store.storage]);
+
+  const toggleGroup = (group: ProviderGroupId, open: boolean) => {
+    if (openRef.current.has(group) === open) return;
+    const next = new Set(openRef.current);
+    if (open) next.add(group);
+    else next.delete(group);
+    openRef.current = next;
+    writeOpenGroups(
+      store.storage,
+      groupOrder(false).filter((g) => next.has(g)),
+    );
+    setOpenGroups(next);
+  };
+
+  const groups = groupOrder(s.keysFirst)
+    .map((group) => ({ group, items: shown.filter((p) => providerGroup(p.id) === group) }))
+    .filter((g) => g.items.length > 0);
 
   return (
     <section className={className} aria-label="AI settings">
-      <p className="text-sm text-muted-foreground">
-        AI tries these services from the top. Drag a row or use the arrows to change the order. {BYOK_KEY_NOTICE}
-      </p>
-      <ol className="space-y-2">
-        {shown.map((info, i) => (
-          <ProviderRow
-            key={info.id}
-            info={info}
-            index={i}
-            count={shown.length}
-            store={store}
-            visible={visible}
-            usage={usage[info.id] ?? 0}
-            openRouterCallbackUrl={openRouterCallbackUrl}
-            webLLM={webLLM}
-            loadModels={loadModels}
-          />
-        ))}
-      </ol>
-      {showOllama && <OllamaCard store={store} probe={probeOllama} />}
-      <PrivacySection store={store} features={features} />
-      <DownloadRulesSection store={store} />
-      <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" checked={s.english} onChange={(e) => store.update({ english: e.target.checked })} />
-        Ask AI to answer in English
-      </label>
-      <ImportExportSection store={store} />
-      <div className="flex flex-wrap items-center gap-2 text-sm">
-        <span>
-          AI consent on this device:{' '}
-          <strong>{consent.granted === undefined ? 'not asked yet' : consent.granted ? 'allowed' : 'declined'}</strong>
-        </span>
-        {consent.granted !== undefined && (
-          <button type="button" className={smallButtonClass} onClick={consent.reset}>
-            Ask again
-          </button>
+      <SwitchField
+        label="Try my own keys first"
+        help="When on, services with your own keys come before the free ones."
+        checked={s.keysFirst}
+        onCheckedChange={(keysFirst) => store.update({ keysFirst })}
+      />
+      <div className="space-y-3">
+        <h2 id={`${id}-providers`} className="text-xl font-semibold">
+          Providers
+        </h2>
+        <p className={helpClass}>
+          AI tries these services from the top. Drag a row, or focus its handle and press the arrow keys, to change the
+          order inside a group.
+        </p>
+        {groups.map(({ group, items }) => {
+          const ids = new Set(items.map((p) => p.id));
+          const onCount = items.filter((p) => isEnabled(p.id, s.enabled)).length;
+          const summary = `${onCount} of ${items.length} on`;
+          return (
+            <Fold
+              key={group}
+              data-group={group}
+              title={GROUP_LABELS[group]}
+              summary={summary}
+              open={openGroups.has(group)}
+              onToggle={(open) => toggleGroup(group, open)}
+            >
+              {group === 'keys' && <p className={helpClass}>{KEY_NOTICE}</p>}
+              <ol className="space-y-2">
+                {items.map((info, i) => (
+                  <ProviderRow
+                    key={info.id}
+                    info={info}
+                    index={i}
+                    count={items.length}
+                    store={store}
+                    groupIds={ids}
+                    usage={usage[info.id] ?? 0}
+                    showOllama={showOllama}
+                    probeOllama={probeOllama}
+                    openRouterCallbackUrl={openRouterCallbackUrl}
+                    webLLM={webLLM}
+                    loadModels={loadModels}
+                    announce={setStatus}
+                  />
+                ))}
+              </ol>
+            </Fold>
+          );
+        })}
+        <p data-slot="move-status" aria-live="polite" className="sr-only">
+          {status}
+        </p>
+      </div>
+      <div className="space-y-3">
+        <h2 className="text-xl font-semibold">More AI settings</h2>
+        {features.length > 0 && (
+          <Fold title="Privacy per feature" summary={plural(features.length, 'feature', 'features')}>
+            <PrivacyFields store={store} features={features} />
+          </Fold>
         )}
-        <button
-          type="button"
-          className={`${smallButtonClass} ml-auto`}
-          onClick={() => {
-            if (window.confirm('Reset AI settings? Your keys on this device will be removed.')) store.reset();
-          }}
-        >
+        <Fold title="On-device model downloads">
+          <DownloadRulesFields store={store} />
+        </Fold>
+        {showImportExport && (
+          <Fold title="Import and export">
+            <ImportExportFields store={store} />
+          </Fold>
+        )}
+        <Fold title="Language and consent">
+          <SwitchField
+            label="Ask AI to answer in English"
+            checked={s.english}
+            onCheckedChange={(english) => store.update({ english })}
+          />
+          <div className="flex flex-wrap items-center gap-2 text-base">
+            <span className="min-w-0 flex-1">
+              AI consent on this device:{' '}
+              <strong>
+                {consent.granted === undefined ? 'not asked yet' : consent.granted ? 'allowed' : 'declined'}
+              </strong>
+            </span>
+            {consent.granted !== undefined && (
+              <button type="button" className={smallButtonClass} onClick={consent.reset}>
+                Ask again
+              </button>
+            )}
+          </div>
+        </Fold>
+        <button type="button" className={smallButtonClass} onClick={() => setConfirmReset(true)}>
           Reset AI settings
         </button>
       </div>
+      <ConfirmDialog
+        open={confirmReset}
+        title="Reset AI settings?"
+        description="The order, switches, models, timeouts and rules go back to the defaults. Your API keys and usage counts are removed."
+        confirmLabel="Reset"
+        onCancel={() => setConfirmReset(false)}
+        onConfirm={() => {
+          store.reset();
+          setConfirmReset(false);
+        }}
+      />
     </section>
   );
 }

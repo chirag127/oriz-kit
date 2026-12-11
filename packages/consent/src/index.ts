@@ -31,8 +31,10 @@ export {
   type PostHogConfig,
   posthogScriptUrl,
 } from './gate.js';
+export { CONSENT_UNSET_ATTRIBUTE, consentBarCss, consentInitScript } from './init.js';
 export { Analytics, type AnalyticsProps } from './react/Analytics.js';
 export { ConsentBanner, type ConsentBannerProps } from './react/ConsentBanner.js';
+export { ConsentBar, type ConsentBarProps } from './react/ConsentBar.js';
 export { ConsentSettingsButton, type ConsentSettingsButtonProps } from './react/ConsentSettingsButton.js';
 export { type ConsentState, useConsent } from './react/use-consent.js';
 export {

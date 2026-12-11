@@ -1,6 +1,6 @@
 'use client';
 
-import { ConsentSettingsButton } from '@chirag127/consent';
+import { ConsentBar, ConsentSettingsButton } from '@chirag127/consent';
 import { type Crumb, type SiteNav, SiteShell } from '@chirag127/layout';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -37,6 +37,8 @@ export function DemoShell({ children }: { readonly children: ReactNode }) {
         bottom: <ConsentSettingsButton />,
       }}
     >
+      {/* In the page flow under the header, so it never covers content. */}
+      <ConsentBar privacyHref="/guide/" />
       {children}
     </SiteShell>
   );

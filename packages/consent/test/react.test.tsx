@@ -101,11 +101,12 @@ const posthogStub = (): unknown[] & { _i: unknown[][] } =>
   (window as unknown as { posthog: unknown[] & { _i: unknown[][] } }).posthog;
 
 describe('static HTML (server render)', () => {
-  it('has the Cloudflare beacon and a hidden banner, and nothing from GA4, Clarity or PostHog', () => {
+  it('has the Cloudflare beacon and a banner hidden by CSS until the head script marks the page, and nothing from GA4, Clarity or PostHog', () => {
     const html = renderToStaticMarkup(<App />);
     expect(html).toContain('src="https://static.cloudflareinsights.com/beacon.min.js"');
     expect(html).toContain('data-cf-beacon="{&quot;token&quot;:&quot;cf-token-123&quot;}"');
-    expect(html).toMatch(/<section data-oriz-consent=""[^>]* aria-labelledby="[^"]+"[^>]* hidden=""/);
+    expect(html).toMatch(/<section data-oriz-consent=""[^>]* aria-labelledby="[^"]+"/);
+    expect(html).toContain('[data-oriz-consent]{display:none}');
     expect(html).toContain('href="/privacy/"');
     expect(html.toLowerCase()).not.toContain('googletagmanager');
     expect(html.toLowerCase()).not.toContain('clarity.ms');
