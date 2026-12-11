@@ -11,6 +11,7 @@ for Next.js 16 App Router sites built as static exports. Read `okf/index.md` fir
 - `packages/layout`: shadcn/ui Sidebar site shell (built JS, Tailwind v4 `@source`).
 - `packages/auth`, `packages/sync`: Firebase Auth email links, Firestore sync, Google Drive backup.
 - `packages/telegram`: send-only Telegram alerts with the user's own bot token.
+- `packages/errors`: tiny Sentry error reporter (no SDK); apps start it only after consent.
 - `packages/ai`: `@chirag127/oz-ai`, a Git submodule of `chirag127/oz-ai` (own lint and build setup).
 - `examples/next-demo`: private demo app. Static output goes to `examples/next-demo/out`.
 - `scripts/`: `check-demo.ts`, `check-budget.ts`, `clean.ts`, hook helpers. Tests sit next to them.

@@ -13,6 +13,7 @@ Shared npm packages for `oriz.in` sites built with Next.js 16 App Router as stat
 | `@chirag127/auth` | Firebase Auth sign-in with Google and email links. |
 | [`@chirag127/sync`](./packages/sync/README.md) | Firestore sync with an offline cache and a Google Drive backup. |
 | [`@chirag127/telegram`](./packages/telegram/README.md) | Send-only Telegram alerts with the user's own bot token. |
+| [`@chirag127/errors`](./packages/errors/README.md) | Tiny Sentry error reporter: no SDK, sampled, no IP or personal data, started after consent. |
 | [`@chirag127/oz-ai`](./packages/ai/README.md) | Browser AI client (Git submodule `chirag127/oz-ai`). |
 
 Packages ship built JavaScript and type definitions. With Tailwind v4, add one line per package to your CSS:

@@ -6,7 +6,7 @@ tags: [architecture, nextjs, pnpm, changesets]
 generated:
   by: claude
   at: 2026-12-10
-updated: 2026-12-10
+updated: 2026-12-11
 verified: 2026-12-10
 ---
 
@@ -29,6 +29,7 @@ verified: 2026-12-10
 | `@chirag127/auth` | `packages/auth` | Firebase Auth with email links sent by a Worker |
 | `@chirag127/sync` | `packages/sync` | Firestore sync and Google Drive backup |
 | `@chirag127/telegram` | `packages/telegram` | Send-only Telegram alerts |
+| `@chirag127/errors` | `packages/errors` | Sentry error reporter (envelope endpoint, no SDK) |
 | `@chirag127/oz-ai` | `packages/ai` (submodule `chirag127/oz-ai`) | Browser AI client |
 
 - Each package builds with `tsc` into `dist/` (JS plus `.d.ts`). Apps need no `transpilePackages`.
