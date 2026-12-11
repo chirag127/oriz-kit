@@ -30,3 +30,54 @@
 .prose-docs td {
   @apply border-b px-2 py-2 text-left align-top;
 }
+
+.docs-grid {
+  @apply mx-auto grid gap-10 lg:grid-cols-[14rem_minmax(0,1fr)] xl:grid-cols-[14rem_minmax(0,1fr)_12rem];
+}
+.docs-side,
+.docs-toc {
+  @apply sticky top-20 max-h-[calc(100dvh-6rem)] self-start overflow-y-auto;
+}
+.prose-docs {
+  @apply text-[17px];
+}
+.prose-docs h2 {
+  @apply mt-12 border-b pb-2 text-2xl font-semibold tracking-tight;
+}
+.prose-docs a:not(.pager):not(.page-action) {
+  @apply text-primary decoration-2 underline-offset-4;
+}
+.prose-docs :not(pre) > code {
+  @apply border;
+}
+.heading-anchor {
+  @apply ml-2 no-underline! opacity-0 text-foreground/60 focus:opacity-100;
+}
+.prose-docs h2:hover .heading-anchor,
+.prose-docs h3:hover .heading-anchor {
+  @apply opacity-100;
+}
+.copy-btn {
+  @apply absolute top-2 right-2 rounded-md border bg-background px-2 py-1 font-sans text-xs hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring;
+}
+.page-action {
+  @apply inline-flex min-h-9 items-center rounded-md border px-3 no-underline hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring;
+}
+.pager {
+  @apply flex flex-col gap-1 rounded-lg border p-4 no-underline transition-colors hover:border-primary focus-visible:ring-2 focus-visible:ring-ring;
+}
+.toc-active {
+  @apply border-primary! font-medium text-foreground!;
+}
+.card-grid {
+  @apply my-6 grid gap-4 sm:grid-cols-3;
+}
+.card-grid a {
+  @apply block rounded-lg border p-4 no-underline transition-colors hover:border-primary;
+}
+.prose-docs ol.steps {
+  @apply my-4 grid list-none gap-3 pl-0 sm:grid-cols-3;
+}
+.prose-docs ol.steps li {
+  @apply rounded-lg border p-4;
+}

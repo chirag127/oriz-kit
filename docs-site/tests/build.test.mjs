@@ -2,6 +2,13 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
+test('llms.txt and docs layout exist', () => {
+  const t = readFileSync(new URL('../dist/llms.txt', import.meta.url), 'utf8');
+  assert.match(t, /File format/);
+  const h = readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8');
+  for (const s of ['id="search"', 'On this page', 'Previous and next page', 'Copy page as Markdown', 'TechArticle'])
+    assert.ok(h.includes(s), s);
+});
 const pages = ['index', 'api/overview/index', 'api/schema/index', 'api/fetching/index', 'api/versioning/index'];
 test('every docs page is built with the shell', () => {
   for (const p of pages) {

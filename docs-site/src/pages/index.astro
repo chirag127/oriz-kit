@@ -1,17 +1,51 @@
 ---
+import CodeTabs from '../components/CodeTabs.astro';
 import DocsLayout from '../layouts/DocsLayout.astro';
+
+const url = 'https://cdn.jsdelivr.net/gh/chirag127/<repo>@main/data/<name>.json';
+const tabs = [
+  {
+    label: 'fetch',
+    code: `const res = await fetch('${url}');\nconst { version, updatedAt, items } = await res.json();\nconsole.log(items.length, 'items, updated', updatedAt);`,
+  },
+  { label: 'curl', code: `curl -s ${url} | jq '.items | length'` },
+  {
+    label: 'Python',
+    code: `import json, urllib.request\nwith urllib.request.urlopen('${url}') as r:\n    data = json.load(r)\nprint(len(data['items']), 'items')`,
+  },
+];
+const sample = JSON.stringify(
+  { version: 1, updatedAt: '2026-12-12T00:00:00Z', items: [{ id: 'example', name: 'Example' }] },
+  null,
+  2,
+);
 ---
-<DocsLayout title="Introduction" description="oriz.in has no backend. Data lives in public GitHub repos as JSON files.">
+<DocsLayout title="Introduction" file="index.astro" description="oriz.in has no backend. Data lives in public GitHub repos as JSON files that you can read from any CDN, with no API key.">
+  <h2 id="quick-start">Quick start</h2>
+  <p>Pick a dataset repo and file name, then read it over HTTPS.</p>
+  <CodeTabs id="qs" tabs={tabs} />
+  <p>Every file returns the same top-level shape:</p>
+  <pre><code>{sample}</code></pre>
   <h2 id="how">How it works</h2>
-  <ul>
-    <li>A scheduled GitHub Action fetches or builds a dataset.</li>
-    <li>The Action commits the result as a JSON file under <code>data/</code> in a public repo.</li>
-    <li>Sites and your code read the file over HTTPS from a CDN. No API key, no server.</li>
-  </ul>
+  <ol class="steps">
+    <li><strong>1. Action runs.</strong> A scheduled GitHub Action fetches or builds a dataset.</li>
+    <li><strong>2. JSON is committed.</strong> The result lands as a file under <code>data/</code> in a public repo.</li>
+    <li><strong>3. CDN serves it.</strong> Sites and your code read the file over HTTPS. No key, no server.</li>
+  </ol>
+  <h2 id="why">Why no backend</h2>
+  <p>A static file on a CDN costs nothing to run, cannot go down with a server, and is cached close to readers worldwide. Git history keeps every past version, so you can pin data to a commit and get the same bytes forever.</p>
+  <p>The trade-off is freshness: data changes only when the Action runs, usually once a day. Each file carries an <code>updatedAt</code> time so you can tell how old it is.</p>
+  <h2 id="faq">FAQ</h2>
+  <h3 id="faq-key">Do I need an API key?</h3>
+  <p>No. The files are public. There is no sign-up.</p>
+  <h3 id="faq-limits">Are there rate limits?</h3>
+  <p>Only the CDN's own limits. jsDelivr is generous for normal use. Cache the file on your side for heavy use.</p>
+  <h3 id="faq-cors">Can I call it from the browser?</h3>
+  <p>Yes. jsDelivr and GitHub raw both send CORS headers, so <code>fetch()</code> works from any page.</p>
   <h2 id="next">Next steps</h2>
-  <ul>
-    <li><a href="/docs/api/overview/">Overview</a>: URLs and limits.</li>
-    <li><a href="/docs/api/schema/">File format</a>: the JSON shape.</li>
-    <li><a href="/docs/api/fetching/">Fetching data</a>: code samples.</li>
-  </ul>
+  <div class="card-grid">
+    <a href="/docs/api/overview/"><span class="block font-semibold">Overview</span><span class="text-sm text-foreground/75">URLs and limits.</span></a>
+    <a href="/docs/api/schema/"><span class="block font-semibold">File format</span><span class="text-sm text-foreground/75">The JSON shape.</span></a>
+    <a href="/docs/api/fetching/"><span class="block font-semibold">Fetching data</span><span class="text-sm text-foreground/75">Code samples.</span></a>
+  </div>
 </DocsLayout>
