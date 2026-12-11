@@ -1,6 +1,7 @@
 packages:
   - "packages/*"
   - "examples/*"
+  - "docs-site"
 
 # pnpm blocks dependency build scripts unless they are listed here (strictDepBuilds is on by default).
 allowBuilds:
@@ -59,3 +60,6 @@ minimumReleaseAgeExclude:
   - miniflare@5.20261208.0
   - workerd@1.20261208.1
   - wrangler@4.173.0
+  - "@astrojs/starlight@0.43.3"
+  - "@astrojs/vite-plugin-astro@0.1.6"
+  - astro@7.5.1
