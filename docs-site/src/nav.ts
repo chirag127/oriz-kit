@@ -68,6 +68,18 @@ export const GROUPS: DocGroup[] = [
           { id: 'schema', label: 'Schema changes' },
         ],
       },
+      {
+        label: 'Datasets',
+        href: '/docs/api/datasets/',
+        blurb: 'Holidays, IFSC and AMFI NAV, refreshed daily by GitHub Actions.',
+        sections: [
+          { id: 'envelope', label: 'Envelope' },
+          { id: 'holidays', label: 'Holidays' },
+          { id: 'ifsc', label: 'IFSC' },
+          { id: 'amfi-nav', label: 'AMFI NAV' },
+          { id: 'failures', label: 'Failures' },
+        ],
+      },
     ],
   },
 ];

@@ -9,7 +9,14 @@ test('llms.txt and docs layout exist', () => {
   for (const s of ['id="search"', 'On this page', 'Previous and next page', 'Copy page as Markdown', 'TechArticle'])
     assert.ok(h.includes(s), s);
 });
-const pages = ['index', 'api/overview/index', 'api/schema/index', 'api/fetching/index', 'api/versioning/index'];
+const pages = [
+  'index',
+  'api/overview/index',
+  'api/schema/index',
+  'api/fetching/index',
+  'api/versioning/index',
+  'api/datasets/index',
+];
 test('every docs page is built with the shell', () => {
   for (const p of pages) {
     const html = readFileSync(new URL(`../dist/${p}.html`, import.meta.url), 'utf8');

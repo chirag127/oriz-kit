@@ -32,7 +32,7 @@
 }
 
 .docs-grid {
-  @apply mx-auto grid w-full max-w-[1400px] gap-10 lg:grid-cols-[15rem_minmax(0,1fr)] xl:grid-cols-[15rem_minmax(0,1fr)_13rem];
+  @apply grid w-full gap-8 px-4 py-6 sm:px-6 lg:grid-cols-[15rem_minmax(0,1fr)] xl:grid-cols-[15rem_minmax(0,1fr)_13rem];
 }
 .docs-side,
 .docs-toc {
@@ -70,10 +70,10 @@
   @apply border-primary! font-medium text-foreground!;
 }
 .card-grid {
-  @apply my-6 grid gap-4 sm:grid-cols-3;
+  @apply my-6 grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))];
 }
 .card-grid a {
-  @apply block rounded-lg border p-4 no-underline transition-colors hover:border-primary;
+  @apply block h-full rounded-lg border bg-card p-4 no-underline transition-colors hover:bg-muted;
 }
 .prose-docs ol.steps {
   @apply my-6 grid list-none gap-0 border-l-2 pl-0 ml-4;

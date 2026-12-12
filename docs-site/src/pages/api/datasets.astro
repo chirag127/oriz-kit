@@ -1,0 +1,39 @@
+---
+import DocsLayout from '../../layouts/DocsLayout.astro';
+
+const base = 'https://cdn.jsdelivr.net/gh/chirag127/oriz-kit@main/docs-site/data';
+const env = JSON.stringify(
+  {
+    version: 1,
+    dataset: 'ifsc',
+    source_url: 'https://...',
+    fetched_at: '2026-12-12T01:30:00Z',
+    as_of: 'v2.0.0 (2026-12-01)',
+    seed: false,
+    count: 1,
+    items: [],
+  },
+  null,
+  2,
+);
+---
+<DocsLayout title="Datasets" file="api/datasets.astro" description="Three datasets refreshed daily by a GitHub Actions job: central holidays, IFSC codes and AMFI mutual fund NAVs.">
+  <h2 id="envelope">Envelope</h2>
+  <p>Every dataset file is versioned JSON with these fields:</p>
+  <pre><code>{env}</code></pre>
+  <table><thead><tr><th>Field</th><th>Meaning</th></tr></thead><tbody>
+    <tr><td><code>version</code></td><td>Schema version. Bumped only on breaking changes.</td></tr>
+    <tr><td><code>source_url</code></td><td>Where the data came from.</td></tr>
+    <tr><td><code>fetched_at</code></td><td>When the job fetched it (UTC ISO time).</td></tr>
+    <tr><td><code>as_of</code></td><td>The date or release the source data describes.</td></tr>
+    <tr><td><code>seed</code></td><td><code>true</code> when values are hand-entered seed values, not a live fetch.</td></tr>
+  </tbody></table>
+  <h2 id="holidays">Holidays</h2>
+  <p>Central government gazetted holidays. URL: <code>{base}/holidays.json</code>. There is no machine-readable official feed, so the job republishes a reviewed seed list. Every item is marked <code>seed: true</code>. Check the DoPT order before relying on it.</p>
+  <h2 id="ifsc">IFSC</h2>
+  <p>Bank IFSC codes from the latest <a href="https://github.com/razorpay/ifsc/releases">Razorpay IFSC release</a> asset <code>IFSC.json</code>. URL: <code>{base}/ifsc.json</code>. Items are <code>{'{ bank, count, ifsc[] }'}</code>. <code>as_of</code> is the release tag and date.</p>
+  <h2 id="amfi-nav">AMFI NAV</h2>
+  <p>Mutual fund NAVs parsed from <a href="https://www.amfiindia.com/spages/NAVAll.txt">AMFI NAVAll.txt</a>. URL: <code>{base}/amfi-nav.json</code>. Items are <code>{'{ code, isin_growth, isin_reinvest, name, nav, date }'}</code>. <code>as_of</code> is the newest NAV date in the file.</p>
+  <h2 id="failures">Failures</h2>
+  <p>The job runs daily at 01:30 UTC (<code>.github/workflows/data.yml</code>). If a fetch fails or parses no items, the job writes nothing and the last good file stays. Files are written to a temp file and renamed, so a half-written file is never committed.</p>
+</DocsLayout>
