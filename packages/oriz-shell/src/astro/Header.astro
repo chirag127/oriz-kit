@@ -66,11 +66,10 @@ const menuItem =
         type="button"
         data-oriz-palette-open
         class:list={[buttonVariants({ variant: 'outline', size: 'sm' }), 'gap-2 text-muted-foreground']}
-        aria-label="Search Ctrl K"
         aria-keyshortcuts="Control+K Meta+K"
       >
         <SearchIcon aria-hidden="true" />
-        <span class="hidden sm:inline">Search</span>
+        <span class="sr-only sm:not-sr-only">Search</span>
         <kbd class="hidden rounded border px-1.5 font-mono text-xs sm:inline">Ctrl K</kbd>
       </button>
       <details data-oriz-menu class="relative">
@@ -97,9 +96,8 @@ const menuItem =
       </details>
     </div>
   </div>
+  <OrizCommandPalette client:idle items={paletteItems} />
 </header>
-
-<OrizCommandPalette client:idle items={paletteItems} />
 
 <script>
   import { applyTheme, readTheme, writeTheme } from '../../dist/client.js';
