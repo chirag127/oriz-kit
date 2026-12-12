@@ -85,7 +85,7 @@ const safeJson = (data: unknown): string => JSON.stringify(data).replace(/</g, '
     <slot name="header" />
     <div class="flex">
       <slot name="sidebar" />
-      <main id="main" tabindex="-1" class="mx-auto w-full max-w-5xl px-4 py-6 outline-none sm:px-6">
+      <main id="main" tabindex="-1" class="w-full min-w-0 flex-1 px-4 py-6 outline-none sm:px-6 lg:px-8">
         {breadcrumbs.length > 0 && <Breadcrumbs items={breadcrumbs} />}
         <slot />
         <slot name="after-main" />
