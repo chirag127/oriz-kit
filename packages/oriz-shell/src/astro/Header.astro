@@ -5,7 +5,7 @@ import { buttonVariants, type NavItem } from '../../dist/index.js';
 interface Props {
   name: string;
   homeHref: string;
-  badge: string;
+  badge?: string;
   nav?: readonly NavItem[];
   tools?: readonly NavItem[];
   navLabel?: string;
@@ -23,7 +23,7 @@ const menuItem =
 <header data-oriz-header class="sticky top-0 z-40 border-b bg-background/95 backdrop-blur lg:static">
   <div class="flex h-14 items-center gap-3 px-4 sm:px-6">
     <a href={homeHref} class="flex items-center gap-2 font-semibold">
-      <span class="grid size-7 place-items-center rounded-md bg-primary text-xs font-bold text-primary-foreground" aria-hidden="true">{badge}</span>
+      <span class="grid size-7 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground" aria-hidden="true">O</span>
       <span>Oriz</span>
       {sectionLabel && <span class="font-normal text-muted-foreground">{sectionLabel}</span>}
     </a>
