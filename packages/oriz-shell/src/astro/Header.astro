@@ -10,8 +10,10 @@ interface Props {
   tools?: readonly NavItem[];
   navLabel?: string;
   allLabel?: string;
+  section?: string;
 }
-const { name, homeHref, badge, nav = [], tools = [], navLabel = 'Sections', allLabel = 'Home' } = Astro.props;
+const { name, homeHref, badge, nav = [], tools = [], navLabel = 'Sections', allLabel = 'Home', section } = Astro.props;
+const sectionLabel = section ?? name.replace(/^Oriz\s*/, '');
 const current = Astro.url.pathname;
 const paletteItems = [...nav, ...tools.filter((t) => !nav.some((n) => n.href === t.href))];
 const menuItem =
@@ -22,7 +24,8 @@ const menuItem =
   <div class="flex h-14 items-center gap-3 px-4 sm:px-6">
     <a href={homeHref} class="flex items-center gap-2 font-semibold">
       <span class="grid size-7 place-items-center rounded-md bg-primary text-xs font-bold text-primary-foreground" aria-hidden="true">{badge}</span>
-      <span>{name}</span>
+      <span>Oriz</span>
+      {sectionLabel && <span class="font-normal text-muted-foreground">{sectionLabel}</span>}
     </a>
     <nav aria-label={navLabel} class="ml-4 hidden md:block">
       <ul class="flex items-center gap-1">
