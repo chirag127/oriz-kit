@@ -1,5 +1,5 @@
 ---
-import type { NavItem } from '../../dist/index.js';
+import { buttonVariants, cn, type NavItem } from '../../dist/index.js';
 
 interface Props {
   items: readonly NavItem[];
@@ -17,7 +17,7 @@ const current = Astro.url.pathname;
           <a
             href={item.href}
             aria-current={current === item.href ? 'page' : undefined}
-            class:list={['block rounded-md px-3 py-2 text-sm hover:bg-muted', current === item.href && 'bg-muted font-medium text-foreground']}
+            class={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'w-full justify-start', current === item.href && 'bg-muted font-medium text-foreground')}
           >
             {item.label}
           </a>

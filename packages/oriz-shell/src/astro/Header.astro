@@ -1,6 +1,8 @@
 ---
 import { ChevronDownIcon, MenuIcon, MonitorIcon, MoonIcon, SearchIcon, SunIcon } from 'lucide-react';
 import { buttonVariants, type NavItem } from '../../dist/index.js';
+import { OrizCommandPalette } from '../../dist/ui/command-palette.js';
+import { Separator } from '../../dist/ui/separator.js';
 
 interface Props {
   name: string;
@@ -64,7 +66,7 @@ const menuItem =
         type="button"
         data-oriz-palette-open
         class:list={[buttonVariants({ variant: 'outline', size: 'sm' }), 'gap-2 text-muted-foreground']}
-        aria-label="Search (Ctrl+K)"
+        aria-label="Search Ctrl K"
         aria-keyshortcuts="Control+K Meta+K"
       >
         <SearchIcon aria-hidden="true" />
@@ -97,34 +99,10 @@ const menuItem =
   </div>
 </header>
 
-<dialog data-oriz-palette aria-label="Search pages" class="m-auto mt-[12vh] w-[min(36rem,calc(100vw-2rem))] rounded-xl border bg-popover p-0 text-popover-foreground shadow-2xl backdrop:bg-black/50">
-  <div class="flex items-center gap-2 border-b px-3">
-    <SearchIcon className="size-4 text-muted-foreground" aria-hidden="true" />
-    <input
-      data-oriz-palette-input
-      type="text"
-      role="combobox"
-      aria-expanded="true"
-      aria-controls="oriz-palette-list"
-      aria-autocomplete="list"
-      placeholder="Type to search pages and tools"
-      class="h-12 w-full bg-transparent text-base outline-none"
-    />
-  </div>
-  <ul id="oriz-palette-list" role="listbox" class="max-h-80 overflow-y-auto p-2">
-    {
-      paletteItems.map((item, i) => (
-        <li role="option" id={`oriz-opt-${i}`} aria-selected="false" data-href={item.href} data-label={item.label.toLowerCase()} class="cursor-pointer rounded-md px-3 py-2 text-sm aria-selected:bg-muted">
-          {item.label}
-        </li>
-      ))
-    }
-  </ul>
-  <p data-oriz-palette-empty hidden class="px-5 pb-4 text-sm text-muted-foreground">No results.</p>
-</dialog>
+<OrizCommandPalette client:idle items={paletteItems} />
 
 <script>
-  import { applyTheme, filterPalette, readTheme, writeTheme } from '../../dist/client.js';
+  import { applyTheme, readTheme, writeTheme } from '../../dist/client.js';
 
   const root = document.documentElement;
   const media = window.matchMedia('(prefers-color-scheme: dark)');
@@ -152,69 +130,9 @@ const menuItem =
     }
   });
 
-  const dialog = document.querySelector<HTMLDialogElement>('[data-oriz-palette]');
-  const input = document.querySelector<HTMLInputElement>('[data-oriz-palette-input]');
-  const empty = document.querySelector<HTMLElement>('[data-oriz-palette-empty]');
-  const options = [...document.querySelectorAll<HTMLLIElement>('#oriz-palette-list [role="option"]')];
-  let active = 0;
-  const visible = () => options.filter((o) => !o.hidden);
-  const mark = () => {
-    const v = visible();
-    options.forEach((o) => o.setAttribute('aria-selected', 'false'));
-    const cur = v[active];
-    if (cur) {
-      cur.setAttribute('aria-selected', 'true');
-      cur.scrollIntoView({ block: 'nearest' });
-      input?.setAttribute('aria-activedescendant', cur.id);
-    } else input?.removeAttribute('aria-activedescendant');
-    if (empty) empty.hidden = v.length > 0;
-  };
-  const refresh = () => {
-    const shown = new Set(filterPalette(options.map((o) => o.dataset.label ?? ''), input?.value ?? ''));
-    options.forEach((o, i) => {
-      o.hidden = !shown.has(i);
-    });
-    active = 0;
-    mark();
-  };
-  const open = () => {
-    if (!dialog || !input) return;
-    input.value = '';
-    refresh();
-    dialog.showModal();
-    input.focus();
-  };
-  const go = (o?: HTMLLIElement) => {
-    if (o?.dataset.href) window.location.href = o.dataset.href;
-  };
-  document.querySelector('[data-oriz-palette-open]')?.addEventListener('click', open);
   document.addEventListener('keydown', (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-      e.preventDefault();
-      if (dialog?.open) dialog.close();
-      else open();
-    } else if (e.key === 'Escape') {
+    if (e.key === 'Escape') {
       for (const d of document.querySelectorAll('details[data-oriz-menu][open]')) d.removeAttribute('open');
     }
-  });
-  input?.addEventListener('input', refresh);
-  input?.addEventListener('keydown', (e) => {
-    const n = visible().length;
-    if (e.key === 'ArrowDown' && n) {
-      e.preventDefault();
-      active = (active + 1) % n;
-      mark();
-    } else if (e.key === 'ArrowUp' && n) {
-      e.preventDefault();
-      active = (active - 1 + n) % n;
-      mark();
-    } else if (e.key === 'Enter') {
-      e.preventDefault();
-      go(visible()[active]);
-    }
-  });
-  options.forEach((o) => o.addEventListener('click', () => go(o)));
-  dialog?.addEventListener('click', (e) => {
-    if (e.target === dialog) dialog.close();
   });
 </script>

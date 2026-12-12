@@ -1,5 +1,6 @@
 ---
 import { LEGAL_LINKS, type NavItem } from '../../dist/index.js';
+import { Separator } from '../../dist/ui/separator.js';
 
 interface Props {
   name: string;
@@ -47,5 +48,6 @@ const linkClass = 'text-muted-foreground hover:text-foreground hover:underline';
       ))
     }
   </div>
-  <p class="border-t px-4 py-4 text-center text-xs text-muted-foreground">© {year} Oriz by Chirag Singhal. {credit}</p>
+  <Separator />
+  <p class="px-4 py-4 text-center text-xs text-muted-foreground">© {year} Oriz by Chirag Singhal. {credit}</p>
 </footer>

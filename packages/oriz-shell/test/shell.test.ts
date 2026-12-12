@@ -27,7 +27,8 @@ describe('oriz-shell owner rules', () => {
     expect(header).not.toContain('lg:sticky');
   });
   it('has a Ctrl+K palette and a Tools menu', () => {
-    expect(header).toContain('data-oriz-palette');
+    expect(header).toContain('data-oriz-palette-open');
+    expect(header).toContain('OrizCommandPalette');
     expect(header).toContain('Tools');
   });
   it('resolves system theme', () => {
