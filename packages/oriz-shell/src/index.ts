@@ -20,6 +20,7 @@ export * from './ui/sheet.js';
 export * from './ui/sidebar.js';
 export * from './ui/skeleton.js';
 export * from './ui/tabs.js';
+export * from './ui/textarea.js';
 export * from './ui/tooltip.js';
 
 export type NavItem = { label: string; href: string };
