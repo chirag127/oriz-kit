@@ -1,5 +1,5 @@
 ---
-import { MenuIcon, MoonIcon, SunIcon } from 'lucide-react';
+import { ChevronDownIcon, MenuIcon, MonitorIcon, MoonIcon, SearchIcon, SunIcon } from 'lucide-react';
 import { buttonVariants, type NavItem } from '../../dist/index.js';
 
 interface Props {
@@ -7,21 +7,25 @@ interface Props {
   homeHref: string;
   badge: string;
   nav?: readonly NavItem[];
+  tools?: readonly NavItem[];
   navLabel?: string;
   allLabel?: string;
 }
-const { name, homeHref, badge, nav = [], navLabel = 'Sections', allLabel = 'Home' } = Astro.props;
+const { name, homeHref, badge, nav = [], tools = [], navLabel = 'Sections', allLabel = 'Home' } = Astro.props;
 const current = Astro.url.pathname;
+const paletteItems = [...nav, ...tools.filter((t) => !nav.some((n) => n.href === t.href))];
+const menuItem =
+  'flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm hover:bg-muted focus-visible:bg-muted';
 ---
 
-<header class="z-40 border-b bg-background/95 backdrop-blur lg:sticky lg:top-0">
+<header data-oriz-header class="sticky top-0 z-40 border-b bg-background/95 backdrop-blur lg:static">
   <div class="mx-auto flex h-14 max-w-5xl items-center gap-3 px-4 sm:px-6">
     <a href={homeHref} class="flex items-center gap-2 font-semibold">
       <span class="grid size-7 place-items-center rounded-md bg-primary text-xs font-bold text-primary-foreground" aria-hidden="true">{badge}</span>
       <span>{name}</span>
     </a>
     <nav aria-label={navLabel} class="ml-4 hidden md:block">
-      <ul class="flex gap-1">
+      <ul class="flex items-center gap-1">
         {
           nav.map((item) => (
             <li>
@@ -35,28 +39,54 @@ const current = Astro.url.pathname;
             </li>
           ))
         }
+        {
+          tools.length > 0 && (
+            <li>
+              <details data-oriz-menu class="relative">
+                <summary class:list={[buttonVariants({ variant: 'ghost', size: 'sm' }), 'list-none [&::-webkit-details-marker]:hidden']}>
+                  Tools <ChevronDownIcon className="size-4" aria-hidden="true" />
+                </summary>
+                <ul class="absolute left-0 z-50 mt-2 grid w-64 gap-1 rounded-lg border bg-popover p-2 text-popover-foreground shadow-lg">
+                  {tools.map((t) => <li><a class={menuItem} href={t.href}>{t.label}</a></li>)}
+                </ul>
+              </details>
+            </li>
+          )
+        }
       </ul>
     </nav>
     <div class="ml-auto flex items-center gap-1">
       <slot name="actions" />
       <button
         type="button"
-        id="theme-toggle"
-        class={buttonVariants({ variant: 'ghost', size: 'icon' })}
-        aria-label="Switch between light and dark mode"
-        title="Switch between light and dark mode"
+        data-oriz-palette-open
+        class:list={[buttonVariants({ variant: 'outline', size: 'sm' }), 'gap-2 text-muted-foreground']}
+        aria-label="Search (Ctrl+K)"
+        aria-keyshortcuts="Control+K Meta+K"
       >
-        <SunIcon className="hidden dark:block" aria-hidden="true" />
-        <MoonIcon className="block dark:hidden" aria-hidden="true" />
+        <SearchIcon aria-hidden="true" />
+        <span class="hidden sm:inline">Search</span>
+        <kbd class="hidden rounded border px-1.5 font-mono text-xs sm:inline">Ctrl K</kbd>
       </button>
-      <details class="relative md:hidden">
+      <details data-oriz-menu class="relative">
+        <summary class:list={[buttonVariants({ variant: 'ghost', size: 'icon' }), 'list-none [&::-webkit-details-marker]:hidden']} aria-label="Theme" title="Theme">
+          <SunIcon className="hidden dark:block" aria-hidden="true" />
+          <MoonIcon className="block dark:hidden" aria-hidden="true" />
+        </summary>
+        <div role="group" aria-label="Theme" class="absolute right-0 z-50 mt-2 grid w-40 gap-1 rounded-lg border bg-popover p-2 text-popover-foreground shadow-lg">
+          <button type="button" class={menuItem} data-theme-choice="light" aria-pressed="false"><SunIcon className="size-4" aria-hidden="true" />Light</button>
+          <button type="button" class={menuItem} data-theme-choice="dark" aria-pressed="false"><MoonIcon className="size-4" aria-hidden="true" />Dark</button>
+          <button type="button" class={menuItem} data-theme-choice="system" aria-pressed="false"><MonitorIcon className="size-4" aria-hidden="true" />System</button>
+        </div>
+      </details>
+      <details data-oriz-menu class="relative md:hidden">
         <summary class:list={[buttonVariants({ variant: 'ghost', size: 'icon' }), 'list-none [&::-webkit-details-marker]:hidden']} aria-label="Open menu" title="Menu">
           <MenuIcon aria-hidden="true" />
         </summary>
-        <nav aria-label={`${navLabel} (menu)`} class="absolute right-0 mt-2 w-56 rounded-lg border bg-popover p-2 shadow-lg">
+        <nav aria-label={`${navLabel} (menu)`} class="absolute right-0 z-50 mt-2 max-h-[70svh] w-64 overflow-y-auto rounded-lg border bg-popover p-2 shadow-lg">
           <ul class="grid gap-1">
-            <li><a href={homeHref} class={buttonVariants({ variant: 'ghost', size: 'sm' })}>{allLabel}</a></li>
-            {nav.map((item) => <li><a href={item.href} class:list={[buttonVariants({ variant: 'ghost', size: 'sm' }), 'w-full justify-start']}>{item.label}</a></li>)}
+            <li><a href={homeHref} class={menuItem}>{allLabel}</a></li>
+            {paletteItems.map((item) => <li><a href={item.href} class={menuItem}>{item.label}</a></li>)}
           </ul>
         </nav>
       </details>
@@ -64,14 +94,124 @@ const current = Astro.url.pathname;
   </div>
 </header>
 
-<script>
-  document.getElementById('theme-toggle')?.addEventListener('click', () => {
-    const dark = !document.documentElement.classList.contains('dark');
-    document.documentElement.classList.toggle('dark', dark);
-    try {
-      localStorage.setItem('theme', dark ? 'dark' : 'light');
-    } catch {
-      // Storage blocked: keep the choice for this page only.
+<dialog data-oriz-palette aria-label="Search pages" class="m-auto mt-[12vh] w-[min(36rem,calc(100vw-2rem))] rounded-xl border bg-popover p-0 text-popover-foreground shadow-2xl backdrop:bg-black/50">
+  <div class="flex items-center gap-2 border-b px-3">
+    <SearchIcon className="size-4 text-muted-foreground" aria-hidden="true" />
+    <input
+      data-oriz-palette-input
+      type="text"
+      role="combobox"
+      aria-expanded="true"
+      aria-controls="oriz-palette-list"
+      aria-autocomplete="list"
+      placeholder="Type to search pages and tools"
+      class="h-12 w-full bg-transparent text-base outline-none"
+    />
+  </div>
+  <ul id="oriz-palette-list" role="listbox" class="max-h-80 overflow-y-auto p-2">
+    {
+      paletteItems.map((item, i) => (
+        <li role="option" id={`oriz-opt-${i}`} aria-selected="false" data-href={item.href} data-label={item.label.toLowerCase()} class="cursor-pointer rounded-md px-3 py-2 text-sm aria-selected:bg-muted">
+          {item.label}
+        </li>
+      ))
     }
+  </ul>
+  <p data-oriz-palette-empty hidden class="px-5 pb-4 text-sm text-muted-foreground">No results.</p>
+</dialog>
+
+<script>
+  import { applyTheme, filterPalette, readTheme, writeTheme } from '../../dist/client.js';
+
+  const root = document.documentElement;
+  const media = window.matchMedia('(prefers-color-scheme: dark)');
+  const sync = () => {
+    const choice = readTheme();
+    applyTheme(root, choice, media.matches);
+    for (const b of document.querySelectorAll<HTMLButtonElement>('[data-theme-choice]')) {
+      b.setAttribute('aria-pressed', String(b.dataset.themeChoice === choice));
+    }
+  };
+  sync();
+  media.addEventListener('change', sync);
+  for (const b of document.querySelectorAll<HTMLButtonElement>('[data-theme-choice]')) {
+    b.addEventListener('click', () => {
+      writeTheme(b.dataset.themeChoice as 'light' | 'dark' | 'system');
+      sync();
+      b.closest('details')?.removeAttribute('open');
+    });
+  }
+
+  // Close open menus on outside click or Escape.
+  document.addEventListener('click', (e) => {
+    for (const d of document.querySelectorAll('details[data-oriz-menu][open]')) {
+      if (!d.contains(e.target as Node)) d.removeAttribute('open');
+    }
+  });
+
+  const dialog = document.querySelector<HTMLDialogElement>('[data-oriz-palette]');
+  const input = document.querySelector<HTMLInputElement>('[data-oriz-palette-input]');
+  const empty = document.querySelector<HTMLElement>('[data-oriz-palette-empty]');
+  const options = [...document.querySelectorAll<HTMLLIElement>('#oriz-palette-list [role="option"]')];
+  let active = 0;
+  const visible = () => options.filter((o) => !o.hidden);
+  const mark = () => {
+    const v = visible();
+    options.forEach((o) => o.setAttribute('aria-selected', 'false'));
+    const cur = v[active];
+    if (cur) {
+      cur.setAttribute('aria-selected', 'true');
+      cur.scrollIntoView({ block: 'nearest' });
+      input?.setAttribute('aria-activedescendant', cur.id);
+    } else input?.removeAttribute('aria-activedescendant');
+    if (empty) empty.hidden = v.length > 0;
+  };
+  const refresh = () => {
+    const shown = new Set(filterPalette(options.map((o) => o.dataset.label ?? ''), input?.value ?? ''));
+    options.forEach((o, i) => {
+      o.hidden = !shown.has(i);
+    });
+    active = 0;
+    mark();
+  };
+  const open = () => {
+    if (!dialog || !input) return;
+    input.value = '';
+    refresh();
+    dialog.showModal();
+    input.focus();
+  };
+  const go = (o?: HTMLLIElement) => {
+    if (o?.dataset.href) window.location.href = o.dataset.href;
+  };
+  document.querySelector('[data-oriz-palette-open]')?.addEventListener('click', open);
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (dialog?.open) dialog.close();
+      else open();
+    } else if (e.key === 'Escape') {
+      for (const d of document.querySelectorAll('details[data-oriz-menu][open]')) d.removeAttribute('open');
+    }
+  });
+  input?.addEventListener('input', refresh);
+  input?.addEventListener('keydown', (e) => {
+    const n = visible().length;
+    if (e.key === 'ArrowDown' && n) {
+      e.preventDefault();
+      active = (active + 1) % n;
+      mark();
+    } else if (e.key === 'ArrowUp' && n) {
+      e.preventDefault();
+      active = (active - 1 + n) % n;
+      mark();
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      go(visible()[active]);
+    }
+  });
+  options.forEach((o) => o.addEventListener('click', () => go(o)));
+  dialog?.addEventListener('click', (e) => {
+    if (e.target === dialog) dialog.close();
   });
 </script>

@@ -17,3 +17,31 @@ describe('oriz-shell', () => {
     expect(footer).toContain('LEGAL_LINKS');
   });
 });
+
+import { filterPalette, resolveDark } from '../src/client.js';
+
+describe('oriz-shell owner rules', () => {
+  const header = readFileSync(new URL('../src/astro/Header.astro', import.meta.url), 'utf8');
+  it('header is not sticky on desktop', () => {
+    expect(header).toContain('lg:static');
+    expect(header).not.toContain('lg:sticky');
+  });
+  it('has a Ctrl+K palette and a Tools menu', () => {
+    expect(header).toContain('data-oriz-palette');
+    expect(header).toContain('Tools');
+  });
+  it('resolves system theme', () => {
+    expect(resolveDark('system', true)).toBe(true);
+    expect(resolveDark('light', true)).toBe(false);
+    expect(resolveDark('dark', false)).toBe(true);
+  });
+  it('filters palette by every word', () => {
+    expect(filterPalette(['merge pdf', 'split pdf', 'emi'], 'pdf me')).toEqual([0]);
+    expect(filterPalette(['a', 'b'], '')).toEqual([0, 1]);
+  });
+  it('footer has 4 link columns', () => {
+    const footer = readFileSync(new URL('../src/astro/Footer.astro', import.meta.url), 'utf8');
+    expect(footer).toContain('lg:grid-cols-4');
+    expect(footer).toContain("title: 'Legal'");
+  });
+});

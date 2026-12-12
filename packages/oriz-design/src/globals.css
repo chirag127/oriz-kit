@@ -66,13 +66,13 @@
   --secondary: oklch(0.269 0 0);
   --secondary-foreground: oklch(0.985 0 0);
   --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.72 0 0);
+  --muted-foreground: oklch(0.8 0 0);
   --accent: oklch(0.269 0 0);
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 16%);
-  --ring: oklch(0.556 0 0);
+  --border: oklch(1 0 0 / 20%);
+  --input: oklch(1 0 0 / 24%);
+  --ring: oklch(0.708 0 0);
 }
 
 @layer base {
@@ -81,5 +81,13 @@
   }
   body {
     @apply bg-background text-foreground font-sans;
+  }
+}
+
+/* Reading text: 18px for prose only (owner answer Q12). UI text stays 14 to 16px. */
+@layer components {
+  .oriz-reading {
+    font-size: 1.125rem;
+    line-height: 1.75;
   }
 }

@@ -15,3 +15,12 @@ describe('oriz-design globals.css', () => {
     expect(css).toMatch(/\.dark \{[^}]*--background: oklch\(0\.145 0 0\);/);
   });
 });
+
+describe('oriz-design owner rules', () => {
+  it('sets 18px reading text', () => {
+    expect(css).toMatch(/\.oriz-reading \{[^}]*font-size: 1\.125rem;/);
+  });
+  it('raises dark muted text contrast', () => {
+    expect(css).toMatch(/\.dark \{[^}]*--muted-foreground: oklch\(0\.8 0 0\);/);
+  });
+});
