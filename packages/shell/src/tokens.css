@@ -1,0 +1,41 @@
+/* oriz-pdf look: neutral surfaces, one blue accent, system font. */
+:root {
+  --background: #fff;
+  --foreground: #0a0a0a;
+  --card: #fff;
+  --muted: #f4f4f5;
+  --muted-foreground: #52525b;
+  --border: #e4e4e7;
+  --primary: #1d4ed8;
+  --primary-foreground: #fff;
+  --accent: #f4f4f5;
+  --sidebar: #fafafa;
+  --radius: 0.625rem;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --background: #0a0a0a;
+    --foreground: #fafafa;
+    --card: #18181b;
+    --muted: #27272a;
+    --muted-foreground: #a1a1aa;
+    --border: #27272a;
+    --primary: #60a5fa;
+    --primary-foreground: #0a0a0a;
+    --accent: #27272a;
+    --sidebar: #111113;
+  }
+}
+:root[data-theme="dark"] {
+  --background: #0a0a0a;
+  --foreground: #fafafa;
+  --card: #18181b;
+  --muted: #27272a;
+  --muted-foreground: #a1a1aa;
+  --border: #27272a;
+  --primary: #60a5fa;
+  --primary-foreground: #0a0a0a;
+  --accent: #27272a;
+  --sidebar: #111113;
+}

@@ -1,0 +1,11 @@
+---
+interface Props {
+  name: string;
+  links?: { label: string; href: string }[];
+}
+const { name, links = [] } = Astro.props;
+---
+<footer class="border-t border-border px-4 py-6 text-sm text-muted-foreground">
+  <p>{name}. Free, works offline.</p>
+  <ul class="mt-2 flex flex-wrap gap-4">{links.map((l) => <li><a href={l.href} class="underline">{l.label}</a></li>)}</ul>
+</footer>

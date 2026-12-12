@@ -1,0 +1,26 @@
+---
+interface Item {
+  label: string;
+  href: string;
+}
+interface Group {
+  label: string;
+  items: Item[];
+}
+interface Props {
+  groups: Group[];
+  current?: string;
+}
+const { groups, current } = Astro.props;
+---
+<nav aria-label="Sections" class="sidebar border-r border-border bg-sidebar p-4 text-sm">
+  {groups.map((g) => (
+    <div class="mb-4">
+      <p class="mb-1 px-2 text-xs font-semibold uppercase text-muted-foreground">{g.label}</p>
+      <ul>{g.items.map((i) => (
+        <li><a href={i.href} aria-current={i.href === current ? 'page' : undefined}
+          class="block rounded-md px-2 py-1.5 text-foreground no-underline hover:bg-accent aria-[current=page]:bg-accent aria-[current=page]:font-semibold">{i.label}</a></li>
+      ))}</ul>
+    </div>
+  ))}
+</nav>
