@@ -1,0 +1,15 @@
+{
+  "name": "@chirag127/shell",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    "./Header.astro": "./src/Header.astro",
+    "./Sidebar.astro": "./src/Sidebar.astro",
+    "./Footer.astro": "./src/Footer.astro",
+    "./tokens.css": "./src/tokens.css"
+  },
+  "peerDependencies": {
+    "astro": ">=7"
+  }
+}

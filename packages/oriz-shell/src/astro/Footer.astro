@@ -1,0 +1,53 @@
+---
+import { LEGAL_LINKS, type NavItem } from '../../dist/index.js';
+import { Separator } from '../../dist/ui/separator.js';
+
+interface Props {
+  name: string;
+  blurb: string;
+  sectionTitle?: string;
+  links?: readonly NavItem[];
+  toolsTitle?: string;
+  tools?: readonly NavItem[];
+  more?: readonly NavItem[];
+  credit?: string;
+}
+const {
+  name,
+  blurb,
+  sectionTitle = 'Links',
+  links = [],
+  toolsTitle = 'Tools',
+  tools = [],
+  more = [],
+  credit = '',
+} = Astro.props;
+const year = new Date().getFullYear();
+const moreLinks: readonly NavItem[] = [{ label: 'Oriz home', href: 'https://oriz.in/' }, ...more];
+const columns = [
+  { title: sectionTitle, items: links },
+  { title: toolsTitle, items: tools },
+  { title: 'More', items: moreLinks },
+  { title: 'Legal', items: LEGAL_LINKS },
+].filter((c) => c.items.length > 0);
+const linkClass = 'text-muted-foreground hover:text-foreground hover:underline';
+---
+
+<footer class="mt-16 border-t">
+  <div class="grid gap-8 px-4 py-10 text-sm sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
+    <div class="space-y-2">
+      <p class="font-semibold">{name}</p>
+      <p class="text-muted-foreground">{blurb}</p>
+    </div>
+    {
+      columns.map((c) => (
+        <nav aria-label={`Footer: ${c.title}`}>
+          <p class="mb-2 font-semibold">{c.title}</p>
+          <ul class="grid gap-1">{c.items.map((l) => <li><a class={linkClass} href={l.href}>{l.label}</a></li>)}</ul>
+        </nav>
+      ))
+    }
+  </div>
+  <Separator />
+  <p class="px-4 py-4 text-center text-xs text-muted-foreground">© {year} Oriz by Chirag Singhal. {credit}</p>
+</footer>

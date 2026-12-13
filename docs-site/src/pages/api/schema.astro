@@ -1,0 +1,22 @@
+---
+import DocsLayout from '../../layouts/DocsLayout.astro';
+
+const sample = JSON.stringify(
+  { version: 1, updatedAt: '2026-12-12T00:00:00Z', items: [{ id: 'example', name: 'Example' }] },
+  null,
+  2,
+);
+---
+<DocsLayout file="api/schema.astro" title="File format" description="Every data file has the same top-level shape.">
+  <h2 id="sample">Sample</h2>
+  <pre><code>{sample}</code></pre>
+  <h2 id="fields">Fields</h2>
+  <table>
+    <thead><tr><th>Field</th><th>Type</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>version</code></td><td>integer</td><td>Schema version. Bumped on a breaking change.</td></tr>
+      <tr><td><code>updatedAt</code></td><td>string</td><td>ISO 8601 UTC time of the last Action run.</td></tr>
+      <tr><td><code>items</code></td><td>array</td><td>The records. Each dataset documents its own item fields.</td></tr>
+    </tbody>
+  </table>
+</DocsLayout>

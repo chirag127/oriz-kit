@@ -1,0 +1,28 @@
+---
+import { buttonVariants, cn, type NavItem } from '../../dist/index.js';
+
+interface Props {
+  items: readonly NavItem[];
+  label?: string;
+}
+const { items, label = 'Sections' } = Astro.props;
+const current = Astro.url.pathname;
+---
+
+<nav aria-label={label} class="hidden w-56 shrink-0 border-r p-3 md:block">
+  <ul class="grid gap-1">
+    {
+      items.map((item) => (
+        <li>
+          <a
+            href={item.href}
+            aria-current={current === item.href ? 'page' : undefined}
+            class={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'w-full justify-start', current === item.href && 'bg-muted font-medium text-foreground')}
+          >
+            {item.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>

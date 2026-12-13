@@ -1,0 +1,72 @@
+---
+import { ArrowRightIcon } from 'lucide-react';
+
+export interface Props {
+  name: string;
+  tagline: string;
+  howToTitle: string;
+  steps: readonly { title: string; text: string }[];
+  faqs: readonly { question: string; answer: string }[];
+  related?: readonly { name: string; tagline: string; href: string }[];
+  relatedTitle?: string;
+}
+const { name, tagline, howToTitle, steps, faqs, related = [], relatedTitle = 'Related tools' } = Astro.props;
+---
+
+<div class="space-y-2">
+  <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">{name}</h1>
+  <p class="text-lg text-muted-foreground">{tagline}</p>
+</div>
+<section aria-label={`${name} tool`} class="mt-6 rounded-xl border bg-card p-4 shadow-xs sm:p-6"><slot /></section>
+<section aria-labelledby="how-to" class="mt-12 space-y-4">
+  <h2 id="how-to" class="text-2xl font-semibold">{howToTitle}</h2>
+  <ol class="grid gap-4 sm:grid-cols-3">
+    {
+      steps.map((step, index) => (
+        <li class="rounded-lg border p-4">
+          <p class="text-sm font-medium text-muted-foreground">Step {index + 1}</p>
+          <h3 class="mt-1 font-semibold">{step.title}</h3>
+          <p class="mt-2 text-sm text-muted-foreground">{step.text}</p>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+<section aria-labelledby="faq" class="mt-12 space-y-4">
+  <h2 id="faq" class="text-2xl font-semibold">Frequently asked questions</h2>
+  <div class="divide-y rounded-lg border">
+    {
+      faqs.map((faq) => (
+        <details class="group p-4">
+          <summary class="cursor-pointer list-none font-medium [&::-webkit-details-marker]:hidden">
+            <span class="flex items-center justify-between gap-4">
+              {faq.question}
+              <span aria-hidden="true" class="text-muted-foreground transition-transform group-open:rotate-45">+</span>
+            </span>
+          </summary>
+          <p class="mt-3 text-sm text-muted-foreground">{faq.answer}</p>
+        </details>
+      ))
+    }
+  </div>
+</section>
+{
+  related.length > 0 && (
+    <section aria-labelledby="related" class="mt-12 space-y-4">
+      <h2 id="related" class="text-2xl font-semibold">{relatedTitle}</h2>
+      <ul class="grid gap-4 sm:grid-cols-2">
+        {related.map((item) => (
+          <li>
+            <a href={item.href} class="group flex h-full flex-col gap-1 rounded-lg border p-4 transition-colors hover:bg-muted">
+              <span class="flex items-center justify-between font-semibold">
+                {item.name}
+                <ArrowRightIcon className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </span>
+              <span class="text-sm text-muted-foreground">{item.tagline}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}

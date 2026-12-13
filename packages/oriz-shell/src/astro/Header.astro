@@ -1,0 +1,136 @@
+---
+import { ChevronDownIcon, MenuIcon, MonitorIcon, MoonIcon, SearchIcon, SunIcon } from 'lucide-react';
+import { buttonVariants, type NavItem } from '../../dist/index.js';
+import { OrizCommandPalette } from '../../dist/ui/command-palette.js';
+import { Separator } from '../../dist/ui/separator.js';
+
+interface Props {
+  name: string;
+  homeHref: string;
+  badge?: string;
+  nav?: readonly NavItem[];
+  tools?: readonly NavItem[];
+  navLabel?: string;
+  allLabel?: string;
+  section?: string;
+}
+const { name, homeHref, badge, nav = [], tools = [], navLabel = 'Sections', allLabel = 'Home', section } = Astro.props;
+const sectionLabel = section ?? name.replace(/^Oriz\s*/, '');
+const current = Astro.url.pathname;
+const paletteItems = [...nav, ...tools.filter((t) => !nav.some((n) => n.href === t.href))];
+const menuItem =
+  'flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm hover:bg-muted focus-visible:bg-muted';
+---
+
+<header data-oriz-header class="sticky top-0 z-40 border-b bg-background/95 backdrop-blur lg:static">
+  <div class="flex h-14 items-center gap-3 px-4 sm:px-6">
+    <a href={homeHref} class="flex items-center gap-2 font-semibold">
+      <span class="grid size-7 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground" aria-hidden="true">O</span>
+      <span>Oriz</span>
+      {sectionLabel && <span class="font-normal text-muted-foreground">{sectionLabel}</span>}
+    </a>
+    <nav aria-label={navLabel} class="ml-4 hidden md:block">
+      <ul class="flex items-center gap-1">
+        {
+          nav.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                aria-current={current === item.href ? 'page' : undefined}
+                class:list={[buttonVariants({ variant: 'ghost', size: 'sm' }), current === item.href && 'bg-muted text-foreground']}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+        {
+          tools.length > 0 && (
+            <li>
+              <details data-oriz-menu class="relative">
+                <summary class:list={[buttonVariants({ variant: 'ghost', size: 'sm' }), 'list-none [&::-webkit-details-marker]:hidden']}>
+                  Tools <ChevronDownIcon className="size-4" aria-hidden="true" />
+                </summary>
+                <ul class="absolute left-0 z-50 mt-2 grid w-64 gap-1 rounded-lg border bg-popover p-2 text-popover-foreground shadow-lg">
+                  {tools.map((t) => <li><a class={menuItem} href={t.href}>{t.label}</a></li>)}
+                </ul>
+              </details>
+            </li>
+          )
+        }
+      </ul>
+    </nav>
+    <div class="ml-auto flex items-center gap-1">
+      <slot name="actions" />
+      <button
+        type="button"
+        data-oriz-palette-open
+        class:list={[buttonVariants({ variant: 'outline', size: 'sm' }), 'gap-2 text-muted-foreground']}
+        aria-keyshortcuts="Control+K Meta+K"
+      >
+        <SearchIcon aria-hidden="true" />
+        <span class="sr-only sm:not-sr-only">Search</span>
+        <kbd class="hidden rounded border px-1.5 font-mono text-xs sm:inline">Ctrl K</kbd>
+      </button>
+      <details data-oriz-menu class="relative">
+        <summary class:list={[buttonVariants({ variant: 'ghost', size: 'icon' }), 'list-none [&::-webkit-details-marker]:hidden']} aria-label="Theme" title="Theme">
+          <SunIcon className="hidden dark:block" aria-hidden="true" />
+          <MoonIcon className="block dark:hidden" aria-hidden="true" />
+        </summary>
+        <div role="group" aria-label="Theme" class="absolute right-0 z-50 mt-2 grid w-40 gap-1 rounded-lg border bg-popover p-2 text-popover-foreground shadow-lg">
+          <button type="button" class={menuItem} data-theme-choice="light" aria-pressed="false"><SunIcon className="size-4" aria-hidden="true" />Light</button>
+          <button type="button" class={menuItem} data-theme-choice="dark" aria-pressed="false"><MoonIcon className="size-4" aria-hidden="true" />Dark</button>
+          <button type="button" class={menuItem} data-theme-choice="system" aria-pressed="false"><MonitorIcon className="size-4" aria-hidden="true" />System</button>
+        </div>
+      </details>
+      <details data-oriz-menu class="relative md:hidden">
+        <summary class:list={[buttonVariants({ variant: 'ghost', size: 'icon' }), 'list-none [&::-webkit-details-marker]:hidden']} aria-label="Open menu" title="Menu">
+          <MenuIcon aria-hidden="true" />
+        </summary>
+        <nav aria-label={`${navLabel} (menu)`} class="absolute right-0 z-50 mt-2 max-h-[70svh] w-64 overflow-y-auto rounded-lg border bg-popover p-2 shadow-lg">
+          <ul class="grid gap-1">
+            <li><a href={homeHref} class={menuItem}>{allLabel}</a></li>
+            {paletteItems.map((item) => <li><a href={item.href} class={menuItem}>{item.label}</a></li>)}
+          </ul>
+        </nav>
+      </details>
+    </div>
+  </div>
+  <OrizCommandPalette client:idle items={paletteItems} />
+</header>
+
+<script>
+  import { applyTheme, readTheme, writeTheme } from '../../dist/client.js';
+
+  const root = document.documentElement;
+  const media = window.matchMedia('(prefers-color-scheme: dark)');
+  const sync = () => {
+    const choice = readTheme();
+    applyTheme(root, choice, media.matches);
+    for (const b of document.querySelectorAll<HTMLButtonElement>('[data-theme-choice]')) {
+      b.setAttribute('aria-pressed', String(b.dataset.themeChoice === choice));
+    }
+  };
+  sync();
+  media.addEventListener('change', sync);
+  for (const b of document.querySelectorAll<HTMLButtonElement>('[data-theme-choice]')) {
+    b.addEventListener('click', () => {
+      writeTheme(b.dataset.themeChoice as 'light' | 'dark' | 'system');
+      sync();
+      b.closest('details')?.removeAttribute('open');
+    });
+  }
+
+  // Close open menus on outside click or Escape.
+  document.addEventListener('click', (e) => {
+    for (const d of document.querySelectorAll('details[data-oriz-menu][open]')) {
+      if (!d.contains(e.target as Node)) d.removeAttribute('open');
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      for (const d of document.querySelectorAll('details[data-oriz-menu][open]')) d.removeAttribute('open');
+    }
+  });
+</script>

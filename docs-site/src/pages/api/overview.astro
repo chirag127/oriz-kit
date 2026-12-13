@@ -1,0 +1,20 @@
+---
+import DocsLayout from '../../layouts/DocsLayout.astro';
+---
+<DocsLayout file="api/overview.astro" title="Overview" description="Where the data files live and how to reach them.">
+  <h2 id="urls">URLs</h2>
+  <table>
+    <thead><tr><th>Source</th><th>URL pattern</th></tr></thead>
+    <tbody>
+      <tr><td>jsDelivr (recommended)</td><td><code>https://cdn.jsdelivr.net/gh/chirag127/&lt;repo&gt;@main/data/&lt;name&gt;.json</code></td></tr>
+      <tr><td>GitHub raw</td><td><code>https://raw.githubusercontent.com/chirag127/&lt;repo&gt;/main/data/&lt;name&gt;.json</code></td></tr>
+    </tbody>
+  </table>
+  <h2 id="limits">Limits</h2>
+  <ul>
+    <li>No API key and no sign-up.</li>
+    <li>The only rate limits are the CDN's own.</li>
+    <li>jsDelivr caches branch URLs for a while. Pin a commit for exact data.</li>
+    <li>Data refreshes only when the Action runs, usually once a day.</li>
+  </ul>
+</DocsLayout>

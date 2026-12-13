@@ -1,0 +1,24 @@
+---
+interface Tab {
+  label: string;
+  code: string;
+}
+interface Props {
+  tabs: Tab[];
+  id: string;
+}
+const { tabs, id } = Astro.props;
+---
+<div class="code-tabs not-prose my-5 overflow-hidden rounded-lg border bg-muted/40" data-tabs>
+  <div role="tablist" aria-label="Code language" class="flex gap-1 border-b bg-muted/60 px-2 pt-2">
+    {tabs.map((t, i) => (
+      <button type="button" role="tab" id={`${id}-tab-${i}`} aria-controls={`${id}-panel-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}
+        class="rounded-t-md px-3 py-2 text-sm font-medium text-foreground/75 hover:text-foreground aria-selected:bg-background aria-selected:text-foreground focus-visible:outline-2 focus-visible:outline-ring">{t.label}</button>
+    ))}
+  </div>
+  {tabs.map((t, i) => (
+    <div role="tabpanel" id={`${id}-panel-${i}`} aria-labelledby={`${id}-tab-${i}`} hidden={i !== 0}>
+      <pre class="!my-0 !rounded-none !border-0"><code>{t.code}</code></pre>
+    </div>
+  ))}
+</div>
