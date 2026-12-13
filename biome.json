@@ -17,7 +17,10 @@
       "!**/playwright-report",
       "!**/test-results",
       "!**/next-env.d.ts",
-      "!packages/ai"
+      "!packages/ai",
+      "!packages/oz-ai",
+      "!packages/oz-chrome/docs",
+      "!packages/oz-file/docs"
     ]
   },
   "formatter": {

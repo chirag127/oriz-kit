@@ -7,13 +7,13 @@
  * Slots: default (tool body), "nav" (header nav), "footer" (footer links),
  *        "head" (extra <head> tags — hoisted by Astro).
  */
-import { type ChromeMeta, resolveChrome } from '../index.js'
-import OzFooter from './OzFooter.astro'
-import OzHeader from './OzHeader.astro'
+import { type ChromeMeta, resolveChrome } from '../index.js';
+import OzFooter from './OzFooter.astro';
+import OzHeader from './OzHeader.astro';
 
-type Props = ChromeMeta & { mainClass?: string }
-const { mainClass, ...meta } = Astro.props
-const c = resolveChrome(meta)
+type Props = ChromeMeta & { mainClass?: string };
+const { mainClass, ...meta } = Astro.props;
+const c = resolveChrome(meta);
 ---
 
 <meta name="theme-color" content={c.themeColor} slot="head" />

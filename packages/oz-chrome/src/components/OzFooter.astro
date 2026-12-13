@@ -2,14 +2,14 @@
 /**
  * OzFooter.astro — shared oriz.in footer. Themes from --oz-* tokens.
  */
-import { ORIZ_HOME } from '../index.js'
+import { ORIZ_HOME } from '../index.js';
 
 interface Props {
-	class?: string
-	homeHref?: string
+  class?: string;
+  homeHref?: string;
 }
-const { class: cls, homeHref = ORIZ_HOME } = Astro.props
-const year = new Date().getFullYear()
+const { class: cls, homeHref = ORIZ_HOME } = Astro.props;
+const year = new Date().getFullYear();
 ---
 
 <footer class:list={['oz-footer', cls]}>
