@@ -44,7 +44,7 @@ All decided by the owner on 2026-12-10.
 - f4: Sign-in and sync use Firebase Auth, email links sent by a Worker through Resend, Firestore on the
   Spark plan, and a visible Google Drive backup (`drive.file` scope).
 - f5: AI code is a small own MIT adapter: a browser client plus a pass-through SSE Worker.
-  The existing `@chirag127/oz-ai` package (`packages/ai`, submodule) is used for it.
+  The existing `@chirag127/oz-ai` package (`subs/oriz-kit-packages-ai`, submodule) is used for it.
 - f8: Own repos run lefthook with a betterleaks secret scan before each commit.
 - p7: Keep all four analytics. Cloudflare Web Analytics is always on. GA4, Microsoft Clarity and
   PostHog load only after consent.

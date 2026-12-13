@@ -1,7 +1,8 @@
 packages:
   - "packages/*"
   - "examples/*"
-  - "docs-site"
+  - "site"
+  - "subs/*"
 
 # pnpm blocks dependency build scripts unless they are listed here (strictDepBuilds is on by default).
 allowBuilds:

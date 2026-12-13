@@ -207,55 +207,6 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(happy-dom@21.0.4)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
-  docs-site:
-    dependencies:
-      '@astrojs/react':
-        specifier: 7.1.9
-        version: 7.1.9(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
-      '@chirag127/oriz-design':
-        specifier: workspace:*
-        version: link:../packages/oriz-design
-      '@chirag127/oriz-shell':
-        specifier: workspace:*
-        version: link:../packages/oriz-shell
-      '@tailwindcss/vite':
-        specifier: 4.3.5
-        version: 4.3.5(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
-      '@vite-pwa/astro':
-        specifier: 2.0.5
-        version: 2.0.5(astro@7.5.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(magicast@0.5.5)(rolldown@1.4.0)(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
-      astro:
-        specifier: 7.5.1
-        version: 7.5.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
-      lucide-react:
-        specifier: 1.90.0
-        version: 1.90.0(@types/react@19.3.3)(react@19.3.1)
-      react:
-        specifier: 19.3.1
-        version: 19.3.1
-      react-dom:
-        specifier: 19.3.1
-        version: 19.3.1(react@19.3.1)
-      shadcn:
-        specifier: 4.24.1
-        version: 4.24.1(supports-color@10.2.2)
-      tailwindcss:
-        specifier: 4.3.5
-        version: 4.3.5
-      tw-animate-css:
-        specifier: 1.4.0
-        version: 1.4.0
-    devDependencies:
-      '@astrojs/check':
-        specifier: 0.9.12
-        version: 0.9.12(prettier@3.10.2)(typescript@6.0.3)
-      typescript:
-        specifier: 6.0.3
-        version: 6.0.3
-      wrangler:
-        specifier: 4.173.0
-        version: 4.173.0(@types/node@26.6.11)(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(happy-dom@21.0.4)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))
-
   examples/next-demo:
     dependencies:
       '@chirag127/ads':
@@ -317,36 +268,6 @@ importers:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
 
-  packages/ai:
-    devDependencies:
-      '@biomejs/biome':
-        specifier: 2.6.10
-        version: 2.6.10
-      '@types/node':
-        specifier: 26.6.11
-        version: 26.6.11
-      '@types/react':
-        specifier: 19.3.3
-        version: 19.3.3
-      '@types/vscode':
-        specifier: 1.146.0
-        version: 1.146.0
-      esbuild:
-        specifier: 0.28.2
-        version: 0.28.2
-      happy-dom:
-        specifier: 21.0.4
-        version: 21.0.4
-      react:
-        specifier: 19.3.1
-        version: 19.3.1
-      typescript:
-        specifier: 6.0.3
-        version: 6.0.3
-      vitest:
-        specifier: 5.1.2
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(happy-dom@21.0.4)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
-
   packages/ai-settings:
     dependencies:
       '@atlaskit/pragmatic-drag-and-drop':
@@ -354,7 +275,7 @@ importers:
         version: 4.0.0
       '@chirag127/oz-ai':
         specifier: workspace:*
-        version: link:../oz-ai
+        version: link:../../subs/oriz-kit-packages-ai
     devDependencies:
       '@types/react':
         specifier: 19.3.3
@@ -621,6 +542,85 @@ importers:
         version: 19.3.1(react@19.3.1)
 
   packages/telegram: {}
+
+  site:
+    dependencies:
+      '@astrojs/react':
+        specifier: 7.1.9
+        version: 7.1.9(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+      '@chirag127/oriz-design':
+        specifier: workspace:*
+        version: link:../packages/oriz-design
+      '@chirag127/oriz-shell':
+        specifier: workspace:*
+        version: link:../packages/oriz-shell
+      '@tailwindcss/vite':
+        specifier: 4.3.5
+        version: 4.3.5(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+      '@vite-pwa/astro':
+        specifier: 2.0.5
+        version: 2.0.5(astro@7.5.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(magicast@0.5.5)(rolldown@1.4.0)(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+      astro:
+        specifier: 7.5.1
+        version: 7.5.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
+      lucide-react:
+        specifier: 1.90.0
+        version: 1.90.0(@types/react@19.3.3)(react@19.3.1)
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: 19.3.1
+        version: 19.3.1(react@19.3.1)
+      shadcn:
+        specifier: 4.24.1
+        version: 4.24.1(supports-color@10.2.2)
+      tailwindcss:
+        specifier: 4.3.5
+        version: 4.3.5
+      tw-animate-css:
+        specifier: 1.4.0
+        version: 1.4.0
+    devDependencies:
+      '@astrojs/check':
+        specifier: 0.9.12
+        version: 0.9.12(prettier@3.10.2)(typescript@6.0.3)
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
+      wrangler:
+        specifier: 4.173.0
+        version: 4.173.0(@types/node@26.6.11)(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(happy-dom@21.0.4)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))
+
+  subs/oriz-kit-packages-ai:
+    devDependencies:
+      '@biomejs/biome':
+        specifier: 2.6.10
+        version: 2.6.10
+      '@types/node':
+        specifier: 26.6.11
+        version: 26.6.11
+      '@types/react':
+        specifier: 19.3.3
+        version: 19.3.3
+      '@types/vscode':
+        specifier: 1.146.0
+        version: 1.146.0
+      esbuild:
+        specifier: 0.28.2
+        version: 0.28.2
+      happy-dom:
+        specifier: 21.0.4
+        version: 21.0.4
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(happy-dom@21.0.4)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
 packages:
 

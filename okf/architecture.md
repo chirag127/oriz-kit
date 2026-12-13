@@ -30,7 +30,7 @@ verified: 2026-12-10
 | `@chirag127/sync` | `packages/sync` | Firestore sync and Google Drive backup |
 | `@chirag127/telegram` | `packages/telegram` | Send-only Telegram alerts |
 | `@chirag127/errors` | `packages/errors` | Sentry error reporter (envelope endpoint, no SDK) |
-| `@chirag127/oz-ai` | `packages/ai` (submodule `chirag127/oz-ai`) | Browser AI client |
+| `@chirag127/oz-ai` | `subs/oriz-kit-packages-ai` (submodule `chirag127/oz-ai`) | Browser AI client |
 
 - Each package builds with `tsc` into `dist/` (JS plus `.d.ts`). Apps need no `transpilePackages`.
 - Apps add `@source "../node_modules/@chirag127/<pkg>/dist";` to their CSS so Tailwind v4 sees the classes.

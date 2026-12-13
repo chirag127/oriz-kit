@@ -14,7 +14,7 @@ Consumers copy tarballs from `.tarballs/` into their own `vendor/`; no build rea
 - `packages/auth`, `packages/sync`: Firebase Auth email links, Firestore sync, Google Drive backup.
 - `packages/telegram`: send-only Telegram alerts with the user's own bot token.
 - `packages/errors`: tiny Sentry error reporter (no SDK); apps start it only after consent.
-- `packages/ai`: `@chirag127/oz-ai`, a Git submodule of `chirag127/oz-ai` (own lint and build setup).
+- `subs/oriz-kit-packages-ai`: `@chirag127/oz-ai`, a Git submodule of `chirag127/oz-ai` (own lint and build setup).
 - `examples/next-demo`: private demo app. Static output goes to `examples/next-demo/out`.
 - `scripts/`: `check-demo.ts`, `check-budget.ts`, `clean.ts`, hook helpers. Tests sit next to them.
 - `.changeset/`, `.github/workflows/release.yml`: Changesets and npm trusted publishing.
@@ -49,4 +49,4 @@ Git hooks (`lefthook.yml`, installed by `pnpm install`): pre-commit runs betterl
 - Never publish to npm from an agent session. Publishing runs in GitHub Actions once the owner sets
   `NPM_TRUSTED_PUBLISHING=true`.
 - Never deprecate: delete or modify in place. Never keep a `log.md`; Git holds history.
-- Format and lint with Biome (`biome.json`). Do not reformat `packages/ai`; it is a submodule.
+- Format and lint with Biome (`biome.json`). Do not reformat `subs/oriz-kit-packages-ai`; it is a submodule.

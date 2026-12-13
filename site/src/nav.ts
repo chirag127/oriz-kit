@@ -87,4 +87,4 @@ export const GROUPS: DocGroup[] = [
 export const PAGES: DocPage[] = GROUPS.flatMap((g) => g.items);
 export const NAV = PAGES.map(({ label, href }) => ({ label, href }));
 export const REPO_URL = 'https://github.com/chirag127/oriz-kit';
-export const EDIT_BASE = `${REPO_URL}/edit/main/docs-site/src/pages`;
+export const EDIT_BASE = `${REPO_URL}/edit/main/site/src/pages`;
