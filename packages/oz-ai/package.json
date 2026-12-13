@@ -1,0 +1,129 @@
+{
+  "name": "@chirag127/oz-ai",
+  "version": "4.1.0",
+  "description": "One package that calls free LLMs directly, with no server or proxy of ours. One entry per runtime: browser, Node and CLI, userscripts (GM_xmlhttpRequest, @require from jsDelivr), MV3 browser extensions, Cloudflare Workers / Deno / Bun and VS Code extensions. Shared chain, stale-reply guard, privacy levels, timeouts and retries, and settings shared with oriz.in.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "author": "Chirag Singhal",
+  "homepage": "https://oriz.in/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chirag127/oz-ai.git"
+  },
+  "bugs": {
+    "url": "https://github.com/chirag127/oz-ai/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "ai",
+    "llm",
+    "chat",
+    "free-llm",
+    "openai-compatible",
+    "failover",
+    "byok",
+    "no-server",
+    "cli",
+    "node",
+    "browser",
+    "chrome-ai",
+    "webllm",
+    "on-device",
+    "gpt4free",
+    "pollinations",
+    "ollama",
+    "oriz",
+    "userscript",
+    "tampermonkey",
+    "violentmonkey",
+    "browser-extension",
+    "chrome-extension",
+    "cloudflare-workers",
+    "deno",
+    "bun",
+    "vscode"
+  ],
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "bin": {
+    "oz-ai": "./dist/node/bin.js"
+  },
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./dist/node/index.d.ts",
+      "node": "./dist/node/index.js",
+      "import": "./dist/node/index.js"
+    },
+    "./userscript": {
+      "types": "./dist/userscript/index.d.ts",
+      "import": "./dist/userscript/index.js"
+    },
+    "./userscript.js": "./dist/oz-ai.userscript.js",
+    "./extension": {
+      "types": "./dist/extension/index.d.ts",
+      "import": "./dist/extension/index.js"
+    },
+    "./worker": {
+      "types": "./dist/worker/index.d.ts",
+      "import": "./dist/worker/index.js"
+    },
+    "./vscode": {
+      "types": "./dist/vscode/index.d.ts",
+      "import": "./dist/vscode/index.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "import": "./dist/react.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "peerDependencies": {
+    "react": "^19.3.0",
+    "@types/vscode": ">=1.90.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "@types/vscode": {
+      "optional": true
+    }
+  },
+  "scripts": {
+    "clean": "node --input-type=module -e \"import('node:fs').then((fs) => fs.rmSync('dist', { recursive: true, force: true }))\"",
+    "build": "npm run clean && tsc -p tsconfig.build.json && node scripts/bundles.ts --iife",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "biome check .",
+    "test": "vitest run",
+    "probe": "node scripts/probe-endpoints.ts",
+    "probe:live": "npm run build && node scripts/probe.ts",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build",
+    "size": "node scripts/bundles.ts --size"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "@types/vscode": "1.146.0",
+    "esbuild": "0.28.2",
+    "happy-dom": "21.0.4",
+    "react": "19.3.1",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}
