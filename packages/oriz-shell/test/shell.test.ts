@@ -46,3 +46,26 @@ describe('oriz-shell owner rules', () => {
     expect(footer).toContain("title: 'Legal'");
   });
 });
+
+describe('ToolPage layout', () => {
+  const page = readFileSync(new URL('../src/astro/ToolPage.astro', import.meta.url), 'utf8');
+  it('emits FAQPage JSON-LD', () => {
+    expect(page).toContain("'@type': 'FAQPage'");
+  });
+  it('has input, output, privacy and ad slots', () => {
+    for (const s of ['name="input"', 'name="output"', 'data-oriz-privacy', 'name="ad-top"', 'name="ad-bottom"']) {
+      expect(page).toContain(s);
+    }
+  });
+  it('keeps ad slots outside the tool section', () => {
+    const tool = page.slice(
+      page.indexOf('data-oriz-tool '),
+      page.indexOf('</section>', page.indexOf('data-oriz-tool ')),
+    );
+    expect(tool).not.toContain('data-oriz-ad');
+  });
+  it('is exported', () => {
+    const pkg = readFileSync(new URL('../package.json', import.meta.url), 'utf8');
+    expect(pkg).toContain('./ToolPage.astro');
+  });
+});

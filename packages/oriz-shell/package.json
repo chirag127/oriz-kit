@@ -34,6 +34,7 @@
     },
     "./BaseLayout.astro": "./src/astro/BaseLayout.astro",
     "./ToolLayout.astro": "./src/astro/ToolLayout.astro",
+    "./ToolPage.astro": "./src/astro/ToolPage.astro",
     "./Header.astro": "./src/astro/Header.astro",
     "./Footer.astro": "./src/astro/Footer.astro",
     "./Sidebar.astro": "./src/astro/Sidebar.astro",
