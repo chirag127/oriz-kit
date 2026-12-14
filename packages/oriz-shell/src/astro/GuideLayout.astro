@@ -83,6 +83,7 @@ const hasAside = toc.length > 0 || Astro.slots.has('aside');
 
 <BaseLayout title={title} description={description} siteName={siteName} siteUrl={siteUrl} jsonLd={jsonLd} breadcrumbs={breadcrumbs} noindex={noindex}>
   <slot name="head" slot="head" />
+  <slot name="sidebar" slot="sidebar" />
   <Header slot="header" name={name} homeHref={homeHref} badge={badge} section={section} nav={nav} tools={menu} />
   <div data-guide-layout class:list={['mx-auto grid w-full max-w-7xl gap-8', hasAside && 'lg:grid-cols-[minmax(0,1fr)_17rem]']}>
     <div class="min-w-0">
