@@ -1,0 +1,17 @@
+---
+interface Item {
+  name: string;
+  path: string;
+  date?: string;
+}
+interface Props {
+  items: Item[];
+  limit?: number;
+}
+const { items, limit = 5 } = Astro.props;
+---
+<ul class="space-y-2">
+  {items.slice(0, limit).map((i) => (
+    <li><a href={i.path} class="underline-offset-4 hover:underline">{i.name}</a>{i.date && <time class="ms-2 text-sm text-muted-foreground" datetime={i.date}>{i.date}</time>}</li>
+  ))}
+</ul>

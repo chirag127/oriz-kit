@@ -1,0 +1,7 @@
+---
+interface Props {
+  date: string;
+}
+const { date } = Astro.props;
+---
+<p class="text-sm text-muted-foreground">Counts as of <time datetime={date}>{date}</time></p>

@@ -1,0 +1,9 @@
+---
+// Renders a number that comes from catalog data, never a literal.
+interface Props {
+  value: number;
+  label: string;
+}
+const { value, label } = Astro.props;
+---
+<span class="oriz-count"><strong>{value.toLocaleString('en-IN')}</strong> {label}</span>

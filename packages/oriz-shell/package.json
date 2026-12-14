@@ -41,7 +41,11 @@
     "./Breadcrumbs.astro": "./src/astro/Breadcrumbs.astro",
     "./package.json": "./package.json",
     "./GuideLayout.astro": "./src/astro/GuideLayout.astro",
-    "./GuideCallout.astro": "./src/astro/GuideCallout.astro"
+    "./GuideCallout.astro": "./src/astro/GuideCallout.astro",
+    "./Count.astro": "./src/astro/Count.astro",
+    "./AsOf.astro": "./src/astro/AsOf.astro",
+    "./CategoryGrid.astro": "./src/astro/CategoryGrid.astro",
+    "./LatestList.astro": "./src/astro/LatestList.astro"
   },
   "dependencies": {
     "class-variance-authority": "0.7.1",

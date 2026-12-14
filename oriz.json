@@ -1,0 +1,21 @@
+{
+  "$schema": "https://oriz.in/oriz.schema.json",
+  "name": "Docs",
+  "path": "/docs/",
+  "category": "docs",
+  "description": "Shared npm packages for `oriz.in` sites built with Next.js 16 App Router as static exports.",
+  "status": "live",
+  "icon": "folder",
+  "items": [
+    {
+      "name": "packages ai",
+      "path": "/docs/packages-ai/",
+      "status": "live"
+    },
+    {
+      "name": "api",
+      "path": "/docs/api/",
+      "status": "live"
+    }
+  ]
+}

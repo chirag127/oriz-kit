@@ -1,0 +1,24 @@
+---
+import Count from './Count.astro';
+
+interface Entry {
+  name: string;
+  path: string;
+  description: string;
+  status: string;
+  liveCount: number;
+}
+interface Props {
+  entries: Entry[];
+}
+const { entries } = Astro.props;
+---
+<ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+  {entries.map((e) => (
+    <li class="rounded-lg border p-4">
+      <a href={e.path} class="font-semibold underline-offset-4 hover:underline">{e.name}</a>
+      <p class="text-sm text-muted-foreground">{e.description}</p>
+      {e.status === 'live' ? <Count value={e.liveCount} label="live" /> : <span class="text-sm">Coming soon</span>}
+    </li>
+  ))}
+</ul>
