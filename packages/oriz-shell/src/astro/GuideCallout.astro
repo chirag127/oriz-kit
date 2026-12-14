@@ -1,0 +1,19 @@
+---
+export interface Props {
+  type?: 'info' | 'warning' | 'tip' | 'danger';
+  title?: string;
+}
+const { type = 'info', title } = Astro.props;
+const tones = {
+  info: { box: 'border-sky-600/50 bg-sky-50 dark:bg-sky-950/30', label: 'Note' },
+  warning: { box: 'border-amber-600/60 bg-amber-50 dark:bg-amber-950/30', label: 'Warning' },
+  tip: { box: 'border-emerald-600/50 bg-emerald-50 dark:bg-emerald-950/30', label: 'Tip' },
+  danger: { box: 'border-red-600/60 bg-red-50 dark:bg-red-950/30', label: 'Important' },
+} as const;
+const tone = tones[type in tones ? type : 'info'];
+---
+
+<aside role="note" aria-label={title ?? tone.label} data-guide-callout={type} class:list={['not-prose my-6 rounded-lg border border-l-4 p-4 text-base leading-relaxed text-foreground', tone.box]}>
+  <p class="mb-1 font-semibold">{title ?? tone.label}</p>
+  <div class="space-y-2 [&_a]:underline [&_p]:m-0"><slot /></div>
+</aside>

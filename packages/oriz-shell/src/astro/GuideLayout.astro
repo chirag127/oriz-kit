@@ -1,0 +1,188 @@
+---
+import { type NavItem, ORIZ_CATEGORIES } from '../../dist/index.js';
+import BaseLayout from './BaseLayout.astro';
+import Footer from './Footer.astro';
+import Header from './Header.astro';
+
+type Link = { label: string; href: string };
+
+export interface Props {
+  /** Page title, description and site identity (passed to BaseLayout). */
+  title: string;
+  description: string;
+  siteName: string;
+  siteUrl: string;
+  jsonLd?: Record<string, unknown>[];
+  breadcrumbs?: readonly NavItem[];
+  noindex?: boolean;
+  /** Header. */
+  name: string;
+  homeHref: string;
+  badge?: string;
+  section?: string;
+  nav?: readonly NavItem[];
+  menu?: readonly NavItem[];
+  /** Footer. */
+  blurb: string;
+  sectionTitle?: string;
+  links?: readonly NavItem[];
+  topicsTitle?: string;
+  topics?: readonly NavItem[];
+  more?: readonly NavItem[];
+  credit?: string;
+  /** Guide content. All optional: listing pages pass only the shell props. */
+  summary?: string;
+  summaryTitle?: string;
+  checklist?: readonly string[];
+  checklistTitle?: string;
+  toc?: readonly { id: string; label: string; depth?: number }[];
+  sources?: readonly (string | Link)[];
+  related?: readonly { title: string; href: string; description?: string }[];
+  relatedTitle?: string;
+}
+const {
+  title,
+  description,
+  siteName,
+  siteUrl,
+  jsonLd = [],
+  breadcrumbs = [],
+  noindex = false,
+  name,
+  homeHref,
+  badge,
+  section,
+  nav = [],
+  menu = [],
+  blurb,
+  sectionTitle = 'Guides',
+  links = [],
+  topicsTitle = 'Topics',
+  topics = [],
+  more = [],
+  credit = '',
+  summary,
+  summaryTitle = 'In short',
+  checklist = [],
+  checklistTitle = 'Checklist',
+  toc = [],
+  sources = [],
+  related = [],
+  relatedTitle = 'Related guides',
+} = Astro.props;
+const host = (href: string) => {
+  try {
+    return new URL(href).hostname.replace(/^www\./, '');
+  } catch {
+    return href;
+  }
+};
+const sourceLinks: Link[] = sources.map((s) => (typeof s === 'string' ? { label: host(s), href: s } : s));
+const hasAside = toc.length > 0 || Astro.slots.has('aside');
+---
+
+<BaseLayout title={title} description={description} siteName={siteName} siteUrl={siteUrl} jsonLd={jsonLd} breadcrumbs={breadcrumbs} noindex={noindex}>
+  <slot name="head" slot="head" />
+  <Header slot="header" name={name} homeHref={homeHref} badge={badge} section={section} nav={nav} tools={menu} />
+  <div data-guide-layout class:list={['mx-auto grid w-full max-w-7xl gap-8', hasAside && 'lg:grid-cols-[minmax(0,1fr)_17rem]']}>
+    <div class="min-w-0">
+      {
+        summary && (
+          <section data-guide-summary aria-labelledby="guide-summary-title" class="mb-6 rounded-lg border-l-4 border-primary bg-muted p-4">
+            <h2 id="guide-summary-title" class="mb-1 text-sm font-semibold uppercase tracking-wide">{summaryTitle}</h2>
+            <p class="text-base leading-relaxed">{summary}</p>
+          </section>
+        )
+      }
+      <slot />
+      {
+        checklist.length > 0 && (
+          <section data-guide-checklist aria-labelledby="guide-checklist-title" class="mt-10 rounded-lg border bg-card p-4">
+            <h2 id="guide-checklist-title" class="text-xl font-semibold">{checklistTitle}</h2>
+            <ul class="mt-3 grid gap-2">
+              {checklist.map((item, i) => (
+                <li class="flex items-start gap-3">
+                  <input type="checkbox" id={`guide-check-${i}`} data-guide-check={String(i)} class="mt-1 size-5 shrink-0 accent-primary" />
+                  <label for={`guide-check-${i}`} class="cursor-pointer">{item}</label>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+      {
+        sourceLinks.length > 0 && (
+          <section data-guide-sources aria-labelledby="guide-sources-title" class="mt-10 border-t pt-6">
+            <h2 id="guide-sources-title" class="text-xl font-semibold">Sources</h2>
+            <ol class="mt-3 list-decimal space-y-1 pl-5">
+              {sourceLinks.map((s) => (
+                <li class="break-words">
+                  <a class="underline underline-offset-4 hover:text-foreground" href={s.href} rel="noopener noreferrer" target="_blank">{s.label}</a>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )
+      }
+      {
+        related.length > 0 && (
+          <section data-guide-related aria-labelledby="guide-related-title" class="mt-10 border-t pt-6">
+            <h2 id="guide-related-title" class="text-xl font-semibold">{relatedTitle}</h2>
+            <ul class="mt-3 grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))]">
+              {related.map((r) => (
+                <li>
+                  <a href={r.href} class="flex h-full flex-col gap-1 rounded-lg border p-4 hover:bg-muted">
+                    <span class="font-semibold">{r.title}</span>
+                    {r.description && <span class="text-sm text-muted-foreground">{r.description}</span>}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+    </div>
+    {
+      hasAside && (
+        <aside aria-label="Guide contents" class="order-first lg:order-none lg:self-start lg:sticky lg:top-4">
+          {toc.length > 0 && <nav aria-label="On this page" class="rounded-lg border bg-card p-4 text-sm">
+            <p class="mb-2 font-semibold">On this page</p>
+            <ul class="grid gap-1.5">
+              {toc.map((t) => (
+                <li class:list={[(t.depth ?? 2) === 3 && 'pl-3', (t.depth ?? 2) >= 4 && 'pl-6']}>
+                  <a href={`#${t.id}`} class="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">{t.label}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>}
+          <slot name="aside" />
+        </aside>
+      )
+    }
+  </div>
+  <Fragment slot="footer">
+    <nav aria-label="All Oriz categories" data-guide-categories class="mt-16 border-t px-4 pt-8 sm:px-6">
+      <p class="mb-3 text-sm font-semibold">All 18 Oriz categories</p>
+      <ul class="grid grid-cols-2 gap-x-4 gap-y-1 text-sm sm:grid-cols-3 lg:grid-cols-6">
+        {ORIZ_CATEGORIES.map((c) => <li><a class="text-muted-foreground hover:text-foreground hover:underline" href={c.href}>{c.label}</a></li>)}
+      </ul>
+    </nav>
+    <Footer name={name} blurb={blurb} sectionTitle={sectionTitle} links={links} toolsTitle={topicsTitle} tools={topics} more={more} credit={credit} />
+  </Fragment>
+  <slot name="body-end" slot="body-end" />
+  <script is:inline>
+    (() => {
+      const key = (k) => 'guide-checks:' + location.pathname + ':' + k;
+      const read = (k) => { try { return localStorage.getItem(key(k)) === '1'; } catch { return false; } };
+      const write = (k, v) => { try { localStorage.setItem(key(k), v ? '1' : '0'); } catch {} };
+      // Layout checklist plus markdown task lists (remark-gfm renders them disabled).
+      const boxes = document.querySelectorAll('[data-guide-check], .task-list-item input[type="checkbox"]');
+      boxes.forEach((box, i) => {
+        const k = box.getAttribute('data-guide-check') ?? 'md' + i;
+        box.disabled = false;
+        box.checked = read(k);
+        box.addEventListener('change', () => write(k, box.checked));
+      });
+    })();
+  </script>
+</BaseLayout>

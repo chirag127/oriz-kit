@@ -69,3 +69,28 @@ describe('ToolPage layout', () => {
     expect(pkg).toContain('./ToolPage.astro');
   });
 });
+
+import { ORIZ_CATEGORIES } from '../src/index.js';
+
+describe('oriz-shell GuideLayout', () => {
+  const layout = readFileSync(new URL('../src/astro/GuideLayout.astro', import.meta.url), 'utf8');
+  it('lists exactly 18 categories', () => {
+    expect(ORIZ_CATEGORIES).toHaveLength(18);
+    expect(new Set(ORIZ_CATEGORIES.map((c) => c.href)).size).toBe(18);
+  });
+  it('has a summary box, real checkboxes, sources, related and a categories footer', () => {
+    expect(layout).toContain('data-guide-summary');
+    expect(layout).toContain('type="checkbox"');
+    expect(layout).toContain('data-guide-sources');
+    expect(layout).toContain('data-guide-related');
+    expect(layout).toContain('ORIZ_CATEGORIES');
+  });
+  it('is two columns on large screens', () => {
+    expect(layout).toContain('lg:grid-cols-[minmax(0,1fr)_17rem]');
+  });
+  it('exports the layout and callout', () => {
+    const pkg = readFileSync(new URL('../package.json', import.meta.url), 'utf8');
+    expect(pkg).toContain('./GuideLayout.astro');
+    expect(pkg).toContain('./GuideCallout.astro');
+  });
+});

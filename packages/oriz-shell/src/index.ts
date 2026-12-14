@@ -31,3 +31,25 @@ export const LEGAL_LINKS: readonly NavItem[] = [
   { label: 'Terms of use', href: '/legal/terms/' },
   { label: 'Cookie policy', href: '/legal/cookies/' },
 ];
+
+/** The 18 Oriz categories, each served at oriz.in/<slug>/. */
+export const ORIZ_CATEGORIES: readonly NavItem[] = [
+  'read',
+  'watch',
+  'play',
+  'learn',
+  'tools',
+  'apps',
+  'find',
+  'shop',
+  'social',
+  'money',
+  'health',
+  'work',
+  'civic',
+  'causes',
+  'travel',
+  'home',
+  'tech',
+  'personal',
+].map((slug) => ({ label: slug.charAt(0).toUpperCase() + slug.slice(1), href: `https://oriz.in/${slug}/` }));

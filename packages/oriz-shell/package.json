@@ -39,7 +39,9 @@
     "./Footer.astro": "./src/astro/Footer.astro",
     "./Sidebar.astro": "./src/astro/Sidebar.astro",
     "./Breadcrumbs.astro": "./src/astro/Breadcrumbs.astro",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./GuideLayout.astro": "./src/astro/GuideLayout.astro",
+    "./GuideCallout.astro": "./src/astro/GuideCallout.astro"
   },
   "dependencies": {
     "class-variance-authority": "0.7.1",
