@@ -45,7 +45,8 @@
     "./Count.astro": "./src/astro/Count.astro",
     "./AsOf.astro": "./src/astro/AsOf.astro",
     "./CategoryGrid.astro": "./src/astro/CategoryGrid.astro",
-    "./LatestList.astro": "./src/astro/LatestList.astro"
+    "./LatestList.astro": "./src/astro/LatestList.astro",
+    "./ShareButtons.astro": "./src/astro/ShareButtons.astro"
   },
   "dependencies": {
     "class-variance-authority": "0.7.1",

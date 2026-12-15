@@ -94,3 +94,24 @@ describe('oriz-shell GuideLayout', () => {
     expect(pkg).toContain('./GuideCallout.astro');
   });
 });
+
+describe('oriz-shell share and social meta', () => {
+  const base = readFileSync(new URL('../src/astro/BaseLayout.astro', import.meta.url), 'utf8');
+  const share = readFileSync(new URL('../src/astro/ShareButtons.astro', import.meta.url), 'utf8');
+  it('BaseLayout always emits Open Graph and Twitter tags', () => {
+    for (const s of ['og:title', 'og:description', 'og:url', 'og:image', 'twitter:card']) {
+      expect(base).toContain(s);
+    }
+    expect(base).toContain("'https://oriz.in/pwa-512.png'");
+  });
+  it('ShareButtons has copy, X, WhatsApp and LinkedIn with no third-party script', () => {
+    for (const s of ['data-oriz-share-copy', 'x.com/intent', 'wa.me', 'linkedin.com/sharing']) {
+      expect(share).toContain(s);
+    }
+    expect(share).not.toMatch(/<script[^>]+src=/);
+  });
+  it('ShareButtons is exported', () => {
+    const pkg = readFileSync(new URL('../package.json', import.meta.url), 'utf8');
+    expect(pkg).toContain('./ShareButtons.astro');
+  });
+});

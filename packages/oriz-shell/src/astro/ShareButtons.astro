@@ -1,0 +1,44 @@
+---
+export interface Props {
+  /** Absolute or site-relative URL to share. Defaults to the current page. */
+  url?: string;
+  title: string;
+  label?: string;
+}
+const { url, title, label = 'Share this page' } = Astro.props;
+const site = Astro.site ?? new URL('https://oriz.in/');
+const href = new URL(url ?? Astro.url.pathname, site).href;
+const u = encodeURIComponent(href);
+const t = encodeURIComponent(title);
+const links = [
+  { name: 'X', href: `https://x.com/intent/post?url=${u}&text=${t}` },
+  { name: 'WhatsApp', href: `https://wa.me/?text=${t}%20${u}` },
+  { name: 'LinkedIn', href: `https://www.linkedin.com/sharing/share-offsite/?url=${u}` },
+];
+const cls =
+  'inline-flex h-9 items-center rounded-md border border-input bg-background px-3 text-sm font-medium hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2';
+---
+
+<div data-oriz-share class="not-prose flex flex-wrap items-center gap-2" role="group" aria-label={label}>
+  <span class="text-sm text-muted-foreground">{label}</span>
+  <button type="button" data-oriz-share-copy data-url={href} class={cls}>Copy link</button>
+  {links.map((l) => <a href={l.href} target="_blank" rel="noopener noreferrer" class={cls} aria-label={`Share on ${l.name}`}>{l.name}</a>)}
+  <span data-oriz-share-status class="sr-only" role="status" aria-live="polite"></span>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-oriz-share]').forEach((box) => {
+    const btn = box.querySelector<HTMLButtonElement>('[data-oriz-share-copy]');
+    const status = box.querySelector<HTMLElement>('[data-oriz-share-status]');
+    btn?.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(btn.dataset.url ?? location.href);
+        btn.textContent = 'Copied';
+        if (status) status.textContent = 'Link copied';
+      } catch {
+        if (status) status.textContent = 'Copy failed. Copy the address bar link.';
+      }
+      setTimeout(() => { btn.textContent = 'Copy link'; }, 2000);
+    });
+  });
+</script>

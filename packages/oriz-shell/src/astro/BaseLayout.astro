@@ -11,6 +11,7 @@ export interface Props {
   breadcrumbs?: readonly NavItem[];
   isAppPage?: boolean;
   noindex?: boolean;
+  ogImage?: string;
 }
 const {
   title,
@@ -21,9 +22,11 @@ const {
   breadcrumbs = [],
   isAppPage = false,
   noindex = false,
+  ogImage = 'https://oriz.in/pwa-512.png',
 } = Astro.props;
 const site = Astro.site ?? new URL(siteUrl);
 const canonical = new URL(Astro.url.pathname, site).href;
+const ogImageUrl = new URL(ogImage, site).href;
 const breadcrumbLd =
   breadcrumbs.length > 0
     ? [
@@ -74,6 +77,11 @@ const safeJson = (data: unknown): string => JSON.stringify(data).replace(/</g, '
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
     {graph.map((item) => <script type="application/ld+json" set:html={safeJson(item)} />)}
     <slot name="head" />
   </head>
