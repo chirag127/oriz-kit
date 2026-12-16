@@ -1,0 +1,52 @@
+---
+/** Website review list: per need, options with pros, cons, a pick, last-checked date and sources. */
+export type ReviewOption = { name: string; href: string; pros: readonly string[]; cons: readonly string[] };
+export type ReviewNeed = {
+  id: string;
+  need: string;
+  pick: string;
+  options: readonly ReviewOption[];
+  sources: readonly string[];
+};
+export interface Props {
+  title: string;
+  intro?: string;
+  checked: string;
+  needs: readonly ReviewNeed[];
+}
+const { title, intro, checked, needs } = Astro.props;
+const host = (h: string) => {
+  try {
+    return new URL(h).hostname.replace(/^www\./, '');
+  } catch {
+    return h;
+  }
+};
+---
+<article data-review-page class="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6">
+  <h1 class="text-3xl font-bold tracking-tight">{title}</h1>
+  {intro && <p class="mt-3 text-lg text-muted-foreground">{intro}</p>}
+  <p class="mt-2 text-sm">Last checked: <time datetime={checked}>{checked}</time></p>
+  <nav aria-label="Needs on this page" class="mt-6 rounded-lg border bg-card p-4 text-sm">
+    <ul class="grid gap-1 sm:grid-cols-2">{needs.map((n) => <li><a class="underline underline-offset-4" href={`#${n.id}`}>{n.need}</a></li>)}</ul>
+  </nav>
+  {needs.map((n) => (
+    <section id={n.id} aria-labelledby={`${n.id}-h`} class="mt-10 border-t pt-6">
+      <h2 id={`${n.id}-h`} class="text-2xl font-semibold">{n.need}</h2>
+      <p class="mt-2 rounded-lg border-l-4 border-primary bg-muted p-3"><strong>Which to use:</strong> {n.pick}</p>
+      <div class="mt-4 grid gap-4 sm:grid-cols-2">
+        {n.options.map((o) => (
+          <div class="rounded-lg border bg-card p-4">
+            <h3 class="text-lg font-semibold"><a class="underline underline-offset-4" href={o.href} rel="noopener noreferrer" target="_blank">{o.name}</a></h3>
+            <p class="text-sm text-muted-foreground">{host(o.href)}</p>
+            <h4 class="mt-3 font-semibold">Pros</h4>
+            <ul class="list-disc pl-5">{o.pros.map((p) => <li>{p}</li>)}</ul>
+            <h4 class="mt-3 font-semibold">Cons</h4>
+            <ul class="list-disc pl-5">{o.cons.map((c) => <li>{c}</li>)}</ul>
+          </div>
+        ))}
+      </div>
+      <p class="mt-3 text-sm">Sources: {n.sources.map((s, i) => <>{i > 0 && ', '}<a class="underline" href={s} rel="noopener noreferrer" target="_blank">{host(s)}</a></>)}</p>
+    </section>
+  ))}
+</article>
