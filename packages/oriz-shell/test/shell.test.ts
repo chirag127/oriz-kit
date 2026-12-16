@@ -115,3 +115,43 @@ describe('oriz-shell share and social meta', () => {
     expect(pkg).toContain('./ShareButtons.astro');
   });
 });
+
+import { AD_FORBIDDEN_AREA, adsConfigured, adsConsentAllows, adsScriptUrl } from '../src/client.js';
+
+describe('oriz-shell ads (FR-87)', () => {
+  const ok = JSON.stringify({ version: 1, updatedAt: new Date().toISOString(), adsOptOut: false });
+  it('is off unless the flag and a client ID are set', () => {
+    expect(adsConfigured(undefined, 'ca-pub-123')).toBe(false);
+    expect(adsConfigured('false', 'ca-pub-123')).toBe(false);
+    expect(adsConfigured('true', '')).toBe(false);
+    expect(adsConfigured('true', undefined)).toBe(false);
+    expect(adsConfigured('true', 'bad')).toBe(false);
+    expect(adsConfigured('true', 'ca-pub-123')).toBe(true);
+  });
+  it('needs a fresh consent choice without an ads opt-out', () => {
+    expect(adsConsentAllows(null)).toBe(false);
+    expect(adsConsentAllows('not json')).toBe(false);
+    expect(adsConsentAllows(ok)).toBe(true);
+    expect(adsConsentAllows(JSON.stringify({ version: 1, updatedAt: new Date().toISOString(), adsOptOut: true }))).toBe(
+      false,
+    );
+    expect(
+      adsConsentAllows(JSON.stringify({ version: 2, updatedAt: new Date().toISOString(), adsOptOut: false })),
+    ).toBe(false);
+    expect(adsConsentAllows(ok, Date.now() + 200 * 24 * 3600 * 1000)).toBe(false);
+  });
+  it('blocks tool areas and builds the AdSense URL', () => {
+    expect(AD_FORBIDDEN_AREA).toContain('[data-oriz-tool]');
+    expect(adsScriptUrl('ca-pub-1')).toBe(
+      'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1',
+    );
+  });
+  it('AdSlot renders only through the flags and ToolLayout marks the tool area', () => {
+    const slot = readFileSync(new URL('../src/astro/AdSlot.astro', import.meta.url), 'utf8');
+    expect(slot).toContain('PUBLIC_ADS_ENABLED');
+    expect(slot).toContain('PUBLIC_ADSENSE_CLIENT');
+    expect(slot).toContain('adsConsentAllows');
+    const tool = readFileSync(new URL('../src/astro/ToolLayout.astro', import.meta.url), 'utf8');
+    expect(tool).toContain('data-oriz-tool');
+  });
+});

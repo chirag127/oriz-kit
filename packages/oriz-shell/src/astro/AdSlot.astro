@@ -1,0 +1,94 @@
+---
+import { adsConfigured } from '../../dist/client.js';
+
+export interface Props {
+  /** AdSense ad unit ID (data-ad-slot). Required. */
+  slot: string;
+  format?: string;
+  /** Space reserved so the page does not shift. Default 280 (px). */
+  minHeight?: number;
+  label?: string;
+}
+const { slot, format = 'auto', minHeight = 280, label = 'Advertisement' } = Astro.props;
+const client = import.meta.env.PUBLIC_ADSENSE_CLIENT;
+const show = Boolean(slot) && adsConfigured(import.meta.env.PUBLIC_ADS_ENABLED, client);
+---
+
+{
+  show && (
+    <aside
+      data-oriz-ad
+      data-client={String(client).trim()}
+      data-slot={slot}
+      data-format={format}
+      hidden
+      aria-label={label}
+      class="my-8 rounded-md border border-dashed p-3 text-center"
+      style={`min-height:${minHeight}px`}
+    >
+      <p class="text-xs text-muted-foreground">{label}</p>
+    </aside>
+  )
+}
+
+{
+  show && (
+    <script>
+      import { ADS_CONSENT_KEY, AD_FORBIDDEN_AREA, adsConsentAllows, adsScriptUrl } from '../../dist/client.js';
+
+      const slots = document.querySelectorAll<HTMLElement>('[data-oriz-ad]');
+      const consentOk = (): boolean => {
+        try {
+          return adsConsentAllows(localStorage.getItem(ADS_CONSENT_KEY));
+        } catch {
+          return false;
+        }
+      };
+      const saveData = (): boolean => (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
+      let started = false;
+      const fill = (el: HTMLElement): void => {
+        if (el.dataset.filled) return;
+        el.dataset.filled = 'true';
+        const ins = document.createElement('ins');
+        ins.className = 'adsbygoogle';
+        ins.style.display = 'block';
+        ins.dataset.adClient = el.dataset.client ?? '';
+        ins.dataset.adSlot = el.dataset.slot ?? '';
+        ins.dataset.adFormat = el.dataset.format ?? 'auto';
+        ins.dataset.fullWidthResponsive = 'true';
+        el.appendChild(ins);
+        const w = window as Window & { adsbygoogle?: unknown[] };
+        (w.adsbygoogle = w.adsbygoogle || []).push({});
+      };
+      const start = (): void => {
+        if (started || !consentOk() || saveData()) return;
+        const eligible = [...slots].filter((el) => !el.closest(AD_FORBIDDEN_AREA));
+        if (eligible.length === 0) return;
+        started = true;
+        const first = eligible[0];
+        const s = document.createElement('script');
+        s.async = true;
+        s.crossOrigin = 'anonymous';
+        s.src = adsScriptUrl(first?.dataset.client ?? '');
+        document.head.appendChild(s);
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) {
+              if (e.isIntersecting) {
+                io.unobserve(e.target);
+                fill(e.target as HTMLElement);
+              }
+            }
+          },
+          { rootMargin: '200px 0px' },
+        );
+        for (const el of eligible) {
+          el.hidden = false;
+          io.observe(el);
+        }
+      };
+      start();
+      document.addEventListener('oriz:consent', start);
+    </script>
+  )
+}

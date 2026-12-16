@@ -40,3 +40,39 @@ export function filterPalette(labels: readonly string[], query: string): number[
   });
   return out;
 }
+
+// ---- Ads (FR-87). Ads stay off unless PUBLIC_ADS_ENABLED=true, PUBLIC_ADSENSE_CLIENT is set and the visitor consented.
+
+export const ADS_CONSENT_KEY = 'oriz_consent_v1';
+const ADS_CONSENT_VERSION = 1;
+const ADS_CONSENT_MAX_AGE_MS = 180 * 24 * 60 * 60 * 1000;
+
+/** Build time check: render the slot markup only when the flag is exactly "true" or "1" and a client ID is set. */
+export function adsConfigured(enabled: unknown, client: unknown): boolean {
+  const on = enabled === true || enabled === 'true' || enabled === '1';
+  return on && typeof client === 'string' && /^ca-pub-\d+$/.test(client.trim());
+}
+
+/**
+ * Run time check on the stored consent value (the `oriz_consent_v1` JSON written by @chirag127/consent).
+ * No choice, a stale choice, bad JSON or an ads opt-out all mean "do not load ads".
+ */
+export function adsConsentAllows(raw: string | null | undefined, now: number = Date.now()): boolean {
+  if (!raw) return false;
+  try {
+    const c = JSON.parse(raw) as { version?: unknown; updatedAt?: unknown; adsOptOut?: unknown };
+    if (c.version !== ADS_CONSENT_VERSION || typeof c.updatedAt !== 'string') return false;
+    const at = Date.parse(c.updatedAt);
+    if (Number.isNaN(at) || now - at > ADS_CONSENT_MAX_AGE_MS) return false;
+    return c.adsOptOut === false;
+  } catch {
+    return false;
+  }
+}
+
+/** CSS selector for areas where no ad may render: tool sections and anything marked `data-oriz-tool`. */
+export const AD_FORBIDDEN_AREA = '[data-oriz-tool], [role="application"], form, dialog';
+
+export function adsScriptUrl(client: string): string {
+  return `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(client)}`;
+}

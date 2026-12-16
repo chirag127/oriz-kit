@@ -17,7 +17,8 @@
     "dist",
     "src/astro",
     "README.md",
-    "components.json"
+    "components.json",
+    "ads.txt.template"
   ],
   "exports": {
     ".": {
@@ -46,7 +47,9 @@
     "./AsOf.astro": "./src/astro/AsOf.astro",
     "./CategoryGrid.astro": "./src/astro/CategoryGrid.astro",
     "./LatestList.astro": "./src/astro/LatestList.astro",
-    "./ShareButtons.astro": "./src/astro/ShareButtons.astro"
+    "./ShareButtons.astro": "./src/astro/ShareButtons.astro",
+    "./ReviewPage.astro": "./src/astro/ReviewPage.astro",
+    "./AdSlot.astro": "./src/astro/AdSlot.astro"
   },
   "dependencies": {
     "class-variance-authority": "0.7.1",

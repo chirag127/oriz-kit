@@ -1,0 +1,4 @@
+# ads.txt template for oriz.in. Copy to site/public/ads.txt ONLY when AdSense is approved.
+# Replace pub-0000000000000000 with the real publisher ID from AdSense (Account > Settings > Account information).
+# f08c47fec0942fa0 is Google's certification authority ID and is the same for everyone.
+google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0
