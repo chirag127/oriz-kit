@@ -11,3 +11,11 @@ When rendered, the slot stays hidden and no AdSense script loads until the visit
 (`oriz_consent_v1`) with `adsOptOut: false`; Data Saver also keeps ads off. Place it in the `after-main` slot or
 below content, never inside a tool area (`data-oriz-tool`, forms, dialogs): such slots are skipped at run time.
 `ads.txt.template` holds the `ads.txt` line; copy it to `site/public/ads.txt` only after AdSense approval. Ads stay off by default.
+
+## Analytics and consent (FR-85, FR-86)
+
+`BaseLayout` renders `ConsentBanner` and `Analytics`. Both stay off until you set build variables. No keys are stored in the repo.
+
+- `PUBLIC_CF_BEACON`: Cloudflare Web Analytics token. When set, the anonymous, cookieless beacon loads on every page with no banner.
+- `PUBLIC_POSTHOG_KEY` (`phc_...`, optional `PUBLIC_POSTHOG_HOST`): PostHog loads only after the visitor accepts. Reject or no choice means it never loads.
+- `ConsentBanner` shows only when PostHog or ads are configured. Accept or Reject is saved in localStorage as `oriz_consent_v1` (same shape as `@chirag127/consent`, also read by `AdSlot`) and fires the `oriz:consent` event. Dispatch `oriz:consent-open` to show it again.

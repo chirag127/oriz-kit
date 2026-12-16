@@ -1,0 +1,84 @@
+---
+import { consentBannerNeeded } from '../../dist/client.js';
+
+export interface Props {
+  /** Link to the cookie policy. */
+  policyHref?: string;
+}
+const { policyHref = '/legal/cookies/' } = Astro.props;
+const show = consentBannerNeeded(
+  import.meta.env.PUBLIC_POSTHOG_KEY,
+  import.meta.env.PUBLIC_ADS_ENABLED,
+  import.meta.env.PUBLIC_ADSENSE_CLIENT,
+);
+---
+
+{
+  show && (
+    <div
+      data-oriz-consent
+      hidden
+      role="region"
+      aria-label="Privacy choices"
+      class="fixed inset-x-0 bottom-0 z-50 border-t bg-background p-4 shadow-lg"
+    >
+      <div class="mx-auto flex max-w-3xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <p class="text-sm">
+          We use anonymous traffic counts always. With your consent we also use product analytics and may show ads.
+          <a class="underline" href={policyHref}>Cookie policy</a>
+        </p>
+        <div class="flex shrink-0 gap-2">
+          <button
+            type="button"
+            data-oriz-consent-reject
+            class="inline-flex h-9 items-center rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2"
+          >
+            Reject
+          </button>
+          <button
+            type="button"
+            data-oriz-consent-accept
+            class="inline-flex h-9 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2"
+          >
+            Accept
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+{
+  show && (
+    <script>
+      import { ADS_CONSENT_KEY, CONSENT_EVENT, CONSENT_OPEN_EVENT, buildConsent, readConsent } from '../../dist/client.js';
+
+      const box = document.querySelector<HTMLElement>('[data-oriz-consent]');
+      const stored = (): string | null => {
+        try {
+          return localStorage.getItem(ADS_CONSENT_KEY);
+        } catch {
+          return null;
+        }
+      };
+      const choose = (accepted: boolean): void => {
+        const choice = buildConsent(accepted);
+        try {
+          localStorage.setItem(ADS_CONSENT_KEY, JSON.stringify(choice));
+        } catch {
+          // Storage blocked: the choice lasts for this page only.
+        }
+        if (box) box.hidden = true;
+        document.dispatchEvent(new CustomEvent(CONSENT_EVENT, { detail: choice }));
+      };
+      if (box) {
+        if (!readConsent(stored())) box.hidden = false;
+        box.querySelector('[data-oriz-consent-accept]')?.addEventListener('click', () => choose(true));
+        box.querySelector('[data-oriz-consent-reject]')?.addEventListener('click', () => choose(false));
+        document.addEventListener(CONSENT_OPEN_EVENT, () => {
+          box.hidden = false;
+        });
+      }
+    </script>
+  )
+}

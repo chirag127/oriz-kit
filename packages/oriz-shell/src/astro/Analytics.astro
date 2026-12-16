@@ -1,0 +1,65 @@
+---
+import { CF_BEACON_URL, cfBeaconConfigured, POSTHOG_DEFAULT_HOST, posthogConfigured } from '../../dist/client.js';
+
+const cf = import.meta.env.PUBLIC_CF_BEACON;
+const phKey = import.meta.env.PUBLIC_POSTHOG_KEY;
+const phHost = import.meta.env.PUBLIC_POSTHOG_HOST || POSTHOG_DEFAULT_HOST;
+const showCf = cfBeaconConfigured(cf);
+const showPh = posthogConfigured(phKey);
+---
+
+{showCf && <script is:inline defer src={CF_BEACON_URL} data-cf-beacon={JSON.stringify({ token: String(cf).trim() })} />}
+
+{showPh && <div data-oriz-posthog hidden data-key={String(phKey).trim()} data-host={String(phHost).trim()} />}
+
+{
+  showPh && (
+    <script>
+      import { ADS_CONSENT_KEY, CONSENT_EVENT, analyticsConsentAllows, posthogScriptUrl } from '../../dist/client.js';
+
+      type PostHog = {
+        init: (key: string, config: Record<string, unknown>) => void;
+        opt_in_capturing?: () => void;
+        opt_out_capturing?: () => void;
+      };
+      const cfg = document.querySelector<HTMLElement>('[data-oriz-posthog]');
+      const consentOk = (): boolean => {
+        try {
+          return analyticsConsentAllows(localStorage.getItem(ADS_CONSENT_KEY));
+        } catch {
+          return false;
+        }
+      };
+      const w = window as Window & { posthog?: PostHog };
+      let loading = false;
+      let ready = false;
+      const load = (): void => {
+        if (!cfg || loading || !consentOk()) return;
+        loading = true;
+        const key = cfg.dataset.key ?? '';
+        const host = cfg.dataset.host ?? '';
+        const s = document.createElement('script');
+        s.async = true;
+        s.crossOrigin = 'anonymous';
+        s.src = posthogScriptUrl(host);
+        s.onload = () => {
+          w.posthog?.init(key, { api_host: host, person_profiles: 'identified_only' });
+          ready = true;
+        };
+        s.onerror = () => {
+          loading = false;
+        };
+        document.head.appendChild(s);
+      };
+      load();
+      document.addEventListener(CONSENT_EVENT, () => {
+        if (consentOk()) {
+          load();
+          if (ready) w.posthog?.opt_in_capturing?.();
+        } else if (ready) {
+          w.posthog?.opt_out_capturing?.();
+        }
+      });
+    </script>
+  )
+}

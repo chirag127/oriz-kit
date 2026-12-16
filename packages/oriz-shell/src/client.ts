@@ -76,3 +76,79 @@ export const AD_FORBIDDEN_AREA = '[data-oriz-tool], [role="application"], form, 
 export function adsScriptUrl(client: string): string {
   return `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(client)}`;
 }
+
+// ---- Analytics and consent (FR-85, FR-86). Cloudflare Web Analytics is anonymous and cookieless.
+// PostHog loads only after the visitor accepts, and only if a key is set. Nothing loads before a choice.
+
+export const CONSENT_EVENT = 'oriz:consent';
+export const CONSENT_OPEN_EVENT = 'oriz:consent-open';
+export const CF_BEACON_URL = 'https://static.cloudflareinsights.com/beacon.min.js';
+export const POSTHOG_DEFAULT_HOST = 'https://us.i.posthog.com';
+
+export interface StoredConsent {
+  version: number;
+  updatedAt: string;
+  analytics: boolean;
+  behaviour: boolean;
+  surveys: boolean;
+  adsOptOut: boolean;
+}
+
+/** Same JSON shape as @chirag127/consent, so one stored choice serves the banner, ads and analytics. */
+export function buildConsent(accepted: boolean, now: Date = new Date()): StoredConsent {
+  return {
+    version: ADS_CONSENT_VERSION,
+    updatedAt: now.toISOString(),
+    analytics: accepted,
+    behaviour: false,
+    surveys: accepted,
+    adsOptOut: !accepted,
+  };
+}
+
+/** Parse the stored choice. Bad JSON, a wrong version or a stale choice means "no choice yet". */
+export function readConsent(raw: string | null | undefined, now: number = Date.now()): StoredConsent | null {
+  if (!raw) return null;
+  try {
+    const c = JSON.parse(raw) as Partial<StoredConsent>;
+    if (c.version !== ADS_CONSENT_VERSION || typeof c.updatedAt !== 'string') return null;
+    const at = Date.parse(c.updatedAt);
+    if (Number.isNaN(at) || now - at > ADS_CONSENT_MAX_AGE_MS) return null;
+    return {
+      version: c.version,
+      updatedAt: c.updatedAt,
+      analytics: c.analytics === true,
+      behaviour: c.behaviour === true,
+      surveys: c.surveys === true,
+      adsOptOut: c.adsOptOut !== false,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** True only when a fresh stored choice accepted analytics. */
+export function analyticsConsentAllows(raw: string | null | undefined, now: number = Date.now()): boolean {
+  return readConsent(raw, now)?.analytics === true;
+}
+
+/** Cloudflare Web Analytics needs a non-empty token (PUBLIC_CF_BEACON). */
+export function cfBeaconConfigured(token: unknown): token is string {
+  return typeof token === 'string' && /^[A-Za-z0-9_-]{8,}$/.test(token.trim());
+}
+
+/** PostHog needs a project key (PUBLIC_POSTHOG_KEY) that starts with phc_. */
+export function posthogConfigured(key: unknown): key is string {
+  return typeof key === 'string' && /^phc_[A-Za-z0-9]+$/.test(key.trim());
+}
+
+/** The banner is only useful when something waits for consent: PostHog or ads. */
+export function consentBannerNeeded(posthogKey: unknown, adsEnabled: unknown, adsClient: unknown): boolean {
+  return posthogConfigured(posthogKey) || adsConfigured(adsEnabled, adsClient);
+}
+
+/** Same rule as the official snippet: https://us.i.posthog.com gives https://us-assets.i.posthog.com/static/array.js */
+export function posthogScriptUrl(host: string): string {
+  const h = host.trim().replace(/\/+$/, '');
+  return `${h.replace(/^https:\/\/(us|eu)\.i\.posthog\.com$/, 'https://$1-assets.i.posthog.com')}/static/array.js`;
+}

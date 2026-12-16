@@ -49,7 +49,9 @@
     "./LatestList.astro": "./src/astro/LatestList.astro",
     "./ShareButtons.astro": "./src/astro/ShareButtons.astro",
     "./ReviewPage.astro": "./src/astro/ReviewPage.astro",
-    "./AdSlot.astro": "./src/astro/AdSlot.astro"
+    "./AdSlot.astro": "./src/astro/AdSlot.astro",
+    "./ConsentBanner.astro": "./src/astro/ConsentBanner.astro",
+    "./Analytics.astro": "./src/astro/Analytics.astro"
   },
   "dependencies": {
     "class-variance-authority": "0.7.1",
