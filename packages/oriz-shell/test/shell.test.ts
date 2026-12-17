@@ -216,3 +216,13 @@ describe('oriz-shell analytics and consent (FR-85, FR-86)', () => {
     expect(pkg).toContain('./Analytics.astro');
   });
 });
+
+describe('BaseLayout canonical', () => {
+  const layout = readFileSync(new URL('../src/astro/BaseLayout.astro', import.meta.url), 'utf8');
+  it('builds canonical and og:url from the site base path', () => {
+    expect(layout).toContain('import.meta.env.BASE_URL');
+    expect(layout).toContain('ORIZ_PATH_PREFIX');
+    expect(layout).toContain('const canonical = new URL(fullPath, site).href');
+    expect(layout).toContain('<meta property="og:url" content={canonical} />');
+  });
+});
