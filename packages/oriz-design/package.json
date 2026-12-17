@@ -2,7 +2,7 @@
   "name": "@chirag127/oriz-design",
   "version": "0.1.0",
   "description": "Oriz design tokens: Tailwind v4 globals.css with the shadcn/ui neutral theme, copied from oriz-pdf.",
-  "license": "MIT",
+  "license": "AGPL-3.0-or-later",
   "type": "module",
   "sideEffects": [
     "*.css"

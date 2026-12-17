@@ -2,7 +2,7 @@
   "name": "@chirag127/ai-settings",
   "version": "0.3.0",
   "description": "React AI settings panel for @chirag127/oz-ai: providers in four groups with one-line rows (drag, arrow keys, switch, closed details), \"Try my own keys first\", live model lists, timeouts and retries, privacy per feature by app, download rules, Ollama Connect, BYOK keys that always sync, usage meter, settings file import and export, alert-dialog reset, consent dialog and AiAssist.",
-  "license": "MIT",
+  "license": "AGPL-3.0-or-later",
   "type": "module",
   "sideEffects": false,
   "author": "Chirag Singhal",

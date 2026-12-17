@@ -2,7 +2,7 @@
   "name": "@chirag127/sync",
   "version": "0.1.0",
   "description": "Firestore Spark sync under users/{uid} with an offline cache, debounced writes, export and import, and an opt-in backup file in the user's own Google Drive.",
-  "license": "MIT",
+  "license": "AGPL-3.0-or-later",
   "type": "module",
   "sideEffects": false,
   "author": "Chirag Singhal",

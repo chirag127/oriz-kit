@@ -2,7 +2,7 @@
 okf_version: "0.3"
 title: oriz-kit knowledge index
 description: Shared npm packages for oriz.in Next.js static sites (repo chirag127/oriz-kit, renamed from web-kit on 2026-12-10).
-license: MIT
+license: "AGPL-3.0-or-later"
 ---
 
 # oriz-kit knowledge

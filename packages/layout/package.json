@@ -2,7 +2,7 @@
   "name": "@chirag127/layout",
   "version": "0.2.1",
   "description": "shadcn/ui site shell for Next.js static sites: non-sticky header with global sections, grouped app sidebar with a phone drawer, breadcrumbs, footer, theme toggle and a lazy Pagefind Ctrl+K search.",
-  "license": "MIT",
+  "license": "AGPL-3.0-or-later",
   "type": "module",
   "sideEffects": [
     "**/*.css"

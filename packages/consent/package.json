@@ -2,7 +2,7 @@
   "name": "@chirag127/consent",
   "version": "0.3.0",
   "description": "Consent bar and analytics gate for React and Next.js: an in-flow bar decided before paint by a head script, Cloudflare Web Analytics always, GA4, Microsoft Clarity and PostHog only after consent.",
-  "license": "MIT",
+  "license": "AGPL-3.0-or-later",
   "type": "module",
   "sideEffects": false,
   "author": "Chirag Singhal",

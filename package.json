@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "description": "Shared Next.js (App Router, static export) packages under the @chirag127 scope.",
-  "license": "MIT",
+  "license": "AGPL-3.0-or-later",
   "type": "module",
   "packageManager": "pnpm@12.28.0",
   "engines": {

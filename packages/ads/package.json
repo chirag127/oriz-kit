@@ -2,7 +2,7 @@
   "name": "@chirag127/ads",
   "version": "0.2.0",
   "description": "AdSense for Next.js static export: AdsProvider with a global off switch, lazy AdSlot, and AdsToggle. Loads after idle or first interaction, never on Data Saver or 2G.",
-  "license": "MIT",
+  "license": "AGPL-3.0-or-later",
   "type": "module",
   "sideEffects": false,
   "author": "Chirag Singhal",

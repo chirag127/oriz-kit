@@ -100,4 +100,4 @@ if (key) store.update({ keys: { ...store.get().keys, openrouter: key } });
 
 ## License
 
-MIT
+AGPL-3.0-or-later

@@ -2,7 +2,7 @@
   "name": "@chirag127/auth",
   "version": "0.1.0",
   "description": "Firebase Auth (Spark) for static Next.js sites: lazy Google sign-in, Worker + Resend email links, a React sign-in panel and a Cloudflare Worker handler.",
-  "license": "MIT",
+  "license": "AGPL-3.0-or-later",
   "type": "module",
   "sideEffects": false,
   "author": "Chirag Singhal",

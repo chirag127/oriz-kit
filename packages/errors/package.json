@@ -2,7 +2,7 @@
   "name": "@chirag127/errors",
   "version": "0.1.0",
   "description": "Tiny browser error reporter for Sentry: posts uncaught errors to the Sentry envelope endpoint with no SDK, low sampling, no IP, no replay and no personal data. Start it only after consent.",
-  "license": "MIT",
+  "license": "AGPL-3.0-or-later",
   "type": "module",
   "sideEffects": false,
   "author": "Chirag Singhal",

@@ -2,7 +2,7 @@
   "name": "@chirag127/oz-ai",
   "version": "4.1.0",
   "description": "One package that calls free LLMs directly, with no server or proxy of ours. One entry per runtime: browser, Node and CLI, userscripts (GM_xmlhttpRequest, @require from jsDelivr), MV3 browser extensions, Cloudflare Workers / Deno / Bun and VS Code extensions. Shared chain, stale-reply guard, privacy levels, timeouts and retries, and settings shared with oriz.in.",
-  "license": "MIT",
+  "license": "AGPL-3.0-or-later",
   "type": "module",
   "sideEffects": false,
   "author": "Chirag Singhal",

@@ -1,6 +1,6 @@
 # @chirag127/oz-ai
 
-One MIT package that calls free LLMs directly from your code. There is no server and no proxy of ours:
+One AGPL-3.0-or-later package that calls free LLMs directly from your code. There is no server and no proxy of ours:
 every request goes straight from the browser or from Node to the provider.
 
 - It tries providers in order and moves to the next one when a provider fails.
@@ -330,4 +330,4 @@ a published release, only when the repo variable `NPM_TRUSTED_PUBLISHING` is `tr
 
 ## License
 
-MIT
+AGPL-3.0-or-later

@@ -2,7 +2,7 @@
   "name": "@chirag127/telegram",
   "version": "0.1.0",
   "description": "Send-only Telegram alerts with the user's own bot token: AES-GCM token encryption (WebCrypto), sendMessage, and a verify step. No webhook.",
-  "license": "MIT",
+  "license": "AGPL-3.0-or-later",
   "type": "module",
   "sideEffects": false,
   "author": "Chirag Singhal",

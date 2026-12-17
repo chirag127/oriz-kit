@@ -1,6 +1,6 @@
 # oz-ai agent instructions
 
-`@chirag127/oz-ai` (repo `chirag127/oz-ai`) is an MIT AI client in the OpenAI format with no server of ours.
+`@chirag127/oz-ai` (repo `chirag127/oz-ai`) is an AGPL-3.0-or-later AI client in the OpenAI format with no server of ours.
 One npm package, one entry per runtime: `.` (browser chain), `./node` (Node chain and the `oz-ai` CLI),
 `./userscript` (plus the IIFE `dist/oz-ai.userscript.js`, global `ozAi`), `./extension` (MV3), `./worker`
 (Cloudflare Workers, Deno, Bun) and `./vscode`. The runtime entries reuse the Node chain through

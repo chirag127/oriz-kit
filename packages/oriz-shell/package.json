@@ -2,7 +2,7 @@
   "name": "@chirag127/oriz-shell",
   "version": "0.1.0",
   "description": "Oriz site shell for Astro: BaseLayout, ToolLayout, Header, Footer, Sidebar and shadcn/ui components, extracted from oriz-pdf.",
-  "license": "MIT",
+  "license": "AGPL-3.0-or-later",
   "type": "module",
   "author": "Chirag Singhal",
   "repository": {

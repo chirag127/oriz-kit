@@ -130,4 +130,4 @@ Published on npm and used across the oriz fleet.
 
 ## License
 
-MIT © Chirag Singhal — chirag@oriz.in
+AGPL-3.0-or-later © Chirag Singhal — chirag@oriz.in

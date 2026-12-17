@@ -2,6 +2,7 @@
   "name": "oz-ai-vscode-demo",
   "displayName": "oz-ai demo",
   "version": "1.0.0",
+  "license": "AGPL-3.0-or-later",
   "private": true,
   "engines": {
     "vscode": "^1.90.0"

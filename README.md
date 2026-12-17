@@ -56,4 +56,4 @@ JavaScript. Run `pnpm check:budget <outDir>` for the same budget check on any st
 
 ## License
 
-MIT
+AGPL-3.0-or-later

@@ -2,7 +2,7 @@
 okf_version: "0.3"
 title: oz-ai knowledge
 description: Durable notes for @chirag127/oz-ai, the no-server OpenAI-format AI client for the browser and Node, with on-device helpers.
-license: MIT
+license: "AGPL-3.0-or-later"
 ---
 
 # oz-ai knowledge
