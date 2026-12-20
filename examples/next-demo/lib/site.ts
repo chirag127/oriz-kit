@@ -7,12 +7,11 @@ export const site: SiteConfig = {
   locale: 'en_IN',
 };
 
-// Fake IDs: the demo only proves that the markup and gates render. Nothing loads until a visitor accepts,
-// and these IDs do not exist.
+// Fake IDs: the demo only proves that the markup renders. These IDs do not exist.
+export const CF_BEACON_URL = 'https://static.cloudflareinsights.com/beacon.min.js';
+
 export const DEMO_IDS = {
   cloudflareToken: 'demo-beacon-token',
-  ga4Id: 'G-DEMO000000',
-  clarityId: 'demoClarity',
   adsenseClient: 'ca-pub-0000000000000000',
 } as const;
 

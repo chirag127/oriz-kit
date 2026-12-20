@@ -11,7 +11,6 @@ copies the tarballs it needs from `.tarballs/` into its own `vendor/`.
 | Package | What it does |
 | --- | --- |
 | [`@chirag127/seo`](./packages/seo/README.md) | Next.js `Metadata`, JSON-LD, sitemap, `robots.txt` and `llms.txt` helpers. |
-| [`@chirag127/consent`](./packages/consent/README.md) | Consent banner and gate. Cloudflare Web Analytics always; GA4, Clarity and PostHog only after consent. |
 | [`@chirag127/ads`](./packages/ads/README.md) | Lazy-loaded AdSense slot with a global off switch. Off on Data Saver and 2G. |
 | [`@chirag127/layout`](./packages/layout/README.md) | shadcn/ui Sidebar site shell with header, nav, breadcrumbs, footer and search. |
 | `@chirag127/auth` | Firebase Auth sign-in with Google and email links. |

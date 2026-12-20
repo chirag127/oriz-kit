@@ -50,7 +50,6 @@
     "./ShareButtons.astro": "./src/astro/ShareButtons.astro",
     "./ReviewPage.astro": "./src/astro/ReviewPage.astro",
     "./AdSlot.astro": "./src/astro/AdSlot.astro",
-    "./ConsentBanner.astro": "./src/astro/ConsentBanner.astro",
     "./Analytics.astro": "./src/astro/Analytics.astro"
   },
   "dependencies": {

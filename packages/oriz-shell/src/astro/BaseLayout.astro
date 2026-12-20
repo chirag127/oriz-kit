@@ -2,7 +2,6 @@
 import type { NavItem } from '../../dist/index.js';
 import Analytics from './Analytics.astro';
 import Breadcrumbs from './Breadcrumbs.astro';
-import ConsentBanner from './ConsentBanner.astro';
 
 export interface Props {
   title: string;
@@ -111,7 +110,6 @@ const safeJson = (data: unknown): string => JSON.stringify(data).replace(/</g, '
     </div>
     <slot name="footer" />
     <slot name="body-end" />
-    <ConsentBanner />
     <Analytics />
   </body>
 </html>

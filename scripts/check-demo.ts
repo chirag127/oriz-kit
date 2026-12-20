@@ -1,5 +1,5 @@
 // Checks the static export of examples/next-demo (out/): SEO head tags, robots.txt, sitemap.xml, llms.txt,
-// the Cloudflare beacon, no tracker or ad scripts before consent, consent and ad slot markers, and the
+// the Cloudflare beacon, no tracker or ad script tags, no consent banner, ad slot markers, and the
 // per-page JavaScript budget (gzip, 220 KB, decision f1).
 // Usage: node scripts/check-demo.ts [--base=/]
 import { existsSync, readFileSync } from 'node:fs';
@@ -74,7 +74,8 @@ expect(llms.startsWith('# '), 'llms.txt must start with an H1 ("# Name")');
 
 // Analytics and ads gates.
 expect(html.includes('static.cloudflareinsights.com/beacon.min.js'), 'index.html: Cloudflare beacon missing');
-expect(/<[a-z][^>]*\sdata-oriz-consent(?=[\s=>/])/i.test(html), 'index.html: no element with data-oriz-consent');
+// No consent or cookie banner (owner decision 2026-12-20): only the cookieless beacon runs.
+expect(!/data-oriz-consent|data-consent=/i.test(html), 'index.html: consent or cookie banner markup found');
 
 // Gated code may mention these hosts as strings; only a real tag that loads them is a failure.
 const gated = /googletagmanager\.com|clarity\.ms|posthog|adsbygoogle|googlesyndication\.com/i;
@@ -86,13 +87,13 @@ for (const file of pages) {
   adSlots += (text.match(/\sdata-oriz-ad-slot(?=[\s=>/])/gi) ?? []).length;
   for (const script of tags(text, 'script')) {
     const src = script.get('src') ?? '';
-    if (gated.test(src)) failures.push(`${page}: <script src="${src}"> loads before consent`);
+    if (gated.test(src)) failures.push(`${page}: <script src="${src}"> loads a tracker or ad script`);
   }
   for (const link of tags(text, 'link')) {
     const rel = link.get('rel') ?? '';
     const href = link.get('href') ?? '';
     if (/preload|prefetch|preconnect|dns-prefetch/i.test(rel) && gated.test(href)) {
-      failures.push(`${page}: <link rel="${rel}" href="${href}"> fetches a gated host before consent`);
+      failures.push(`${page}: <link rel="${rel}" href="${href}"> fetches a tracker or ad host`);
     }
   }
 }
@@ -110,6 +111,6 @@ if (failures.length > 0) {
 }
 console.log(formatReport(report));
 console.log(
-  `demo check OK: SEO head, robots.txt, sitemap.xml, llms.txt, beacon, no trackers before consent, consent, ` +
+  `demo check OK: SEO head, robots.txt, sitemap.xml, llms.txt, beacon, no trackers, no consent banner, ` +
     `${adSlots} ad slots; ${pages.length} pages; JS max ${kb(report.maxBytes)} KB of ${kb(report.budgetBytes)} KB`,
 );

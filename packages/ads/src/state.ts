@@ -9,7 +9,7 @@ export const ADS_PREFERENCE_EVENT = 'oriz:ads-preference';
 /** Attribute set on `<html>`: "off" hides every slot through CSS (set early by adsInitScript). */
 export const ADS_ROOT_ATTRIBUTE = 'data-oriz-ads';
 
-// Same key and event as @chirag127/consent. Not imported, so the two packages stay independent.
+// Consent key and event shared with earlier oriz sites. The kit ships no banner that writes them.
 const CONSENT_STORAGE_KEY = 'oriz_consent_v1';
 const CONSENT_EVENT = 'oriz:consent';
 

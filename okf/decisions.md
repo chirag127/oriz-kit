@@ -46,8 +46,8 @@ All decided by the owner on 2026-12-10.
 - f5: AI code is a small own MIT adapter: a browser client plus a pass-through SSE Worker.
   The existing `@chirag127/oz-ai` package (`subs/oriz-kit-packages-ai`, submodule) is used for it.
 - f8: Own repos run lefthook with a betterleaks secret scan before each commit.
-- p7: Keep all four analytics. Cloudflare Web Analytics is always on. GA4, Microsoft Clarity and
-  PostHog load only after consent.
+- p7: Only Cloudflare Web Analytics, which sets no cookies, on every page. No GA4, Clarity, PostHog
+  or consent banner (owner decision 2026-12-20, replaces keep-all-four).
 - p8: AdSense Auto ads load in a lazy slot behind one global off switch.
 - p13: Telegram alerts use the user's own bot token, stored encrypted, send-only.
 

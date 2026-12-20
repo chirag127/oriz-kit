@@ -1,0 +1,57 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { experimental_AstroContainer as AstroContainer } from 'astro/container';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import Analytics from '../src/astro/Analytics.astro';
+import BaseLayout from '../src/astro/BaseLayout.astro';
+
+const TOKEN = '0123456789abcdef0123';
+
+// Every old tracker variable is set on purpose: none of them may render anything now.
+function stubAll(): void {
+  vi.stubEnv('PUBLIC_CF_BEACON', TOKEN);
+  vi.stubEnv('PUBLIC_GA_ID', 'G-TEST123456');
+  vi.stubEnv('PUBLIC_POSTHOG_KEY', 'phc_test123');
+}
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
+describe('oriz-shell analytics: Cloudflare beacon only, no banner (FR-85)', () => {
+  it('Analytics renders the beacon with the token and nothing from Google or PostHog', async () => {
+    stubAll();
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(Analytics);
+    expect(html).toContain('https://static.cloudflareinsights.com/beacon.min.js');
+    expect(html).toContain(TOKEN);
+    expect(html).not.toMatch(/googletagmanager|gtag|google-analytics|data-oriz-ga4/);
+    expect(html).not.toMatch(/posthog|data-oriz-consent/i);
+  });
+
+  it('Analytics renders nothing without a beacon token', async () => {
+    vi.stubEnv('PUBLIC_CF_BEACON', '');
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(Analytics);
+    expect(html).not.toContain('cloudflareinsights');
+  });
+
+  it('BaseLayout has the beacon and no consent or cookie banner', async () => {
+    stubAll();
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(BaseLayout, {
+      props: { title: 'T', description: 'D', siteName: 'S', siteUrl: 'https://oriz.in' },
+    });
+    expect(html).toContain('static.cloudflareinsights.com/beacon.min.js');
+    expect(html).not.toMatch(/data-oriz-consent|Privacy choices|cookie banner/i);
+    expect(html).not.toMatch(/googletagmanager|gtag\(/);
+  });
+
+  it('ConsentBanner is gone from the source and the package exports', () => {
+    const root = join(import.meta.dirname, '..');
+    expect(existsSync(join(root, 'src/astro/ConsentBanner.astro'))).toBe(false);
+    const pkg = readFileSync(join(root, 'package.json'), 'utf8');
+    expect(pkg).not.toContain('ConsentBanner');
+    expect(pkg).toContain('./Analytics.astro');
+  });
+});

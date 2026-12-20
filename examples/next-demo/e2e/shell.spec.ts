@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('home page renders the shell, consent banner and no console errors', async ({ page }) => {
+test('home page renders the shell, no consent banner and no console errors', async ({ page }) => {
   const errors: string[] = [];
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(message.text());
@@ -8,9 +8,8 @@ test('home page renders the shell, consent banner and no console errors', async 
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1, name: 'oriz-kit demo' })).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Demo' })).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Your privacy choices' })).toBeVisible();
-  await page.getByRole('button', { name: 'Reject' }).click();
-  await expect(page.getByRole('region', { name: 'Your privacy choices' })).toBeHidden();
+  await expect(page.getByRole('region', { name: 'Your privacy choices' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Reject' })).toHaveCount(0);
   expect(errors.filter((text) => !text.includes('cloudflareinsights'))).toEqual([]);
 });
 

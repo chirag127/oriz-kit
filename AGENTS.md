@@ -8,7 +8,7 @@ Consumers copy tarballs from `.tarballs/` into their own `vendor/`; no build rea
 ## Layout
 
 - `packages/seo`: Next.js `Metadata`, JSON-LD, sitemap, robots and `llms.txt` helpers.
-- `packages/consent`: consent banner and gate (Cloudflare beacon always; GA4, Clarity, PostHog after consent).
+- Analytics: only the cookieless Cloudflare Web Analytics beacon (`oriz-shell` `Analytics.astro`). No consent or cookie banner, no GA4 (owner, 2026-12-20).
 - `packages/ads`: AdSense slot, lazy-loaded, behind a global off switch.
 - `packages/layout`: shadcn/ui Sidebar site shell (built JS, Tailwind v4 `@source`).
 - `packages/auth`, `packages/sync`: Firebase Auth email links, Firestore sync, Google Drive backup.

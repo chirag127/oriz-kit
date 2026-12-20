@@ -1,6 +1,5 @@
 'use client';
 
-import { ConsentBar, ConsentSettingsButton } from '@chirag127/consent';
 import { type Crumb, type SiteNav, SiteShell } from '@chirag127/layout';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -34,11 +33,8 @@ export function DemoShell({ children }: { readonly children: ReactNode }) {
       footer={{
         brandName: 'Oriz',
         tagline: 'Free browser tools that keep files on your device.',
-        bottom: <ConsentSettingsButton />,
       }}
     >
-      {/* In the page flow under the header, so it never covers content. */}
-      <ConsentBar privacyHref="/guide/" />
       {children}
     </SiteShell>
   );

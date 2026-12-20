@@ -13,7 +13,6 @@
   },
   "dependencies": {
     "@chirag127/ads": "workspace:*",
-    "@chirag127/consent": "workspace:*",
     "@chirag127/layout": "workspace:*",
     "@chirag127/seo": "workspace:*",
     "next": "16.5.1",

@@ -156,63 +156,23 @@ describe('oriz-shell ads (FR-87)', () => {
   });
 });
 
-import {
-  analyticsConsentAllows,
-  buildConsent,
-  cfBeaconConfigured,
-  consentBannerNeeded,
-  posthogConfigured,
-  posthogScriptUrl,
-  readConsent,
-} from '../src/client.js';
+import { cfBeaconConfigured } from '../src/client.js';
 
-describe('oriz-shell analytics and consent (FR-85, FR-86)', () => {
+describe('oriz-shell analytics (FR-85)', () => {
   it('loads the Cloudflare beacon only with a token', () => {
     expect(cfBeaconConfigured(undefined)).toBe(false);
     expect(cfBeaconConfigured('')).toBe(false);
     expect(cfBeaconConfigured('abc')).toBe(false);
     expect(cfBeaconConfigured('0123456789abcdef')).toBe(true);
   });
-  it('loads PostHog only with a phc_ key', () => {
-    expect(posthogConfigured(undefined)).toBe(false);
-    expect(posthogConfigured('')).toBe(false);
-    expect(posthogConfigured('nope')).toBe(false);
-    expect(posthogConfigured('phc_abc123')).toBe(true);
-  });
-  it('shows the banner only when something waits for consent', () => {
-    expect(consentBannerNeeded(undefined, undefined, undefined)).toBe(false);
-    expect(consentBannerNeeded('phc_abc', undefined, undefined)).toBe(true);
-    expect(consentBannerNeeded(undefined, 'true', 'ca-pub-1')).toBe(true);
-  });
-  it('accept and reject round trip through the stored shape', () => {
-    const yes = JSON.stringify(buildConsent(true));
-    const no = JSON.stringify(buildConsent(false));
-    expect(analyticsConsentAllows(yes)).toBe(true);
-    expect(adsConsentAllows(yes)).toBe(true);
-    expect(analyticsConsentAllows(no)).toBe(false);
-    expect(adsConsentAllows(no)).toBe(false);
-    expect(readConsent(no)?.analytics).toBe(false);
-  });
-  it('treats no, bad or stale choices as no consent', () => {
-    expect(analyticsConsentAllows(null)).toBe(false);
-    expect(analyticsConsentAllows('{bad')).toBe(false);
-    expect(readConsent(JSON.stringify(buildConsent(true)), Date.now() + 200 * 24 * 3600 * 1000)).toBeNull();
-  });
-  it('builds the PostHog asset URL', () => {
-    expect(posthogScriptUrl('https://us.i.posthog.com')).toBe('https://us-assets.i.posthog.com/static/array.js');
-    expect(posthogScriptUrl('https://eu.i.posthog.com/')).toBe('https://eu-assets.i.posthog.com/static/array.js');
-    expect(posthogScriptUrl('https://ph.example.com')).toBe('https://ph.example.com/static/array.js');
-  });
-  it('components are wired into BaseLayout and exported', () => {
+  it('Analytics is wired into BaseLayout and exported, with no consent banner', () => {
     const base = readFileSync(new URL('../src/astro/BaseLayout.astro', import.meta.url), 'utf8');
-    expect(base).toContain('<ConsentBanner />');
     expect(base).toContain('<Analytics />');
+    expect(base).not.toContain('ConsentBanner');
     const analytics = readFileSync(new URL('../src/astro/Analytics.astro', import.meta.url), 'utf8');
     expect(analytics).toContain('PUBLIC_CF_BEACON');
-    expect(analytics).toContain('PUBLIC_POSTHOG_KEY');
-    expect(analytics).toContain('analyticsConsentAllows');
+    expect(analytics).not.toMatch(/PUBLIC_GA_ID|PUBLIC_POSTHOG_KEY|gtag|consent/i);
     const pkg = readFileSync(new URL('../package.json', import.meta.url), 'utf8');
-    expect(pkg).toContain('./ConsentBanner.astro');
     expect(pkg).toContain('./Analytics.astro');
   });
 });

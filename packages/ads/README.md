@@ -16,7 +16,7 @@ Ads are on by default once the site switch is on. A visitor can turn them off.
 2. A publisher ID (`ca-pub-...`) is set.
 3. The visitor has not turned ads off on this device (localStorage key `oriz_ads_off`).
 4. The saved consent choice does not ask for no ads. The package reads the `oriz_consent_v1` key and listens for the
-   `oriz:consent` event from `@chirag127/consent`, but it does not import that package.
+   `oriz:consent` event. The kit no longer ships a consent banner, so a site must write that choice itself.
 5. The connection is not Data Saver, 2G or slow 2G.
 6. The browser has been idle after page load, or the visitor has interacted (pointer, key, touch, scroll or wheel).
 

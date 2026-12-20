@@ -23,7 +23,6 @@ verified: 2026-12-10
 | Package | Folder | Job |
 | --- | --- | --- |
 | `@chirag127/seo` | `packages/seo` | `Metadata`, JSON-LD, sitemap, robots, `llms.txt` |
-| `@chirag127/consent` | `packages/consent` | Consent banner and analytics gate |
 | `@chirag127/ads` | `packages/ads` | Lazy AdSense slot with a global off switch |
 | `@chirag127/layout` | `packages/layout` | shadcn/ui Sidebar site shell |
 | `@chirag127/auth` | `packages/auth` | Firebase Auth with email links sent by a Worker |
@@ -45,7 +44,7 @@ verified: 2026-12-10
   and inline script, counting each file once. It fails when a page is over budget or a script file is missing.
 - `scripts/check-demo.ts` checks the demo export: title, meta description, canonical and JSON-LD on the
   home page; `robots.txt`, `sitemap.xml` and `llms.txt`; the Cloudflare beacon; no GA, Clarity, PostHog or
-  AdSense script tags before consent; a `data-oriz-consent` element; `data-oriz-ad-slot` markers; and the
+  AdSense script tags; no consent or cookie banner markup; `data-oriz-ad-slot` markers; and the
   220 KB budget.
 - CI (`.github/workflows/ci.yml`) checks out submodules, then runs install, lint, build, typecheck, unit
   tests, the demo check and the Playwright end-to-end tests (Chromium).
