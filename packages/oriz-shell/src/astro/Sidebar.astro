@@ -1,16 +1,34 @@
 ---
 // Oriz sidebar: a full-height plain list down the left edge (as on oriz.in home). Not sticky. Hidden below md;
 // pass the same props to Header `sidebar` so the items appear in the phone menu.
-// Same HTML and classes as the React OrizSidebar (src/react/sidebar.tsx).
+// Same HTML and classes as the React OrizSidebar (src/react/parts.tsx).
+// Current page: `currentPath`, else Astro.url.pathname under the site URL prefix (Astro base or ORIZ_PATH_PREFIX).
 import { ChevronDownIcon } from 'lucide-react';
 import { sidebar as c, join } from '../../dist/shell/classes.js';
-import { isCurrentPath, type SidebarProps, sidebarSections } from '../../dist/shell/model.js';
+import {
+  envPathPrefix,
+  type SidebarItem,
+  type SidebarProps,
+  shellCurrentPath,
+  sidebarChildren,
+  sidebarHrefs,
+  sidebarSections,
+} from '../../dist/shell/model.js';
+import NavItems from './NavItems.astro';
 
 type Props = SidebarProps;
 const { label = 'Sidebar' } = Astro.props;
-const current = Astro.props.currentPath ?? Astro.url.pathname;
+const current = shellCurrentPath(
+  Astro.props,
+  Astro.url.pathname,
+  import.meta.env.BASE_URL,
+  envPathPrefix(),
+  sidebarHrefs(Astro.props),
+);
 const sections = sidebarSections(Astro.props, current);
-const on = (href: string) => isCurrentPath(href, current);
+const withKids = (list: readonly SidebarItem[]) =>
+  list.map((i) => ({ label: i.label, href: i.href, children: sidebarChildren(i, current) }));
+const cls = { current, itemClass: c.item, currentClass: c.itemCurrent, childListClass: c.childList };
 ---
 
 <nav aria-label={label} class={c.root}>
@@ -18,13 +36,7 @@ const on = (href: string) => isCurrentPath(href, current);
     sections.map((s) =>
       s.label === undefined ? (
         <ul class={c.list}>
-          {s.items.map((item) => (
-            <li>
-              <a href={item.href} aria-current={on(item.href) ? 'page' : undefined} class={join(c.item, on(item.href) && c.itemCurrent)}>
-                {item.label}
-              </a>
-            </li>
-          ))}
+          <NavItems items={withKids(s.items)} {...cls} />
         </ul>
       ) : s.collapsible ? (
         <details class={join(c.group, c.details)} open={s.open}>
@@ -33,26 +45,14 @@ const on = (href: string) => isCurrentPath(href, current);
             <ChevronDownIcon className={c.chevron} aria-hidden="true" />
           </summary>
           <ul class={c.groupList}>
-            {s.items.map((item) => (
-              <li>
-                <a href={item.href} aria-current={on(item.href) ? 'page' : undefined} class={join(c.item, on(item.href) && c.itemCurrent)}>
-                  {item.label}
-                </a>
-              </li>
-            ))}
+            <NavItems items={withKids(s.items)} {...cls} />
           </ul>
         </details>
       ) : (
         <div class={c.group}>
           <p data-oriz-sidebar-heading class={c.heading}>{s.label}</p>
           <ul class={c.groupList}>
-            {s.items.map((item) => (
-              <li>
-                <a href={item.href} aria-current={on(item.href) ? 'page' : undefined} class={join(c.item, on(item.href) && c.itemCurrent)}>
-                  {item.label}
-                </a>
-              </li>
-            ))}
+            <NavItems items={withKids(s.items)} {...cls} />
           </ul>
         </div>
       ),

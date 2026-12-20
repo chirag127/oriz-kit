@@ -44,6 +44,12 @@ export const header = {
   menuItem: `flex min-h-11 w-full cursor-pointer items-center gap-2 border-0 bg-transparent px-3 py-2 text-left text-sm text-popover-foreground hover:bg-muted md:min-h-9 ${radius} ${focus} [&_svg]:size-4 [&_svg]:shrink-0`,
   menuItemCurrent: 'bg-muted font-medium aria-[current=page]:bg-muted',
   menuHeading: 'px-3 pt-3 pb-1 text-xs font-medium text-muted-foreground',
+  /** Phone menu: a collapsible sidebar group (<details>). */
+  menuDetails: 'group/menu',
+  menuSummary: `mt-2 flex min-h-11 w-full cursor-pointer list-none items-center justify-between px-3 text-xs font-medium text-muted-foreground hover:bg-muted md:min-h-9 ${radius} ${focus} [&::-webkit-details-marker]:hidden`,
+  menuChevron: 'size-4 shrink-0 transition-transform group-open/menu:rotate-180',
+  /** Phone menu: child items of a sidebar item, one level deeper. */
+  menuChildList: 'ml-3 grid gap-1 border-l pl-2',
 } as const;
 
 export const sidebar = {
@@ -58,6 +64,8 @@ export const sidebar = {
   chevron: 'size-4 shrink-0 transition-transform group-open/side:rotate-180',
   details: 'group/side',
   groupList: 'mt-1 grid gap-1',
+  /** Child items of a sidebar item, one level deeper. */
+  childList: 'mt-1 ml-3 grid gap-1 border-l pl-2',
 } as const;
 
 export const toc = {
@@ -85,6 +93,20 @@ export const card = {
     'inline-flex h-5 items-center rounded-[0.375rem] bg-secondary px-1.5 text-xs font-medium text-secondary-foreground',
   description: 'mt-1 block text-sm text-muted-foreground',
   arrow: 'mt-0.5 size-4 shrink-0 text-muted-foreground transition-transform group-hover/card:translate-x-0.5',
+  /** External-link icon after the title (the link opens in a new tab). */
+  external: 'size-3.5 shrink-0 text-muted-foreground',
+  srOnly: 'sr-only',
+  /** A non-link card with the same shadcn look (ToolPage "How to" steps). */
+  panel: 'rounded-xl border bg-card p-4 text-card-foreground',
+} as const;
+
+export const breadcrumbs = {
+  root: 'mb-4',
+  list: 'flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground',
+  item: 'inline-flex items-center gap-1.5',
+  separator: 'size-3.5',
+  current: 'font-medium text-foreground',
+  link: 'hover:text-foreground hover:underline',
 } as const;
 
 export const footer = {

@@ -21,6 +21,9 @@ export interface Props {
   isAppPage?: boolean;
   noindex?: boolean;
   ogImage?: string;
+  /** twitter:card value. Default "summary"; use "summary_large_image" with a large share image. */
+  twitterCard?: 'summary' | 'summary_large_image';
+  /** Header props. Header and Sidebar mark the current page under the site URL prefix by themselves. */
   header: HeaderProps;
   /** Left sidebar. Also shown in the header phone menu. */
   sidebar?: SidebarProps;

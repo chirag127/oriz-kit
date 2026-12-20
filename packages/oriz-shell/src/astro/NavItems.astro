@@ -1,0 +1,37 @@
+---
+// List items for the sidebar and the phone menu, each with optional child items one level deeper.
+// Same markup as navItems() in src/react/link.tsx.
+import { join } from '../../dist/shell/classes.js';
+import { isCurrentPath, type NavItem } from '../../dist/shell/model.js';
+
+interface Props {
+  items: readonly (NavItem & { children?: readonly NavItem[] })[];
+  current?: string;
+  itemClass: string;
+  currentClass: string;
+  childListClass: string;
+}
+const { items, current, itemClass, currentClass, childListClass } = Astro.props;
+const on = (href: string) => isCurrentPath(href, current);
+---
+
+{
+  items.map((i) => (
+    <li>
+      <a href={i.href} aria-current={on(i.href) ? 'page' : undefined} class={join(itemClass, on(i.href) && currentClass)}>
+        {i.label}
+      </a>
+      {i.children && i.children.length > 0 && (
+        <ul class={childListClass}>
+          {i.children.map((k) => (
+            <li>
+              <a href={k.href} aria-current={on(k.href) ? 'page' : undefined} class={join(itemClass, on(k.href) && currentClass)}>
+                {k.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </li>
+  ))
+}

@@ -47,8 +47,16 @@ Astro and React parts render the same HTML and the same classes (a test compares
 | `toolsLabel` | `string?` | Dropdown label. Default `More tools`. A label that repeats a nav label becomes `More tools`. |
 | `searchItems` | `PaletteItem[]?` | Extra entries for the one kit search: `{ label, href, group?, hint? }`. |
 | `sidebar` | `SidebarProps?` | Sidebar items and groups for the phone menu. `PageFrame` fills it for you. |
-| `navLabel`, `allLabel`, `searchLabel` | `string?` | Landmark label (`Sections`), phone-menu home label (`Home`), search label (`Search`). |
-| `currentPath` | `string?` | Astro: default `Astro.url.pathname`. React: pass `usePathname()`. |
+| `navLabel`, `allLabel`, `searchLabel` | `string?` | Landmark label (`Sections`), phone-menu home label (`Home`), search label (`Search`). The phone-menu home link is left out when its label repeats another menu label. |
+| `currentPath` | `string?` | Astro: default `Astro.url.pathname` under the site URL prefix (below). An explicit value wins. React: pass `usePathname()`. |
+| `pathPrefix` | `string?` | URL prefix the site is served under, for example `/shop`. Added to the current path unless it already starts with it. Astro default: the Astro `base`, else the `ORIZ_PATH_PREFIX` build variable (the same rule as the BaseLayout canonical URL); it is not added to an explicit `currentPath`. React default: none. |
+
+Current page under a URL prefix: a site built at `/` but served at `/shop/` sets `ORIZ_PATH_PREFIX=/shop` at build
+time (or an Astro `base`). Header, Sidebar and PageFrame then mark `/shop/deals/` as current on the page built as
+`/deals/`, with no `currentPath` prop. Sites that pass `currentPath` by hand keep working.
+
+Phone menu: sidebar groups marked `collapsible` are `<details>` groups in the phone menu too, open when they hold
+the current page.
 
 Astro slot `actions` (React prop `actions`) adds buttons before search. Do not add a second search box: put
 site entries (docs sections, posts) into `searchItems`.
@@ -58,16 +66,29 @@ Do not put both "Tools" (`/tools/`) and a "Tools" dropdown in one header.
 
 ### Sidebar props
 
-`items?: NavItem[]` (no heading), `groups?: { label, items, collapsible?, open? }[]`, `label?` (default
-`Sidebar`), `currentPath?`. A group with `collapsible: true` is a `<details>`; it starts open when it holds the
-current page. The current item gets `bg-muted font-medium` and `aria-current="page"`. Hidden below md (the
-items move into the header menu). Not sticky.
+`items?: SidebarItem[]` (no heading), `groups?: { label, items, collapsible?, open? }[]`, `label?` (default
+`Sidebar`), `currentPath?`, `pathPrefix?` (same rule as the header). A group with `collapsible: true` is a
+`<details>`; it starts open when it holds the current page. The current item gets `bg-muted font-medium` and
+`aria-current="page"`. Hidden below md (the items move into the header menu). Not sticky.
+
+A `SidebarItem` is a `NavItem` with optional child items: `{ label, href, items?: NavItem[] }`. The children show
+one level deeper under the parent while the parent or a child is the current page (sidebar and phone menu).
 
 ### LinkCard and CardGrid props
 
 `LinkCard`: `title`, `href`, `description?`, `icon?` (a lucide-react component; Astro also has an `icon`
-slot), `badge?` (string or number), `arrow?`. `CardGrid`: `items: LinkCardItem[]`, `cols?: 2 | 3 | 4`
-(default 3), `label?`. Look: shadcn card, `rounded-xl border`, hover `bg-muted/50`. `CategoryGrid` uses it.
+slot), `badge?` (string or number), `arrow?`, `external?`. `CardGrid`: `items: LinkCardItem[]`, `cols?: 2 | 3 | 4`
+(default 3), `label?`. Look: shadcn card, `rounded-xl border`, hover `bg-muted/50`. `CategoryGrid` and the
+`ToolPage` "Related tools" list use it.
+
+External links: `external: true`, or an absolute `http(s)://` (or `//`) URL to a host other than oriz.in and its
+subdomains, opens in a new tab with `rel="noopener noreferrer"`, an external-link icon and the screen-reader text
+"(opens in a new tab)". `external: false` keeps such a link in the same tab.
+
+### ToolPage props
+
+`related?` takes kit `LinkCardItem[]` or the old `{ name, tagline, href }[]` (shown as cards with an arrow). The
+"How to" steps are non-link cards with the same look (`rounded-xl border bg-card`).
 
 ### Toc props
 
@@ -77,14 +98,19 @@ sticky. Links have `data-toc="<id>"` for an optional scroll-spy script.
 ### Footer props
 
 `name`, `blurb`, `sectionTitle?`, `links?`, `toolsTitle?`, `tools?`, `more?`, `credit?`, `sourceHref?`
-(default `https://github.com/chirag127`). The bottom line says "Open source under AGPL-3.0-or-later".
+(default `https://github.com/chirag127`), `legalBase?` (default `''`, so links stay `/legal/...`; a site on another
+domain passes `https://oriz.in`). The bottom line says "Open source under AGPL-3.0-or-later".
 Legal column: Privacy policy, Terms of use, Cookies (`/legal/cookies/`). An old "Source code (MIT)" label
 loses the "(MIT)".
+
+The kit always adds a "More" column with "Oriz home". A site column titled "More" (or "Legal") joins the kit
+column of that name, and site columns with the same title join each other, so every "Footer: ..." landmark label
+is unique. A link whose href is already in the footer (for example a second "Oriz home") is dropped.
 
 ### PageFrame props
 
 All `BaseLayout` props (`title`, `description`, `siteName`, `siteUrl`, `jsonLd?`, `breadcrumbs?`,
-`isAppPage?`, `noindex?`, `ogImage?`) plus `header: HeaderProps`, `sidebar?: SidebarProps`,
+`isAppPage?`, `noindex?`, `ogImage?`, `twitterCard?`: `'summary'` (default) or `'summary_large_image'`) plus `header: HeaderProps`, `sidebar?: SidebarProps`,
 `toc?: TocItem[]`, `tocTitle?`, `footer: FooterProps`. Slots: default, `head`, `header-actions`, `aside`,
 `after-main`, `body-end`. Width: content `max-w-7xl`; with a TOC, two columns `minmax(0,1fr) 17rem` from lg.
 Padding: `px-4 py-6 sm:px-6 lg:px-8`.
@@ -124,8 +150,20 @@ import { OrizCardGrid, OrizPageFrame, shellClasses, themeInitScript } from '@chi
 </OrizPageFrame>
 ```
 
-`OrizHeader` is a client component (theme menu, Ctrl+K palette). The others have no hooks. The demo page
-`examples/next-demo/app/(oriz)/shell/` and the docs page `site/src/pages/shell.astro` show every part.
+`OrizHeader` is a client component (theme menu, Ctrl+K palette). The others have no hooks.
+
+- `OrizBreadcrumbs` (`items: NavItem[]`) renders the same HTML as `Breadcrumbs.astro`.
+- `linkComponent` (on `OrizPageFrame`, `OrizHeader`, `OrizSidebar`, `OrizFooter`, `OrizCardGrid`, `OrizLinkCard`,
+  `OrizBreadcrumbs`): a router link such as Next.js `next/link`, used for root-relative links only. Default: a
+  plain `<a>`. External card links always stay a plain `<a>`.
+- `pathPrefix` on `OrizPageFrame`, `OrizHeader` and `OrizSidebar`: added to `currentPath` unless it starts with it.
+  With Next.js `basePath`, `usePathname()` already leaves the base out of both the path and your hrefs, so you do
+  not need it.
+
+Peers: `react`, `react-dom` and `lucide-react` (`^1.89.0`). `astro` is an optional peer, needed only for the
+`.astro` parts, so React-only sites do not install it.
+
+The demo page `examples/next-demo/app/(oriz)/shell/` and the docs page `site/src/pages/shell.astro` show every part.
 
 ## AdSlot (FR-87)
 

@@ -5,5 +5,16 @@ export { initShellMenus, themeInitScript } from '../client.js';
 export * as shellClasses from '../shell/classes.js';
 export * from '../shell/model.js';
 export { OrizHeader, type OrizHeaderProps } from './header.js';
+export type { OrizLinkComponent, OrizLinkProps } from './link.js';
 export { OrizPageFrame, type OrizPageFrameProps } from './page-frame.js';
-export { OrizCardGrid, OrizFooter, OrizLinkCard, OrizSidebar, OrizToc } from './parts.js';
+export {
+  OrizBreadcrumbs,
+  OrizCardGrid,
+  OrizFooter,
+  type OrizFooterProps,
+  OrizLinkCard,
+  type OrizLinkCardProps,
+  OrizSidebar,
+  type OrizSidebarProps,
+  OrizToc,
+} from './parts.js';

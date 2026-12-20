@@ -3,18 +3,34 @@
 // Nav: section home, then section links, then an optional Tools dropdown (default label "More tools").
 // One search button (the kit Ctrl+K palette; add site entries with `searchItems`), then one theme button.
 // On phones the nav, the Tools dropdown and the sidebar groups move into the menu button.
+// Current page: `currentPath`, else Astro.url.pathname under the site URL prefix (Astro base or ORIZ_PATH_PREFIX).
 import { ChevronDownIcon, MenuIcon, MonitorIcon, MoonIcon, SearchIcon, SunIcon } from 'lucide-react';
 import { header as c, join } from '../../dist/shell/classes.js';
-import { type HeaderProps, headerModel, isCurrentPath } from '../../dist/shell/model.js';
+import {
+  envPathPrefix,
+  type HeaderProps,
+  headerModel,
+  isCurrentPath,
+  shellCurrentPath,
+  sidebarHrefs,
+} from '../../dist/shell/model.js';
 import { OrizCommandPalette } from '../../dist/ui/command-palette.js';
+import NavItems from './NavItems.astro';
 
 type Props = HeaderProps;
 const props = Astro.props;
 const { homeHref, navLabel = 'Sections', searchLabel = 'Search' } = props;
-const current = props.currentPath ?? Astro.url.pathname;
+const links = [
+  homeHref,
+  ...(props.nav ?? []).map((i) => i.href),
+  ...(props.tools ?? []).map((i) => i.href),
+  ...sidebarHrefs(props.sidebar),
+];
+const current = shellCurrentPath(props, Astro.url.pathname, import.meta.env.BASE_URL, envPathPrefix(), links);
 const m = headerModel(props, current);
 const on = (href: string) => isCurrentPath(href, current);
 const hasNav = m.nav.length > 0 || m.tools.length > 0;
+const menu = { current, itemClass: c.menuItem, currentClass: c.menuItemCurrent, childListClass: c.menuChildList };
 ---
 
 <header data-oriz-header class={c.root}>
@@ -81,29 +97,33 @@ const hasNav = m.nav.length > 0 || m.tools.length > 0;
           <MenuIcon aria-hidden="true" />
         </summary>
         <nav aria-label={`${navLabel} (menu)`} class={c.phoneMenu}>
-          <ul class={c.menuList}>
-            {m.menuTop.map((item) => (
-              <li>
-                <a href={item.href} aria-current={on(item.href) ? 'page' : undefined} class={join(c.menuItem, on(item.href) && c.menuItemCurrent)}>
-                  {item.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-          {m.menuSections.map((s) => (
-            <div>
-              {s.label && <p class={c.menuHeading}>{s.label}</p>}
+          {
+            m.menuTop.length > 0 && (
               <ul class={c.menuList}>
-                {s.items.map((item) => (
-                  <li>
-                    <a href={item.href} aria-current={on(item.href) ? 'page' : undefined} class={join(c.menuItem, on(item.href) && c.menuItemCurrent)}>
-                      {item.label}
-                    </a>
-                  </li>
-                ))}
+                <NavItems items={m.menuTop} {...menu} />
               </ul>
-            </div>
-          ))}
+            )
+          }
+          {m.menuSections.map((s) =>
+            s.collapsible ? (
+              <details class={c.menuDetails} open={s.open}>
+                <summary class={c.menuSummary}>
+                  {s.label}
+                  <ChevronDownIcon className={c.menuChevron} aria-hidden="true" />
+                </summary>
+                <ul class={c.menuList}>
+                  <NavItems items={s.items} {...menu} />
+                </ul>
+              </details>
+            ) : (
+              <div>
+                {s.label && <p class={c.menuHeading}>{s.label}</p>}
+                <ul class={c.menuList}>
+                  <NavItems items={s.items} {...menu} />
+                </ul>
+              </div>
+            ),
+          )}
         </nav>
       </details>
     </div>

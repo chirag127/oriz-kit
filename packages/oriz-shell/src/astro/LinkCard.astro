@@ -2,16 +2,19 @@
 // One kit link card: title, one-line description, optional icon, optional small badge or count, optional arrow.
 // Default shadcn card look (rounded-xl, border, hover bg-muted/50). Same HTML as the React OrizLinkCard.
 // Icon: pass a lucide-react component as `icon`, or put markup in the "icon" slot.
-import { ArrowRightIcon } from 'lucide-react';
+// External links (`external`, or an absolute http(s) URL to a host other than oriz.in) open in a new tab with
+// rel="noopener noreferrer", an external-link icon and the screen-reader text "(opens in a new tab)".
+import { ArrowRightIcon, ExternalLinkIcon } from 'lucide-react';
 import { card as c } from '../../dist/shell/classes.js';
-import type { LinkCardItem } from '../../dist/shell/model.js';
+import { isExternalHref, type LinkCardItem } from '../../dist/shell/model.js';
 
 type Props = LinkCardItem;
-const { title, href, description, badge, arrow = false, icon: Icon } = Astro.props;
+const { title, href, description, badge, arrow = false, icon: Icon, external } = Astro.props;
 const hasIcon = Icon !== undefined || Astro.slots.has('icon');
+const ext = isExternalHref(href, external);
 ---
 
-<a href={href} class={c.link}>
+<a href={href} class={c.link} target={ext ? '_blank' : undefined} rel={ext ? 'noopener noreferrer' : undefined}>
   {
     hasIcon && (
       <span data-oriz-card-icon class={c.icon} aria-hidden="true">
@@ -23,6 +26,8 @@ const hasIcon = Icon !== undefined || Astro.slots.has('icon');
     <span class={c.titleRow}>
       <span class={c.title}>{title}</span>
       {badge !== undefined && badge !== '' && <span data-oriz-card-badge class={c.badge}>{badge}</span>}
+      {ext && <ExternalLinkIcon className={c.external} aria-hidden="true" />}
+      {ext && <span class={c.srOnly}>(opens in a new tab)</span>}
     </span>
     {description && <span data-oriz-card-description class={c.description}>{description}</span>}
   </span>

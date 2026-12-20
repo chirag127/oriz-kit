@@ -1,40 +1,57 @@
-// React twins of Sidebar.astro, Footer.astro, Toc.astro, LinkCard.astro and CardGrid.astro: same HTML and classes.
-// No hooks, so they render on the server and the client.
-import { ArrowRightIcon, ChevronDownIcon } from 'lucide-react';
-import { card, cardGridClass, footer as f, join, sidebar as s, toc as t, tocItemClass } from '../shell/classes.js';
+// React twins of Sidebar.astro, Footer.astro, Toc.astro, LinkCard.astro, CardGrid.astro and Breadcrumbs.astro: same
+// HTML and classes. No hooks, so they render on the server and the client. `linkComponent` (for example next/link)
+// is used for root-relative links; the default is a plain <a>.
+import { ArrowRightIcon, ChevronDownIcon, ChevronRightIcon, ExternalLinkIcon } from 'lucide-react';
+import {
+  breadcrumbs as b,
+  card,
+  cardGridClass,
+  footer as f,
+  join,
+  sidebar as s,
+  toc as t,
+  tocItemClass,
+} from '../shell/classes.js';
 import {
   type CardGridCols,
   type FooterProps,
   footerColumns,
-  isCurrentPath,
+  isExternalHref,
   LEGAL_LINKS,
   type LinkCardItem,
   type NavItem,
   ORIZ_LICENSE,
   ORIZ_SOURCE_URL,
+  type SidebarItem,
   type SidebarProps,
+  sidebarChildren,
   sidebarSections,
   type TocItem,
+  withPathPrefix,
 } from '../shell/model.js';
+import { navItems, type OrizLinkComponent, ShellLink } from './link.js';
 
-export function OrizSidebar(props: SidebarProps) {
-  const { label = 'Sidebar', currentPath } = props;
-  const on = (href: string) => isCurrentPath(href, currentPath);
-  const items = (list: readonly NavItem[]) =>
-    list.map((item) => (
-      <li key={item.href}>
-        <a
-          href={item.href}
-          aria-current={on(item.href) ? 'page' : undefined}
-          className={join(s.item, on(item.href) && s.itemCurrent)}
-        >
-          {item.label}
-        </a>
-      </li>
-    ));
+type WithLink = {
+  /** Router link for root-relative links (Next.js: next/link). Default: a plain <a>. */
+  linkComponent?: OrizLinkComponent;
+};
+
+export type OrizSidebarProps = SidebarProps & WithLink;
+
+export function OrizSidebar(props: OrizSidebarProps) {
+  const { label = 'Sidebar', linkComponent } = props;
+  const current = props.currentPath === undefined ? undefined : withPathPrefix(props.currentPath, props.pathPrefix);
+  const cls = { item: s.item, current: s.itemCurrent, childList: s.childList };
+  const items = (list: readonly SidebarItem[]) =>
+    navItems(
+      list.map((i) => ({ label: i.label, href: i.href, children: sidebarChildren(i, current) })),
+      current,
+      cls,
+      linkComponent,
+    );
   return (
     <nav aria-label={label} className={s.root}>
-      {sidebarSections(props, currentPath).map((sec, i) =>
+      {sidebarSections(props, current).map((sec, i) =>
         sec.label === undefined ? (
           // biome-ignore lint/suspicious/noArrayIndexKey: sections are static and never reorder.
           <ul key={i} className={s.list}>
@@ -61,8 +78,10 @@ export function OrizSidebar(props: SidebarProps) {
   );
 }
 
-export function OrizFooter(props: FooterProps) {
-  const { name, blurb, credit = '', sourceHref = ORIZ_SOURCE_URL } = props;
+export type OrizFooterProps = FooterProps & WithLink;
+
+export function OrizFooter(props: OrizFooterProps) {
+  const { name, blurb, credit = '', sourceHref = ORIZ_SOURCE_URL, linkComponent } = props;
   const year = new Date().getFullYear();
   return (
     <footer className={f.root}>
@@ -77,9 +96,9 @@ export function OrizFooter(props: FooterProps) {
             <ul className={f.list}>
               {col.items.map((l) => (
                 <li key={l.href}>
-                  <a className={f.link} href={l.href}>
+                  <ShellLink as={linkComponent} className={f.link} href={l.href}>
                     {l.label}
-                  </a>
+                  </ShellLink>
                 </li>
               ))}
             </ul>
@@ -115,9 +134,21 @@ export function OrizToc({ items, title = 'On this page' }: { items: readonly Toc
   );
 }
 
-export function OrizLinkCard({ title, href, description, badge, arrow = false, icon: Icon }: LinkCardItem) {
-  return (
-    <a href={href} className={card.link}>
+export type OrizLinkCardProps = LinkCardItem & WithLink;
+
+export function OrizLinkCard({
+  title,
+  href,
+  description,
+  badge,
+  arrow = false,
+  icon: Icon,
+  external,
+  linkComponent,
+}: OrizLinkCardProps) {
+  const ext = isExternalHref(href, external);
+  const body = (
+    <>
       {Icon && (
         <span data-oriz-card-icon="" className={card.icon} aria-hidden="true">
           <Icon />
@@ -131,6 +162,8 @@ export function OrizLinkCard({ title, href, description, badge, arrow = false, i
               {badge}
             </span>
           )}
+          {ext && <ExternalLinkIcon className={card.external} aria-hidden="true" />}
+          {ext && <span className={card.srOnly}>(opens in a new tab)</span>}
         </span>
         {description && (
           <span data-oriz-card-description="" className={card.description}>
@@ -139,7 +172,18 @@ export function OrizLinkCard({ title, href, description, badge, arrow = false, i
         )}
       </span>
       {arrow && <ArrowRightIcon className={card.arrow} aria-hidden="true" />}
-    </a>
+    </>
+  );
+  if (ext)
+    return (
+      <a href={href} className={card.link} target="_blank" rel="noopener noreferrer">
+        {body}
+      </a>
+    );
+  return (
+    <ShellLink as={linkComponent} href={href} className={card.link}>
+      {body}
+    </ShellLink>
   );
 }
 
@@ -147,18 +191,43 @@ export function OrizCardGrid({
   items,
   cols = 3,
   label,
+  linkComponent,
 }: {
   items: readonly LinkCardItem[];
   cols?: CardGridCols;
   label?: string;
-}) {
+} & WithLink) {
   return (
     <ul className={cardGridClass(cols)} aria-label={label}>
       {items.map((item) => (
         <li key={item.href}>
-          <OrizLinkCard {...item} />
+          <OrizLinkCard {...item} linkComponent={linkComponent} />
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Breadcrumb trail. The last item is the current page (plain text). Same HTML as Breadcrumbs.astro. */
+export function OrizBreadcrumbs({ items, linkComponent }: { items: readonly NavItem[] } & WithLink) {
+  return (
+    <nav aria-label="Breadcrumb" className={b.root}>
+      <ol className={b.list}>
+        {items.map((item, index) => (
+          <li key={item.href} className={b.item}>
+            {index > 0 && <ChevronRightIcon className={b.separator} aria-hidden="true" />}
+            {index === items.length - 1 ? (
+              <span aria-current="page" className={b.current}>
+                {item.label}
+              </span>
+            ) : (
+              <ShellLink as={linkComponent} href={item.href} className={b.link}>
+                {item.label}
+              </ShellLink>
+            )}
+          </li>
+        ))}
+      </ol>
+    </nav>
   );
 }

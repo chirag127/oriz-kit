@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { frame as c } from '../shell/classes.js';
 import type { FooterProps, SidebarProps, TocItem } from '../shell/model.js';
 import { OrizHeader, type OrizHeaderProps } from './header.js';
+import type { OrizLinkComponent } from './link.js';
 import { OrizFooter, OrizSidebar, OrizToc } from './parts.js';
 
 export interface OrizPageFrameProps {
@@ -18,11 +19,27 @@ export interface OrizPageFrameProps {
   footer: FooterProps;
   /** Current path, passed to the header and the sidebar (Next.js: usePathname()). */
   currentPath?: string;
+  /** URL prefix the site is served under (for example "/shop"), added to `currentPath` unless it starts with it. */
+  pathPrefix?: string;
+  /** Router link for root-relative links in the header, sidebar and footer (Next.js: next/link). Default: <a>. */
+  linkComponent?: OrizLinkComponent;
   children: ReactNode;
 }
 
 export function OrizPageFrame(props: OrizPageFrameProps) {
-  const { header, sidebar, toc = [], tocTitle, aside, beforeContent, footer, currentPath, children } = props;
+  const {
+    header,
+    sidebar,
+    toc = [],
+    tocTitle,
+    aside,
+    beforeContent,
+    footer,
+    currentPath,
+    pathPrefix,
+    linkComponent,
+    children,
+  } = props;
   const hasSidebar = sidebar !== undefined && ((sidebar.items?.length ?? 0) > 0 || (sidebar.groups?.length ?? 0) > 0);
   const hasAside = toc.length > 0 || aside !== undefined;
   return (
@@ -33,10 +50,19 @@ export function OrizPageFrame(props: OrizPageFrameProps) {
       <OrizHeader
         {...header}
         currentPath={currentPath ?? header.currentPath}
+        pathPrefix={pathPrefix ?? header.pathPrefix}
+        linkComponent={linkComponent ?? header.linkComponent}
         sidebar={hasSidebar ? sidebar : header.sidebar}
       />
       <div className={c.row}>
-        {hasSidebar && <OrizSidebar {...sidebar} currentPath={currentPath ?? sidebar?.currentPath} />}
+        {hasSidebar && (
+          <OrizSidebar
+            {...sidebar}
+            currentPath={currentPath ?? sidebar?.currentPath}
+            pathPrefix={pathPrefix ?? sidebar?.pathPrefix}
+            linkComponent={linkComponent}
+          />
+        )}
         <main id="main" tabIndex={-1} className={c.main}>
           {beforeContent}
           <div data-oriz-frame-grid="" className={hasAside ? c.withToc : c.inner}>
@@ -52,7 +78,7 @@ export function OrizPageFrame(props: OrizPageFrameProps) {
           </div>
         </main>
       </div>
-      <OrizFooter {...footer} />
+      <OrizFooter {...footer} linkComponent={linkComponent} />
     </>
   );
 }

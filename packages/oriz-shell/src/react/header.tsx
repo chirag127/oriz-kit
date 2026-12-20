@@ -5,7 +5,8 @@ import { ChevronDownIcon, MenuIcon, MonitorIcon, MoonIcon, SearchIcon, SunIcon }
 import { lazy, type ReactNode, Suspense, useEffect, useState } from 'react';
 import { initShellMenus } from '../client.js';
 import { header as c, join } from '../shell/classes.js';
-import { type HeaderProps, headerModel, isCurrentPath } from '../shell/model.js';
+import { type HeaderProps, headerModel, isCurrentPath, type NavItem, withPathPrefix } from '../shell/model.js';
+import { navItems, type OrizLinkComponent, ShellLink } from './link.js';
 
 // The Ctrl+K palette (cmdk and the dialog) loads in its own chunk after mount, so it does not count against the page JS.
 const OrizCommandPalette = lazy(() =>
@@ -15,10 +16,12 @@ const OrizCommandPalette = lazy(() =>
 export type OrizHeaderProps = HeaderProps & {
   /** Extra buttons before the search button (the Astro "actions" slot). */
   actions?: ReactNode;
+  /** Router link for root-relative links (Next.js: next/link). Default: a plain <a>. */
+  linkComponent?: OrizLinkComponent;
 };
 
 export function OrizHeader(props: OrizHeaderProps) {
-  const { homeHref, navLabel = 'Sections', searchLabel = 'Search', actions } = props;
+  const { homeHref, navLabel = 'Sections', searchLabel = 'Search', actions, linkComponent } = props;
   const [mounted, setMounted] = useState(false);
   const [path, setPath] = useState<string | undefined>(props.currentPath);
   useEffect(() => {
@@ -26,32 +29,35 @@ export function OrizHeader(props: OrizHeaderProps) {
     if (props.currentPath === undefined) setPath(window.location.pathname);
     return initShellMenus();
   }, [props.currentPath]);
-  const current = props.currentPath ?? path;
+  const raw = props.currentPath ?? path;
+  const current = raw === undefined ? undefined : withPathPrefix(raw, props.pathPrefix);
   const m = headerModel(props, current);
   const on = (href: string) => isCurrentPath(href, current);
   const hasNav = m.nav.length > 0 || m.tools.length > 0;
-  const link = (item: { label: string; href: string }, base: string, active: string) => (
+  const link = (item: NavItem, base: string, active: string) => (
     <li key={item.href}>
-      <a
+      <ShellLink
+        as={linkComponent}
         href={item.href}
         aria-current={on(item.href) ? 'page' : undefined}
         className={join(base, on(item.href) && active)}
       >
         {item.label}
-      </a>
+      </ShellLink>
     </li>
   );
+  const menu = { item: c.menuItem, current: c.menuItemCurrent, childList: c.menuChildList };
 
   return (
     <header data-oriz-header="" className={c.root}>
       <div className={c.bar}>
-        <a href={homeHref} className={c.brand}>
+        <ShellLink as={linkComponent} href={homeHref} className={c.brand}>
           <span data-oriz-logo="" className={c.logo} aria-hidden="true">
             O
           </span>
           <span>Oriz</span>
           {m.sectionLabel && <span className={c.section}>{m.sectionLabel}</span>}
-        </a>
+        </ShellLink>
         {hasNav && (
           <nav aria-label={navLabel} className={c.nav}>
             <ul className={c.navList}>
@@ -103,13 +109,25 @@ export function OrizHeader(props: OrizHeaderProps) {
               <MenuIcon aria-hidden="true" />
             </summary>
             <nav aria-label={`${navLabel} (menu)`} className={c.phoneMenu}>
-              <ul className={c.menuList}>{m.menuTop.map((item) => link(item, c.menuItem, c.menuItemCurrent))}</ul>
-              {m.menuSections.map((s) => (
-                <div key={s.label ?? 'items'}>
-                  {s.label && <p className={c.menuHeading}>{s.label}</p>}
-                  <ul className={c.menuList}>{s.items.map((item) => link(item, c.menuItem, c.menuItemCurrent))}</ul>
-                </div>
-              ))}
+              {m.menuTop.length > 0 && (
+                <ul className={c.menuList}>{navItems(m.menuTop, current, menu, linkComponent)}</ul>
+              )}
+              {m.menuSections.map((s) =>
+                s.collapsible ? (
+                  <details key={s.label ?? 'items'} className={c.menuDetails} open={s.open}>
+                    <summary className={c.menuSummary}>
+                      {s.label}
+                      <ChevronDownIcon className={c.menuChevron} aria-hidden="true" />
+                    </summary>
+                    <ul className={c.menuList}>{navItems(s.items, current, menu, linkComponent)}</ul>
+                  </details>
+                ) : (
+                  <div key={s.label ?? 'items'}>
+                    {s.label && <p className={c.menuHeading}>{s.label}</p>}
+                    <ul className={c.menuList}>{navItems(s.items, current, menu, linkComponent)}</ul>
+                  </div>
+                ),
+              )}
             </nav>
           </details>
         </div>

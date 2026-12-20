@@ -1,6 +1,8 @@
 ---
+// Breadcrumb trail. The last item is the current page (plain text). Same HTML as the React OrizBreadcrumbs.
 import { ChevronRightIcon } from 'lucide-react';
-import type { NavItem } from '../../dist/index.js';
+import { breadcrumbs as c } from '../../dist/shell/classes.js';
+import type { NavItem } from '../../dist/shell/model.js';
 
 interface Props {
   items: readonly NavItem[];
@@ -8,16 +10,16 @@ interface Props {
 const { items } = Astro.props;
 ---
 
-<nav aria-label="Breadcrumb" class="mb-4">
-  <ol class="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
+<nav aria-label="Breadcrumb" class={c.root}>
+  <ol class={c.list}>
     {
       items.map((item, index) => (
-        <li class="inline-flex items-center gap-1.5">
-          {index > 0 && <ChevronRightIcon className="size-3.5" aria-hidden="true" />}
+        <li class={c.item}>
+          {index > 0 && <ChevronRightIcon className={c.separator} aria-hidden="true" />}
           {index === items.length - 1 ? (
-            <span aria-current="page" class="font-medium text-foreground">{item.label}</span>
+            <span aria-current="page" class={c.current}>{item.label}</span>
           ) : (
-            <a href={item.href} class="hover:text-foreground hover:underline">{item.label}</a>
+            <a href={item.href} class={c.link}>{item.label}</a>
           )}
         </li>
       ))
