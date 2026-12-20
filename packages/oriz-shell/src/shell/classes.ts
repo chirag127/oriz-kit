@@ -23,7 +23,7 @@ export const header = {
   actions: 'ml-auto flex items-center gap-1',
   /** Ghost nav item. No border, no pill, same height as the search and theme buttons (h-9). */
   navItem: `inline-flex h-9 shrink-0 cursor-pointer list-none items-center gap-1.5 border-0 bg-transparent px-3 text-sm font-medium whitespace-nowrap text-foreground transition-colors hover:bg-muted ${radius} ${focus} [&::-webkit-details-marker]:hidden [&_svg]:size-4 [&_svg]:shrink-0`,
-  navItemCurrent: 'bg-muted',
+  navItemCurrent: 'bg-muted aria-[current=page]:bg-muted',
   /** One search button: outline, rounded-md, h-9 on desktop, 44px on phones. */
   search: `inline-flex h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center gap-2 border border-border bg-background px-3 text-sm text-muted-foreground shadow-xs transition-colors hover:bg-muted hover:text-foreground md:h-9 md:min-w-9 dark:border-input dark:bg-input/30 ${radius} ${focus} [&_svg]:size-4 [&_svg]:shrink-0`,
   searchLabel: 'sr-only sm:not-sr-only',
@@ -42,7 +42,7 @@ export const header = {
     'absolute right-0 z-50 mt-2 max-h-[75svh] w-72 overflow-y-auto rounded-lg border bg-popover p-2 text-popover-foreground shadow-md',
   menuList: 'grid gap-1',
   menuItem: `flex min-h-11 w-full cursor-pointer items-center gap-2 border-0 bg-transparent px-3 py-2 text-left text-sm text-popover-foreground hover:bg-muted md:min-h-9 ${radius} ${focus} [&_svg]:size-4 [&_svg]:shrink-0`,
-  menuItemCurrent: 'bg-muted font-medium',
+  menuItemCurrent: 'bg-muted font-medium aria-[current=page]:bg-muted',
   menuHeading: 'px-3 pt-3 pb-1 text-xs font-medium text-muted-foreground',
 } as const;
 

@@ -115,6 +115,9 @@ describe('Header (Astro)', () => {
     const current = d.querySelector('header nav[aria-label="Sections"] a[aria-current="page"]');
     expect(current?.getAttribute('href')).toBe('/tools/text/');
     expect(classes(current)).toContain('bg-muted');
+    // The base class carries bg-transparent, and Tailwind emits it after bg-muted, so a plain bg-muted
+    // loses. A variant is emitted after base utilities, so the current page really shows bg-muted.
+    expect(classes(current)).toContain('aria-[current=page]:bg-muted');
   });
 
   it('has a rounded-md square logo, one outline search button and a theme button of the same height', async () => {
