@@ -6,7 +6,13 @@ test('llms.txt and docs layout exist', () => {
   const t = readFileSync(new URL('../dist/llms.txt', import.meta.url), 'utf8');
   assert.match(t, /File format/);
   const h = readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8');
-  for (const s of ['id="search"', 'On this page', 'Previous and next page', 'Copy page as Markdown', 'TechArticle'])
+  for (const s of [
+    'data-oriz-palette-open',
+    'On this page',
+    'Previous and next page',
+    'Copy page as Markdown',
+    'TechArticle',
+  ])
     assert.ok(h.includes(s), s);
 });
 const pages = [
@@ -23,6 +29,15 @@ test('every docs page is built with the shell', () => {
     assert.match(html, /Skip to main content/);
     assert.match(html, /\/legal\/privacy\//);
   }
+});
+test('docs use the one kit search and the kit frame', () => {
+  const h = readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8');
+  assert.equal((h.match(/data-oriz-palette-open/g) ?? []).length, 1);
+  assert.ok(!h.includes('Search docs...'));
+  assert.ok(h.includes('data-oriz-frame-grid'));
+  assert.ok(h.includes('AGPL-3.0-or-later'));
+  const shell = readFileSync(new URL('../dist/shell/index.html', import.meta.url), 'utf8');
+  for (const s of ['data-oriz-card-badge', 'aria-label="Sidebar"', 'On this page']) assert.ok(shell.includes(s), s);
 });
 test('PWA manifest and service worker exist', () => {
   assert.ok(existsSync(new URL('../dist/manifest.webmanifest', import.meta.url)));

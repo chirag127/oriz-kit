@@ -1,5 +1,6 @@
 import { AdSlot } from '@chirag127/ads';
 import { breadcrumbListJsonLd, buildMetadata, JsonLd, softwareApplicationJsonLd } from '@chirag127/seo';
+import { DemoFrame } from '@/components/demo-frame';
 import { site } from '@/lib/site';
 
 export const metadata = buildMetadata({
@@ -13,7 +14,7 @@ export const metadata = buildMetadata({
 
 export default function HomePage() {
   return (
-    <>
+    <DemoFrame>
       <JsonLd
         data={[
           breadcrumbListJsonLd([{ name: 'Home', url: '/' }], site.url),
@@ -25,6 +26,6 @@ export default function HomePage() {
         This page renders the site shell, SEO metadata, the Cloudflare beacon and an ad slot.
       </p>
       <AdSlot slot="2222222222" />
-    </>
+    </DemoFrame>
   );
 }

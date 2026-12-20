@@ -1,8 +1,131 @@
 # @chirag127/oriz-shell
 
-Astro shell extracted from oriz-pdf: `BaseLayout`, `ToolLayout`, `Header`, `Footer`, `Sidebar`, `Breadcrumbs`
-(`.astro` source) and shadcn/ui components (built JS). Footer links go to root `/legal/` pages.
-Pair with `@chirag127/oriz-design/globals.css` and add `@source` for this package.
+The shared Oriz site shell for Astro and React: page frame, header, sidebar, link cards, "On this page" list
+and footer, plus `BaseLayout`, `ToolLayout`, `ToolPage`, `GuideLayout` and shadcn/ui components (built JS).
+Every Oriz site uses the same parts, so every site has the same header, sidebar, cards and frame.
+
+## Setup (every site)
+
+Site CSS, in this order:
+
+```css
+@import "@chirag127/oriz-design/globals.css";
+@import "@chirag127/oriz-shell/shell.css";
+```
+
+`shell.css` adds `@source` for the built JS (`dist`) and the source (`src`), so Tailwind generates every shell
+class. Do not replace it with a hand-written `@source` that lists only `src` or only `src/astro`: the shadcn
+button classes live in `dist/ui/button.js`, and without them buttons lose their height and keep a 1px border
+(the "bordered oval" nav buttons seen on /tools/text/, /tools/calc/ and /apps/chat/ in December 2026).
+
+Do not override `--radius` to change nav buttons. Shell nav items, search, theme and menu buttons use a fixed
+`rounded-[0.5rem]` (rounded-md at the default radius), so a site radius cannot turn them into pills.
+
+## Parts
+
+| Part | Astro | React (`@chirag127/oriz-shell/react`) |
+| --- | --- | --- |
+| Page frame | `PageFrame.astro` | `OrizPageFrame` |
+| Header | `Header.astro` | `OrizHeader` |
+| Sidebar | `Sidebar.astro` | `OrizSidebar` |
+| Link card grid | `CardGrid.astro`, `LinkCard.astro` | `OrizCardGrid`, `OrizLinkCard` |
+| On this page | `Toc.astro` | `OrizToc` |
+| Footer | `Footer.astro` | `OrizFooter` |
+
+Astro and React parts render the same HTML and the same classes (a test compares them). All classes live in
+`src/shell/classes.ts` (exported as `shellClasses`); the item logic lives in `src/shell/model.ts`.
+
+### Header props
+
+| Prop | Type | Notes |
+| --- | --- | --- |
+| `name` | `string` | Site name, for example `Oriz Text Tools`. |
+| `homeHref` | `string` | Logo link. |
+| `section` | `string?` | Label after "Oriz". Default: `name` without "Oriz". |
+| `nav` | `NavItem[]?` | Section home first, then section links. A repeated label is dropped. |
+| `tools` | `NavItem[]?` | Optional dropdown after the nav. Items already in `nav` are dropped. |
+| `toolsLabel` | `string?` | Dropdown label. Default `More tools`. A label that repeats a nav label becomes `More tools`. |
+| `searchItems` | `PaletteItem[]?` | Extra entries for the one kit search: `{ label, href, group?, hint? }`. |
+| `sidebar` | `SidebarProps?` | Sidebar items and groups for the phone menu. `PageFrame` fills it for you. |
+| `navLabel`, `allLabel`, `searchLabel` | `string?` | Landmark label (`Sections`), phone-menu home label (`Home`), search label (`Search`). |
+| `currentPath` | `string?` | Astro: default `Astro.url.pathname`. React: pass `usePathname()`. |
+
+Astro slot `actions` (React prop `actions`) adds buttons before search. Do not add a second search box: put
+site entries (docs sections, posts) into `searchItems`.
+
+Pattern: `nav` = section home plus its main pages; `tools` = the rest under "More tools".
+Do not put both "Tools" (`/tools/`) and a "Tools" dropdown in one header.
+
+### Sidebar props
+
+`items?: NavItem[]` (no heading), `groups?: { label, items, collapsible?, open? }[]`, `label?` (default
+`Sidebar`), `currentPath?`. A group with `collapsible: true` is a `<details>`; it starts open when it holds the
+current page. The current item gets `bg-muted font-medium` and `aria-current="page"`. Hidden below md (the
+items move into the header menu). Not sticky.
+
+### LinkCard and CardGrid props
+
+`LinkCard`: `title`, `href`, `description?`, `icon?` (a lucide-react component; Astro also has an `icon`
+slot), `badge?` (string or number), `arrow?`. `CardGrid`: `items: LinkCardItem[]`, `cols?: 2 | 3 | 4`
+(default 3), `label?`. Look: shadcn card, `rounded-xl border`, hover `bg-muted/50`. `CategoryGrid` uses it.
+
+### Toc props
+
+`items: { id, label, depth? }[]`, `title?` (default `On this page`). Right column only, hidden below lg, not
+sticky. Links have `data-toc="<id>"` for an optional scroll-spy script.
+
+### Footer props
+
+`name`, `blurb`, `sectionTitle?`, `links?`, `toolsTitle?`, `tools?`, `more?`, `credit?`, `sourceHref?`
+(default `https://github.com/chirag127`). The bottom line says "Open source under AGPL-3.0-or-later".
+Legal column: Privacy policy, Terms of use, Cookies (`/legal/cookies/`). An old "Source code (MIT)" label
+loses the "(MIT)".
+
+### PageFrame props
+
+All `BaseLayout` props (`title`, `description`, `siteName`, `siteUrl`, `jsonLd?`, `breadcrumbs?`,
+`isAppPage?`, `noindex?`, `ogImage?`) plus `header: HeaderProps`, `sidebar?: SidebarProps`,
+`toc?: TocItem[]`, `tocTitle?`, `footer: FooterProps`. Slots: default, `head`, `header-actions`, `aside`,
+`after-main`, `body-end`. Width: content `max-w-7xl`; with a TOC, two columns `minmax(0,1fr) 17rem` from lg.
+Padding: `px-4 py-6 sm:px-6 lg:px-8`.
+
+## Astro usage
+
+```astro
+---
+import '~/styles/global.css';
+import PageFrame from '@chirag127/oriz-shell/PageFrame.astro';
+import CardGrid from '@chirag127/oriz-shell/CardGrid.astro';
+import { FileTextIcon } from 'lucide-react';
+---
+<PageFrame
+  title="Text tools | Oriz" description="Free text tools." siteName="Oriz Text Tools" siteUrl="https://oriz.in"
+  header={{ name: 'Oriz Text Tools', homeHref: '/tools/text/', nav: [{ label: 'Text tools', href: '/tools/text/' }], tools }}
+  sidebar={{ groups: [{ label: 'Counting', items: [{ label: 'Word counter', href: '/tools/text/word-counter/' }] }] }}
+  footer={{ name: 'Oriz Text Tools', blurb: 'Free text tools that run in your browser.' }}
+>
+  <h1>Text tools</h1>
+  <CardGrid items={[{ title: 'Word counter', href: '/tools/text/word-counter/', description: 'Count words.', icon: FileTextIcon, arrow: true }]} />
+</PageFrame>
+```
+
+Article pages pass `toc={[{ id: 'setup', label: 'Setup' }]}`. `GuideLayout` already puts its TOC in the
+right column.
+
+## React usage (Next.js, Vite)
+
+```tsx
+import { OrizCardGrid, OrizPageFrame, shellClasses, themeInitScript } from '@chirag127/oriz-shell/react';
+
+// <head>: <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+// <body className={shellClasses.frame.body}>
+<OrizPageFrame currentPath={pathname} header={{ name: 'Oriz Chat', homeHref: '/apps/chat/' }} footer={{ name: 'Oriz Chat', blurb: 'Chat in your browser.' }}>
+  <OrizCardGrid items={cards} cols={2} />
+</OrizPageFrame>
+```
+
+`OrizHeader` is a client component (theme menu, Ctrl+K palette). The others have no hooks. The demo page
+`examples/next-demo/app/(oriz)/shell/` and the docs page `site/src/pages/shell.astro` show every part.
 
 ## AdSlot (FR-87)
 

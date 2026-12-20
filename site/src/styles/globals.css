@@ -1,6 +1,5 @@
 @import "@chirag127/oriz-design/globals.css";
-@source "../../node_modules/@chirag127/oriz-shell/dist";
-@source "../../node_modules/@chirag127/oriz-shell/src/astro";
+@import "@chirag127/oriz-shell/shell.css";
 
 .prose-docs h2 {
   @apply mt-10 mb-3 scroll-mt-20 text-xl font-semibold;
@@ -11,10 +10,10 @@
 .prose-docs p {
   @apply my-3 leading-7;
 }
-.prose-docs ul {
+.prose-docs ul:not(.list-none) {
   @apply my-3 list-disc space-y-1 pl-6;
 }
-.prose-docs a {
+.prose-docs a:not(.pager):not(.page-action) {
   @apply underline underline-offset-4;
 }
 .prose-docs :not(pre) > code {
@@ -31,13 +30,6 @@
   @apply border-b px-2 py-2 text-left align-top;
 }
 
-.docs-grid {
-  @apply grid w-full gap-8 px-4 py-6 sm:px-6 lg:grid-cols-[15rem_minmax(0,1fr)] xl:grid-cols-[15rem_minmax(0,1fr)_13rem];
-}
-.docs-side,
-.docs-toc {
-  @apply sticky top-20 max-h-[calc(100dvh-6rem)] self-start overflow-y-auto;
-}
 .prose-docs {
   @apply text-[17px];
 }

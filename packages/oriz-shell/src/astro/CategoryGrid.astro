@@ -1,5 +1,7 @@
 ---
-import Count from './Count.astro';
+// Catalog grid (name, path, description, status, live count) drawn with the kit link card.
+import type { LinkCardItem } from '../../dist/shell/model.js';
+import CardGrid from './CardGrid.astro';
 
 interface Entry {
   name: string;
@@ -12,13 +14,13 @@ interface Props {
   entries: Entry[];
 }
 const { entries } = Astro.props;
+const items: LinkCardItem[] = entries.map((e) => ({
+  title: e.name,
+  href: e.path,
+  description: e.description,
+  badge: e.status === 'live' ? `${e.liveCount.toLocaleString('en-IN')} live` : 'Coming soon',
+  arrow: true,
+}));
 ---
-<ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-  {entries.map((e) => (
-    <li class="rounded-lg border p-4">
-      <a href={e.path} class="font-semibold underline-offset-4 hover:underline">{e.name}</a>
-      <p class="text-sm text-muted-foreground">{e.description}</p>
-      {e.status === 'live' ? <Count value={e.liveCount} label="live" /> : <span class="text-sm">Coming soon</span>}
-    </li>
-  ))}
-</ul>
+
+<CardGrid items={items} />

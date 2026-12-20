@@ -1,8 +1,10 @@
 ---
 import { type NavItem, ORIZ_CATEGORIES } from '../../dist/index.js';
+import { frame } from '../../dist/shell/classes.js';
 import BaseLayout from './BaseLayout.astro';
 import Footer from './Footer.astro';
 import Header from './Header.astro';
+import Toc from './Toc.astro';
 
 type Link = { label: string; href: string };
 
@@ -85,7 +87,7 @@ const hasAside = toc.length > 0 || Astro.slots.has('aside');
   <slot name="head" slot="head" />
   <slot name="sidebar" slot="sidebar" />
   <Header slot="header" name={name} homeHref={homeHref} badge={badge} section={section} nav={nav} tools={menu} />
-  <div data-guide-layout class:list={['mx-auto grid w-full max-w-7xl gap-8', hasAside && 'lg:grid-cols-[minmax(0,1fr)_17rem]']}>
+  <div data-guide-layout class={hasAside ? frame.withToc : frame.inner}>
     <div class="min-w-0">
       {
         summary && (
@@ -145,17 +147,8 @@ const hasAside = toc.length > 0 || Astro.slots.has('aside');
     </div>
     {
       hasAside && (
-        <aside aria-label="Guide contents" class="order-first lg:order-none lg:self-start lg:sticky lg:top-4">
-          {toc.length > 0 && <nav aria-label="On this page" class="rounded-lg border bg-card p-4 text-sm">
-            <p class="mb-2 font-semibold">On this page</p>
-            <ul class="grid gap-1.5">
-              {toc.map((t) => (
-                <li class:list={[(t.depth ?? 2) === 3 && 'pl-3', (t.depth ?? 2) >= 4 && 'pl-6']}>
-                  <a href={`#${t.id}`} class="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">{t.label}</a>
-                </li>
-              ))}
-            </ul>
-          </nav>}
+        <aside aria-label="Page tools" class={frame.tocColumn}>
+          <Toc items={toc} />
           <slot name="aside" />
         </aside>
       )

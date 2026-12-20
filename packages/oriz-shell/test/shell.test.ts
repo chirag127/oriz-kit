@@ -19,12 +19,17 @@ describe('oriz-shell', () => {
 });
 
 import { filterPalette, resolveDark } from '../src/client.js';
+import * as classMap from '../src/shell/classes.js';
 
 describe('oriz-shell owner rules', () => {
   const header = readFileSync(new URL('../src/astro/Header.astro', import.meta.url), 'utf8');
-  it('header is not sticky on desktop', () => {
-    expect(header).toContain('lg:static');
-    expect(header).not.toContain('lg:sticky');
+  const shellClasses = readFileSync(new URL('../src/shell/classes.ts', import.meta.url), 'utf8');
+  it('header is not sticky at any width (owner: nothing sticky)', () => {
+    expect(header).not.toMatch(/\bsticky\b/);
+    const all = Object.values(classMap).flatMap((part) => (typeof part === 'object' ? Object.values(part) : []));
+    expect(all.length).toBeGreaterThan(20);
+    for (const value of all)
+      expect(String(value).split(/\s+/)).not.toEqual(expect.arrayContaining([expect.stringMatching(/(^|:)sticky$/)]));
   });
   it('has a Ctrl+K palette and a Tools menu', () => {
     expect(header).toContain('data-oriz-palette-open');
@@ -42,8 +47,10 @@ describe('oriz-shell owner rules', () => {
   });
   it('footer has 4 link columns', () => {
     const footer = readFileSync(new URL('../src/astro/Footer.astro', import.meta.url), 'utf8');
-    expect(footer).toContain('lg:grid-cols-4');
-    expect(footer).toContain("title: 'Legal'");
+    const model = readFileSync(new URL('../src/shell/model.ts', import.meta.url), 'utf8');
+    expect(footer).toContain('footerColumns');
+    expect(shellClasses).toContain('lg:grid-cols-4');
+    expect(model).toContain("title: 'Legal'");
   });
 });
 
@@ -86,7 +93,9 @@ describe('oriz-shell GuideLayout', () => {
     expect(layout).toContain('ORIZ_CATEGORIES');
   });
   it('is two columns on large screens', () => {
-    expect(layout).toContain('lg:grid-cols-[minmax(0,1fr)_17rem]');
+    const shellClasses = readFileSync(new URL('../src/shell/classes.ts', import.meta.url), 'utf8');
+    expect(layout).toContain('frame.withToc');
+    expect(shellClasses).toContain('lg:grid-cols-[minmax(0,1fr)_17rem]');
   });
   it('exports the layout and callout', () => {
     const pkg = readFileSync(new URL('../package.json', import.meta.url), 'utf8');

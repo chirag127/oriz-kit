@@ -1,66 +1,3 @@
-interface Entry {
-  t: string;
-  s: string;
-  h: string;
-}
-
-function initSearch() {
-  const dlg = document.getElementById('search') as HTMLDialogElement | null;
-  const q = document.getElementById('search-q') as HTMLInputElement | null;
-  const out = document.getElementById('search-results');
-  const raw = document.getElementById('search-index')?.textContent;
-  if (!dlg || !q || !out || !raw) return;
-  const index = JSON.parse(raw) as Entry[];
-  let hits: Entry[] = index;
-  const render = () => {
-    const term = q.value.trim().toLowerCase();
-    hits = term ? index.filter((e) => `${e.t} ${e.s}`.toLowerCase().includes(term)) : index;
-    out.replaceChildren(
-      ...(hits.length
-        ? hits.map((e, i) => {
-            const li = document.createElement('li');
-            const a = document.createElement('a');
-            a.href = e.h;
-            a.className = 'block rounded-md px-3 py-2 hover:bg-accent focus:bg-accent focus:outline-none';
-            if (i === 0) a.setAttribute('data-first', '');
-            const t = document.createElement('span');
-            t.className = 'block font-medium';
-            t.textContent = e.t;
-            const s = document.createElement('span');
-            s.className = 'block text-sm text-foreground/70';
-            s.textContent = e.s;
-            a.append(t, s);
-            li.append(a);
-            return li;
-          })
-        : [
-            Object.assign(document.createElement('li'), { className: 'px-3 py-2 text-sm', textContent: 'No results.' }),
-          ]),
-    );
-  };
-  const open = () => {
-    q.value = '';
-    render();
-    dlg.showModal();
-    q.focus();
-  };
-  for (const b of document.querySelectorAll('[data-search-open]')) b.addEventListener('click', open);
-  document.addEventListener('keydown', (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-      e.preventDefault();
-      open();
-    }
-  });
-  q.addEventListener('input', render);
-  q.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && hits[0]) location.href = hits[0].h;
-  });
-  dlg.addEventListener('click', (e) => {
-    if (e.target === dlg) dlg.close();
-  });
-  out.addEventListener('click', () => dlg.close());
-}
-
 function initToc() {
   const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-toc]')];
   if (!links.length || !('IntersectionObserver' in window)) return;
@@ -183,24 +120,10 @@ function initActions() {
     });
 }
 
-function initDrawer() {
-  const d = document.getElementById('docs-drawer') as HTMLDialogElement | null;
-  if (!d) return;
-  for (const b of document.querySelectorAll('[data-nav-open]')) b.addEventListener('click', () => d.showModal());
-  d.querySelector('[data-nav-close]')?.addEventListener('click', () => d.close());
-  d.addEventListener('click', (e) => {
-    if (e.target === d) d.close();
-  });
-}
-
 export function initDocs() {
-  initDrawer();
-  if (/Mac|iPhone|iPad/.test(navigator.platform))
-    for (const k of document.querySelectorAll('[data-kbd]')) k.textContent = '⌘K';
   initAnchors();
   document.querySelectorAll<HTMLElement>('[data-content] pre').forEach(addCopy);
   initTabs();
   initToc();
-  initSearch();
   initActions();
 }

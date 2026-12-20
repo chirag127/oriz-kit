@@ -1,53 +1,37 @@
 ---
-import { LEGAL_LINKS, type NavItem } from '../../dist/index.js';
-import { Separator } from '../../dist/ui/separator.js';
+// Oriz site footer: about, up to 3 link columns plus Legal (Privacy policy, Terms of use, Cookies), and the
+// AGPL-3.0-or-later license line. Same HTML and classes as the React OrizFooter (src/react/footer.tsx).
+import { footer as c } from '../../dist/shell/classes.js';
+import { type FooterProps, footerColumns, LEGAL_LINKS, ORIZ_LICENSE, ORIZ_SOURCE_URL } from '../../dist/shell/model.js';
 
-interface Props {
-  name: string;
-  blurb: string;
-  sectionTitle?: string;
-  links?: readonly NavItem[];
-  toolsTitle?: string;
-  tools?: readonly NavItem[];
-  more?: readonly NavItem[];
-  credit?: string;
-}
-const {
-  name,
-  blurb,
-  sectionTitle = 'Links',
-  links = [],
-  toolsTitle = 'Tools',
-  tools = [],
-  more = [],
-  credit = '',
-} = Astro.props;
+type Props = FooterProps;
+const { name, blurb, credit = '', sourceHref = ORIZ_SOURCE_URL } = Astro.props;
 const year = new Date().getFullYear();
-const moreLinks: readonly NavItem[] = [{ label: 'Oriz home', href: 'https://oriz.in/' }, ...more];
-const columns = [
-  { title: sectionTitle, items: links },
-  { title: toolsTitle, items: tools },
-  { title: 'More', items: moreLinks },
-  { title: 'Legal', items: LEGAL_LINKS },
-].filter((c) => c.items.length > 0);
-const linkClass = 'text-muted-foreground hover:text-foreground hover:underline';
+const columns = footerColumns(Astro.props, LEGAL_LINKS);
 ---
 
-<footer class="mt-16 border-t">
-  <div class="grid gap-8 px-4 py-10 text-sm sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
-    <div class="space-y-2">
-      <p class="font-semibold">{name}</p>
-      <p class="text-muted-foreground">{blurb}</p>
+<footer class={c.root}>
+  <div class={c.grid}>
+    <div class={c.about}>
+      <p class={c.name}>{name}</p>
+      <p class={c.blurb}>{blurb}</p>
     </div>
     {
-      columns.map((c) => (
-        <nav aria-label={`Footer: ${c.title}`}>
-          <p class="mb-2 font-semibold">{c.title}</p>
-          <ul class="grid gap-1">{c.items.map((l) => <li><a class={linkClass} href={l.href}>{l.label}</a></li>)}</ul>
+      columns.map((col) => (
+        <nav aria-label={`Footer: ${col.title}`}>
+          <p class={c.title}>{col.title}</p>
+          <ul class={c.list}>
+            {col.items.map((l) => (
+              <li>
+                <a class={c.link} href={l.href}>{l.label}</a>
+              </li>
+            ))}
+          </ul>
         </nav>
       ))
     }
   </div>
-  <Separator />
-  <p class="px-4 py-4 text-center text-xs text-muted-foreground">© {year} Oriz by Chirag Singhal. {credit}</p>
+  <p class={c.bottom}>
+    © {year} Oriz by Chirag Singhal. Open source under <a class={c.bottomLink} href={sourceHref}>{ORIZ_LICENSE}</a>. {credit}
+  </p>
 </footer>

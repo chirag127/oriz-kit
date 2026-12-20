@@ -1,6 +1,9 @@
 export * from './client.js';
 export { useIsMobile } from './hooks/use-mobile.js';
 export { cn } from './lib/utils.js';
+export * as shellClasses from './shell/classes.js';
+export { cardGridClass, tocItemClass } from './shell/classes.js';
+export * from './shell/model.js';
 export * from './ui/accordion.js';
 export * from './ui/alert.js';
 export { Badge, badgeVariants } from './ui/badge.js';
@@ -23,14 +26,7 @@ export * from './ui/tabs.js';
 export * from './ui/textarea.js';
 export * from './ui/tooltip.js';
 
-export type NavItem = { label: string; href: string };
-
-/** Root legal pages shared by every oriz.in site. */
-export const LEGAL_LINKS: readonly NavItem[] = [
-  { label: 'Privacy policy', href: '/legal/privacy/' },
-  { label: 'Terms of use', href: '/legal/terms/' },
-  { label: 'Cookie policy', href: '/legal/cookies/' },
-];
+import type { NavItem } from './shell/model.js';
 
 /** The 18 Oriz categories, each served at oriz.in/<slug>/. */
 export const ORIZ_CATEGORIES: readonly NavItem[] = [

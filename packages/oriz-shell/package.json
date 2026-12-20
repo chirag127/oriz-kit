@@ -1,7 +1,7 @@
 {
   "name": "@chirag127/oriz-shell",
   "version": "0.1.0",
-  "description": "Oriz site shell for Astro: BaseLayout, ToolLayout, Header, Footer, Sidebar and shadcn/ui components, extracted from oriz-pdf.",
+  "description": "Oriz site shell for Astro and React: page frame, header, sidebar, link cards, TOC, footer, BaseLayout, ToolLayout and shadcn/ui components.",
   "license": "AGPL-3.0-or-later",
   "type": "module",
   "author": "Chirag Singhal",
@@ -16,6 +16,8 @@
   "files": [
     "dist",
     "src/astro",
+    "src/shell",
+    "shell.css",
     "README.md",
     "components.json",
     "ads.txt.template"
@@ -33,6 +35,11 @@
       "types": "./dist/ui/*.d.ts",
       "import": "./dist/ui/*.js"
     },
+    "./react": {
+      "types": "./dist/react/index.d.ts",
+      "import": "./dist/react/index.js"
+    },
+    "./shell.css": "./shell.css",
     "./BaseLayout.astro": "./src/astro/BaseLayout.astro",
     "./ToolLayout.astro": "./src/astro/ToolLayout.astro",
     "./ToolPage.astro": "./src/astro/ToolPage.astro",
@@ -50,15 +57,19 @@
     "./ShareButtons.astro": "./src/astro/ShareButtons.astro",
     "./ReviewPage.astro": "./src/astro/ReviewPage.astro",
     "./AdSlot.astro": "./src/astro/AdSlot.astro",
-    "./Analytics.astro": "./src/astro/Analytics.astro"
+    "./Analytics.astro": "./src/astro/Analytics.astro",
+    "./PageFrame.astro": "./src/astro/PageFrame.astro",
+    "./CardGrid.astro": "./src/astro/CardGrid.astro",
+    "./LinkCard.astro": "./src/astro/LinkCard.astro",
+    "./Toc.astro": "./src/astro/Toc.astro"
   },
   "dependencies": {
+    "@base-ui/react": "1.9.0",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
+    "cmdk": "1.1.1",
     "radix-ui": "1.8.4",
-    "tailwind-merge": "3.7.3",
-    "@base-ui/react": "1.9.0",
-    "cmdk": "1.1.1"
+    "tailwind-merge": "3.7.3"
   },
   "peerDependencies": {
     "astro": "^7.5.1",
@@ -67,8 +78,11 @@
     "react-dom": "^19.3.0"
   },
   "devDependencies": {
+    "@astrojs/react": "7.1.9",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
+    "astro": "7.5.1",
+    "happy-dom": "21.0.4",
     "lucide-react": "1.90.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"

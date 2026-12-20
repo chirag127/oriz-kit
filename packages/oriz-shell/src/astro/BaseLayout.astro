@@ -1,5 +1,6 @@
 ---
-import type { NavItem } from '../../dist/index.js';
+import { frame } from '../../dist/shell/classes.js';
+import type { NavItem } from '../../dist/shell/model.js';
 import Analytics from './Analytics.astro';
 import Breadcrumbs from './Breadcrumbs.astro';
 
@@ -94,15 +95,12 @@ const safeJson = (data: unknown): string => JSON.stringify(data).replace(/</g, '
     {graph.map((item) => <script type="application/ld+json" set:html={safeJson(item)} />)}
     <slot name="head" />
   </head>
-  <body class="min-h-svh antialiased" data-app-page={isAppPage ? 'true' : 'false'}>
-    <a
-      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground"
-      href="#main">Skip to main content</a
-    >
+  <body class={frame.body} data-app-page={isAppPage ? 'true' : 'false'}>
+    <a class={frame.skip} href="#main">Skip to main content</a>
     <slot name="header" />
-    <div class="flex">
+    <div class={frame.row}>
       <slot name="sidebar" />
-      <main id="main" tabindex="-1" class="w-full min-w-0 flex-1 px-4 py-6 outline-none sm:px-6 lg:px-8">
+      <main id="main" tabindex="-1" class={frame.main}>
         {breadcrumbs.length > 0 && <Breadcrumbs items={breadcrumbs} />}
         <slot />
         <slot name="after-main" />

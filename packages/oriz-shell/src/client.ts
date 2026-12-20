@@ -30,6 +30,61 @@ export function applyTheme(root: HTMLElement, choice: ThemeChoice, systemDark: b
   root.classList.toggle('dark', resolveDark(choice, systemDark));
 }
 
+/**
+ * Inline <head> script that sets the `dark` class before first paint. Astro BaseLayout inlines the same code.
+ * React sites: `<script dangerouslySetInnerHTML={{ __html: themeInitScript }} />`.
+ */
+export const themeInitScript =
+  "(()=>{let s=null;try{s=localStorage.getItem('theme')}catch{}const d=s==='dark'||(s!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d)})();";
+
+/**
+ * Wires the shell header: theme choice buttons ([data-theme-choice]), and closing open menus
+ * (details[data-oriz-menu]) on an outside click or Escape. Astro Header and React OrizHeader both call it.
+ * Returns a cleanup function.
+ */
+export function initShellMenus(doc: Document = document): () => void {
+  const root = doc.documentElement;
+  const media = doc.defaultView?.matchMedia('(prefers-color-scheme: dark)');
+  const sync = () => {
+    const choice = readTheme();
+    applyTheme(root, choice, media?.matches ?? false);
+    for (const b of doc.querySelectorAll<HTMLButtonElement>('[data-theme-choice]')) {
+      b.setAttribute('aria-pressed', String(b.dataset.themeChoice === choice));
+    }
+  };
+  const choose = (e: Event) => {
+    const t = e.target as Element | null;
+    const b = typeof t?.closest === 'function' ? t.closest<HTMLButtonElement>('[data-theme-choice]') : null;
+    if (!b) return;
+    writeTheme(b.dataset.themeChoice as ThemeChoice);
+    sync();
+    b.closest('details')?.removeAttribute('open');
+  };
+  const outside = (e: Event) => {
+    for (const d of doc.querySelectorAll('details[data-oriz-menu][open]')) {
+      if (!d.contains(e.target as Node)) d.removeAttribute('open');
+    }
+  };
+  const onEscape = (e: KeyboardEvent) => {
+    if (e.key !== 'Escape') return;
+    for (const d of doc.querySelectorAll('details[data-oriz-menu][open]')) {
+      d.removeAttribute('open');
+      d.querySelector<HTMLElement>('summary')?.focus();
+    }
+  };
+  sync();
+  media?.addEventListener('change', sync);
+  doc.addEventListener('click', choose);
+  doc.addEventListener('click', outside);
+  doc.addEventListener('keydown', onEscape);
+  return () => {
+    media?.removeEventListener('change', sync);
+    doc.removeEventListener('click', choose);
+    doc.removeEventListener('click', outside);
+    doc.removeEventListener('keydown', onEscape);
+  };
+}
+
 /** Indexes of labels that contain every word of the query, in order of the input list. */
 export function filterPalette(labels: readonly string[], query: string): number[] {
   const words = query.toLowerCase().trim().split(/\s+/).filter(Boolean);

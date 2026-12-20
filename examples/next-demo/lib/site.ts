@@ -15,4 +15,4 @@ export const DEMO_IDS = {
   adsenseClient: 'ca-pub-0000000000000000',
 } as const;
 
-export const PAGES = ['', 'guide'] as const;
+export const PAGES = ['', 'guide', 'shell'] as const;

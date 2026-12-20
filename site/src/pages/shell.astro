@@ -1,0 +1,128 @@
+---
+// Demo of every shared shell part: PageFrame, Header (nav, More tools, one search, theme, phone menu), Sidebar
+// (items, groups, a collapsible group), CardGrid and LinkCard, Toc in the right column, and Footer.
+import '../styles/globals.css';
+import CardGrid from '@chirag127/oriz-shell/CardGrid.astro';
+import PageFrame from '@chirag127/oriz-shell/PageFrame.astro';
+import { BookOpenIcon, CalculatorIcon, FileTextIcon, WrenchIcon } from 'lucide-react';
+
+const nav = [
+  { label: 'Docs', href: '/docs/' },
+  { label: 'Shell parts', href: '/docs/shell/' },
+  { label: 'Docs', href: '/docs/again/' },
+];
+const tools = [
+  { label: 'Word counter', href: '/tools/text/word-counter/' },
+  { label: 'Case converter', href: '/tools/text/case/' },
+  { label: 'Shell parts', href: '/docs/shell/' },
+];
+const sidebar = {
+  items: [{ label: 'Shell parts', href: '/docs/shell/' }],
+  groups: [
+    {
+      label: 'Getting started',
+      items: [
+        { label: 'Introduction', href: '/docs/' },
+        { label: 'Overview', href: '/docs/api/overview/' },
+      ],
+    },
+    {
+      label: 'Reference (opens and closes)',
+      collapsible: true,
+      items: [
+        { label: 'File format', href: '/docs/api/schema/' },
+        { label: 'Fetching data', href: '/docs/api/fetching/' },
+        { label: 'Versioning', href: '/docs/api/versioning/' },
+        { label: 'Datasets', href: '/docs/api/datasets/' },
+      ],
+    },
+  ],
+};
+const toc = [
+  { id: 'header', label: 'Header' },
+  { id: 'cards', label: 'Cards' },
+  { id: 'cards-plain', label: 'Plain cards', depth: 3 },
+  { id: 'sidebar', label: 'Sidebar' },
+  { id: 'footer', label: 'Footer' },
+];
+const cards = [
+  {
+    title: 'Text tools',
+    href: '/tools/text/',
+    description: 'Count, clean and convert text.',
+    icon: FileTextIcon,
+    badge: 14,
+    arrow: true,
+  },
+  {
+    title: 'Calculators',
+    href: '/tools/calc/',
+    description: 'EMI, SIP and tax calculators.',
+    icon: CalculatorIcon,
+    badge: 'New',
+    arrow: true,
+  },
+  { title: 'Guides', href: '/blog/', description: 'Plain guides in 16 hubs.', icon: BookOpenIcon, arrow: true },
+  { title: 'Dev tools', href: '/tools/dev/', description: 'JSON, hashes and encoders.', icon: WrenchIcon },
+];
+const plain = [
+  { title: 'Overview', href: '/docs/api/overview/', description: 'URLs and limits.' },
+  { title: 'File format', href: '/docs/api/schema/', description: 'The JSON shape.' },
+];
+---
+<PageFrame
+  title="Shell parts | Oriz Docs"
+  description="Every shared Oriz shell part: page frame, header, sidebar, link cards, table of contents and footer."
+  siteName="Oriz Docs"
+  siteUrl="https://oriz.in"
+  breadcrumbs={[{ label: 'Docs', href: '/docs/' }, { label: 'Shell parts', href: '/docs/shell/' }]}
+  header={{
+    name: 'Oriz Docs',
+    section: 'Docs',
+    homeHref: '/docs/',
+    nav,
+    tools,
+    navLabel: 'Docs pages',
+    allLabel: 'Docs home',
+    searchItems: [{ label: 'Quick start', href: '/docs/#quick-start', group: 'Docs sections', hint: 'Introduction' }],
+  }}
+  sidebar={sidebar}
+  toc={toc}
+  footer={{
+    name: 'Oriz Docs',
+    blurb: 'Shared parts for every Oriz site.',
+    sectionTitle: 'Docs',
+    links: nav,
+    toolsTitle: 'Tools',
+    tools,
+    more: [{ label: 'Source code (MIT)', href: 'https://github.com/chirag127/oriz-kit' }],
+  }}
+>
+  <Fragment slot="head"><link rel="icon" href="/docs/favicon.svg" type="image/svg+xml" /></Fragment>
+  <article class="prose-docs max-w-[80ch]">
+    <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Shell parts</h1>
+    <p class="lead mt-3 text-lg text-muted-foreground">
+      This page uses every shared part. The same parts ship for Astro and for React.
+    </p>
+    <h2 id="header">Header</h2>
+    <p>
+      Nav items are plain ghost buttons with no border. The current page has a muted background. The repeated "Docs"
+      item is dropped, and the dropdown is named "More tools". There is one search button (Ctrl K) and one theme
+      button of the same height. On phones, the menu button holds the nav, the sidebar groups and the tools.
+    </p>
+    <h2 id="cards">Cards</h2>
+    <p>Link cards with an icon, a badge or count, and an arrow:</p>
+  </article>
+  <div class="my-6"><CardGrid items={cards} cols={2} label="Sections" /></div>
+  <article class="prose-docs max-w-[80ch]">
+    <h3 id="cards-plain">Plain cards</h3>
+    <p>Title and description only, two columns:</p>
+  </article>
+  <div class="my-6 max-w-[80ch]"><CardGrid items={plain} cols={2} /></div>
+  <article class="prose-docs max-w-[80ch]">
+    <h2 id="sidebar">Sidebar</h2>
+    <p>A plain list down the left edge, with group headings and one group that opens and closes. It is not sticky.</p>
+    <h2 id="footer">Footer</h2>
+    <p>The footer says AGPL-3.0-or-later. Its Legal column links to privacy, terms and cookies.</p>
+  </article>
+</PageFrame>

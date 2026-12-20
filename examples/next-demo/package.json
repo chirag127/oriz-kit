@@ -14,7 +14,9 @@
   "dependencies": {
     "@chirag127/ads": "workspace:*",
     "@chirag127/layout": "workspace:*",
+    "@chirag127/oriz-shell": "workspace:*",
     "@chirag127/seo": "workspace:*",
+    "lucide-react": "1.90.0",
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"

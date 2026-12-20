@@ -1,4 +1,5 @@
 ---
+import CardGrid from '@chirag127/oriz-shell/CardGrid.astro';
 import CodeTabs from '../components/CodeTabs.astro';
 import DocsLayout from '../layouts/DocsLayout.astro';
 
@@ -56,9 +57,9 @@ const faq = {
     {faqs.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}
   </div>
   <h2 id="next">Next steps</h2>
-  <div class="card-grid">
-    <a href="/docs/api/overview/"><span class="block font-semibold">Overview</span><span class="text-sm text-foreground/75">URLs and limits.</span></a>
-    <a href="/docs/api/schema/"><span class="block font-semibold">File format</span><span class="text-sm text-foreground/75">The JSON shape.</span></a>
-    <a href="/docs/api/fetching/"><span class="block font-semibold">Fetching data</span><span class="text-sm text-foreground/75">Code samples.</span></a>
-  </div>
+  <CardGrid cols={3} items={[
+    { title: 'Overview', href: '/docs/api/overview/', description: 'URLs and limits.', arrow: true },
+    { title: 'File format', href: '/docs/api/schema/', description: 'The JSON shape.', arrow: true },
+    { title: 'Fetching data', href: '/docs/api/fetching/', description: 'Code samples.', arrow: true },
+  ]} />
 </DocsLayout>

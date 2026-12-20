@@ -1,28 +1,61 @@
 ---
-import { buttonVariants, cn, type NavItem } from '../../dist/index.js';
+// Oriz sidebar: a full-height plain list down the left edge (as on oriz.in home). Not sticky. Hidden below md;
+// pass the same props to Header `sidebar` so the items appear in the phone menu.
+// Same HTML and classes as the React OrizSidebar (src/react/sidebar.tsx).
+import { ChevronDownIcon } from 'lucide-react';
+import { sidebar as c, join } from '../../dist/shell/classes.js';
+import { isCurrentPath, type SidebarProps, sidebarSections } from '../../dist/shell/model.js';
 
-interface Props {
-  items: readonly NavItem[];
-  label?: string;
-}
-const { items, label = 'Sections' } = Astro.props;
-const current = Astro.url.pathname;
+type Props = SidebarProps;
+const { label = 'Sidebar' } = Astro.props;
+const current = Astro.props.currentPath ?? Astro.url.pathname;
+const sections = sidebarSections(Astro.props, current);
+const on = (href: string) => isCurrentPath(href, current);
 ---
 
-<nav aria-label={label} class="hidden w-56 shrink-0 border-r p-3 md:block">
-  <ul class="grid gap-1">
-    {
-      items.map((item) => (
-        <li>
-          <a
-            href={item.href}
-            aria-current={current === item.href ? 'page' : undefined}
-            class={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'w-full justify-start', current === item.href && 'bg-muted font-medium text-foreground')}
-          >
-            {item.label}
-          </a>
-        </li>
-      ))
-    }
-  </ul>
+<nav aria-label={label} class={c.root}>
+  {
+    sections.map((s) =>
+      s.label === undefined ? (
+        <ul class={c.list}>
+          {s.items.map((item) => (
+            <li>
+              <a href={item.href} aria-current={on(item.href) ? 'page' : undefined} class={join(c.item, on(item.href) && c.itemCurrent)}>
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : s.collapsible ? (
+        <details class={join(c.group, c.details)} open={s.open}>
+          <summary class={c.summary}>
+            {s.label}
+            <ChevronDownIcon className={c.chevron} aria-hidden="true" />
+          </summary>
+          <ul class={c.groupList}>
+            {s.items.map((item) => (
+              <li>
+                <a href={item.href} aria-current={on(item.href) ? 'page' : undefined} class={join(c.item, on(item.href) && c.itemCurrent)}>
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : (
+        <div class={c.group}>
+          <p data-oriz-sidebar-heading class={c.heading}>{s.label}</p>
+          <ul class={c.groupList}>
+            {s.items.map((item) => (
+              <li>
+                <a href={item.href} aria-current={on(item.href) ? 'page' : undefined} class={join(c.item, on(item.href) && c.itemCurrent)}>
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ),
+    )
+  }
 </nav>

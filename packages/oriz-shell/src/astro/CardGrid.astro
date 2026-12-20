@@ -1,0 +1,25 @@
+---
+// Grid of kit link cards: 1 column on phones, 2 from sm, `cols` (default 3) from lg.
+// Same HTML as the React OrizCardGrid (src/react/card-grid.tsx).
+import { cardGridClass } from '../../dist/shell/classes.js';
+import type { CardGridCols, LinkCardItem } from '../../dist/shell/model.js';
+import LinkCard from './LinkCard.astro';
+
+interface Props {
+  items: readonly LinkCardItem[];
+  cols?: CardGridCols;
+  /** Optional aria-label for the list. */
+  label?: string;
+}
+const { items, cols = 3, label } = Astro.props;
+---
+
+<ul class={cardGridClass(cols)} aria-label={label}>
+  {
+    items.map((item) => (
+      <li>
+        <LinkCard {...item} />
+      </li>
+    ))
+  }
+</ul>

@@ -1,0 +1,30 @@
+---
+// "On this page" table of contents for article pages. Goes in the right column (PageFrame `toc`). Hidden below
+// lg, not sticky. Links carry data-toc="<id>" for an optional scroll-spy script.
+// Same HTML and classes as the React OrizToc (src/react/toc.tsx).
+import { toc as c, tocItemClass } from '../../dist/shell/classes.js';
+import type { TocItem } from '../../dist/shell/model.js';
+
+interface Props {
+  items: readonly TocItem[];
+  title?: string;
+}
+const { items, title = 'On this page' } = Astro.props;
+---
+
+{
+  items.length > 0 && (
+    <nav aria-label={title} class={c.root}>
+      <p class={c.title}>{title}</p>
+      <ul class={c.list}>
+        {items.map((t) => (
+          <li>
+            <a href={`#${t.id}`} data-toc={t.id} class={tocItemClass(t.depth)}>
+              {t.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}

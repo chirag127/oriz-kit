@@ -1,0 +1,9 @@
+/*
+ * Tailwind v4 sources for @chirag127/oriz-shell. Import it after the design tokens:
+ *   @import "@chirag127/oriz-design/globals.css";
+ *   @import "@chirag127/oriz-shell/shell.css";
+ * It scans the built JS (shadcn ui, React parts) and the source (Astro parts and the shared class list),
+ * so every shell class is generated. Without it, buttons lose their height and keep a visible border.
+ */
+@source "./dist";
+@source "./src";

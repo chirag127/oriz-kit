@@ -1,11 +1,32 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import type { NavItem } from '../index.js';
+import type { PaletteItem } from '../shell/model.js';
 import { CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from './command.js';
 
-/** Ctrl+K command palette built on shadcn Command. Opens on Ctrl/Cmd+K or any [data-oriz-palette-open] click. */
-export function OrizCommandPalette({ items }: { items: readonly NavItem[] }) {
+/** Group items by `group` (default "Pages"), keeping the first-seen order of groups and items. */
+export function groupPalette(items: readonly PaletteItem[]): { heading: string; items: PaletteItem[] }[] {
+  const groups = new Map<string, PaletteItem[]>();
+  for (const item of items) {
+    const heading = item.group ?? 'Pages';
+    const list = groups.get(heading) ?? [];
+    list.push(item);
+    groups.set(heading, list);
+  }
+  return [...groups].map(([heading, list]) => ({ heading, items: list }));
+}
+
+/**
+ * The one Ctrl+K search of every Oriz site, built on shadcn Command. Opens on Ctrl/Cmd+K or any
+ * [data-oriz-palette-open] click. Sites add their own entries (docs sections, posts) as items with a `group`.
+ */
+export function OrizCommandPalette({
+  items,
+  placeholder = 'Type to search pages and tools',
+}: {
+  items: readonly PaletteItem[];
+  placeholder?: string;
+}) {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -25,17 +46,28 @@ export function OrizCommandPalette({ items }: { items: readonly NavItem[] }) {
     };
   }, []);
   return (
-    <CommandDialog open={open} onOpenChange={setOpen} title="Search pages" description="Type to search pages and tools">
-      <CommandInput placeholder="Type to search pages and tools" />
+    <CommandDialog open={open} onOpenChange={setOpen} title="Search" description={placeholder}>
+      <CommandInput placeholder={placeholder} />
       <CommandList>
         <CommandEmpty>No results.</CommandEmpty>
-        <CommandGroup heading="Pages">
-          {items.map((i) => (
-            <CommandItem key={i.href} value={i.label} onSelect={() => window.location.assign(i.href)}>
-              {i.label}
-            </CommandItem>
-          ))}
-        </CommandGroup>
+        {groupPalette(items).map((g) => (
+          <CommandGroup key={g.heading} heading={g.heading}>
+            {g.items.map((i) => (
+              <CommandItem
+                key={i.href}
+                value={`${i.label} ${i.href}`}
+                keywords={i.hint ? [i.hint] : undefined}
+                onSelect={() => {
+                  setOpen(false);
+                  window.location.assign(i.href);
+                }}
+              >
+                <span>{i.label}</span>
+                {i.hint && <span className="ml-auto truncate text-xs text-muted-foreground">{i.hint}</span>}
+              </CommandItem>
+            ))}
+          </CommandGroup>
+        ))}
       </CommandList>
     </CommandDialog>
   );
