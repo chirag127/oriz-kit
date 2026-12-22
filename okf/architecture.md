@@ -1,13 +1,11 @@
 ---
 type: Architecture
 title: oriz-kit architecture
-description: How the oriz-kit packages, the demo app, the checks and the release flow fit together.
+description: "How the oriz-kit packages, the demo app, the checks and the release flow fit together."
 tags: [architecture, nextjs, pnpm, changesets]
-generated:
-  by: claude
-  at: 2026-12-10
-updated: 2026-12-11
-verified: 2026-12-10
+generated: { by: "omp/gemini-4-carbon", at: "2026-12-22T20:00:00Z" }
+x-legacy-updated: 2026-12-11
+x-legacy-verified-date: "2026-12-10"
 ---
 
 # oriz-kit architecture

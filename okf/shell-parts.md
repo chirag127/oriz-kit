@@ -1,12 +1,10 @@
 ---
 type: Architecture
 title: Oriz shell parts
-description: The shared header, sidebar, link cards, table of contents, footer and page frame that every Oriz site uses, for Astro and React.
+description: "The shared header, sidebar, link cards, table of contents, footer and page frame that every Oriz site uses, for Astro and React."
 tags: [oriz-shell, layout, header, sidebar, cards, footer, react, astro]
-generated:
-  by: claude
-  at: 2026-12-21
-updated: 2026-12-21
+generated: { by: "omp/gemini-4-carbon", at: "2026-12-22T20:00:00Z" }
+x-legacy-updated: 2026-12-21
 ---
 
 # Oriz shell parts

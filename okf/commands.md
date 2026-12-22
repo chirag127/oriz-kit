@@ -1,13 +1,11 @@
 ---
 type: Reference
 title: oriz-kit commands
-description: Repo commands, what each one checks and what healthy output looks like.
+description: "Repo commands, what each one checks and what healthy output looks like."
 tags: [commands, ci, checks]
-generated:
-  by: claude
-  at: 2026-12-10
-updated: 2026-12-10
-verified: 2026-12-10
+generated: { by: "omp/gemini-4-carbon", at: "2026-12-22T20:00:00Z" }
+x-legacy-updated: 2026-12-10
+x-legacy-verified-date: "2026-12-10"
 ---
 
 # oriz-kit commands

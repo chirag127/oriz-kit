@@ -1,7 +1,7 @@
 ---
 okf_version: "0.3"
 title: oriz-kit knowledge index
-description: Shared npm packages for oriz.in Next.js static sites (repo chirag127/oriz-kit, renamed from web-kit on 2026-12-10).
+description: Shared package knowledge and Astro documentation commands for the legacy direct oriz-kit checkout.
 license: "AGPL-3.0-or-later"
 ---
 
@@ -12,4 +12,7 @@ license: "AGPL-3.0-or-later"
 - [shell-parts](shell-parts.md): shared header, sidebar, cards, TOC, footer and page frame (Astro and React).
 - [decisions](decisions.md): owner decisions that shape the kit (grill rounds 18 and 19).
 - Agent rules: `../AGENTS.md`.
-- Location: the `kit/` submodule of the top umbrella `chirag127/oriz-root` (with `apps/` = oriz-apps, `guides/` = oriz-guides).
+- Location: legacy direct `subs/oriz-kit` checkout in [oriz-site](../../../okf/index.md). Current root site links use the kit inside `subs/oriz-misc/subs/oriz-kit`.
+- Child package: [oriz-kit-packages-ai](../subs/oriz-kit-packages-ai/okf/index.md).
+- Docs commands run in `site/`: `pnpm install`, `pnpm build`, `pnpm typecheck`, `pnpm lint`, and `pnpm test`. Root package scripts build and check the shared packages and demo.
+- Push a child first, then update its pointer here and this checkout's pointer in oriz-site.

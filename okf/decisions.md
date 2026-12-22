@@ -1,13 +1,11 @@
 ---
 type: Policy
 title: oriz-kit decisions
-description: Owner decisions from grill rounds 18 and 19 (2026-12-10) that shape the kit.
+description: "Owner decisions from grill rounds 18 and 19 (2026-12-10) that shape the kit."
 tags: [decisions, nextjs, npm, renovate, analytics, ads]
-generated:
-  by: claude
-  at: 2026-12-10
-updated: 2026-12-10
-verified: 2026-12-10
+generated: { by: "omp/gemini-4-carbon", at: "2026-12-22T20:00:00Z" }
+x-legacy-updated: 2026-12-10
+x-legacy-verified-date: "2026-12-10"
 sources:
   - id: trusted
     resource: https://docs.npmjs.com/trusted-publishers
