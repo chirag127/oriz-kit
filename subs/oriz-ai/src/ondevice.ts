@@ -1,7 +1,7 @@
 /**
  * On-device helpers with transformers.js and Tesseract.js. Nothing downloads on its own: `download()` runs only
- * after the user taps, shows the size first, and the run helpers refuse a model that was not downloaded.
- * Models load from the Hugging Face CDN and stay in the browser cache.
+ * after the user taps, shows the size first, and the run helpers refuse a model not loaded in this instance.
+ * Models may load from the network even when previously cached, so each instance requires a new Download action.
  */
 
 export type OnDeviceTask = 'background-removal' | 'speech-to-text' | 'image-caption' | 'ocr';
@@ -168,7 +168,7 @@ export class NotDownloadedError extends Error {
 export interface OnDeviceOptions {
   transformers?: () => Promise<TransformersModule>;
   tesseract?: () => Promise<TesseractModule>;
-  /** Where the "downloaded" marks live. Defaults to `localStorage`; `null` keeps them in memory. */
+  /** Storage for obsolete download marks. Forget removes the legacy key; marks never authorize loading. */
   storage?: Storage | null;
 }
 
@@ -203,10 +203,11 @@ export function onDeviceModel(id: string): OnDeviceModel {
 }
 
 export interface OnDevice {
+  /** True only after a successful Download in this instance and until the model is forgotten. */
   isDownloaded(id: string): boolean;
-  /** Call only from a user tap. Loads the model (from the cache when it is there) and marks it downloaded. */
+  /** Call only from a user tap. Loads the model, potentially from the network, and marks it ready in this instance. */
   download(id: string, opts?: { onProgress?: (p: DownloadProgress) => void }): Promise<void>;
-  /** Removes the downloaded mark (the browser cache keeps the files until it is cleared). */
+  /** Invalidates this instance's runtime and removes legacy marks; cached files remain. */
   forget(id: string): void;
   /** Returns the transformers.js output (a RawImage with the background removed). */
   removeBackground(image: unknown, opts?: { model?: 'modnet' | 'birefnet-lite' }): Promise<unknown>;
@@ -217,21 +218,11 @@ export interface OnDevice {
 
 export function createOnDevice(opts: OnDeviceOptions = {}): OnDevice {
   const storage = opts.storage === null ? undefined : (opts.storage ?? defaultLocal());
-  let ready = new Set<string>();
-  try {
-    ready = new Set(JSON.parse(storage?.getItem(READY_KEY) ?? '[]') as string[]);
-  } catch {
-    // Unreadable marks: treat every model as not downloaded.
-  }
-  const save = () => {
-    try {
-      storage?.setItem(READY_KEY, JSON.stringify([...ready]));
-    } catch {
-      // Storage blocked: the in-memory mark still applies for this page.
-    }
-  };
+  const ready = new Set<string>();
   const pipes = new Map<string, Promise<Pipe>>();
   const workers = new Map<string, Promise<TesseractWorker>>();
+  const downloads = new Map<Promise<Pipe> | Promise<TesseractWorker>, number>();
+  const notReady = (id: string) => new NotDownloadedError(`Download ${onDeviceModel(id).label} first`);
 
   const loadPipe = (model: OnDeviceModel, onProgress?: (p: DownloadProgress) => void): Promise<Pipe> => {
     let pipe = pipes.get(model.id);
@@ -240,20 +231,26 @@ export function createOnDevice(opts: OnDeviceOptions = {}): OnDevice {
     const files = new Map<string, number>();
     const task = model.task === 'image-caption' ? 'image-text-to-text' : model.task;
     const pipeTask = task === 'speech-to-text' ? 'automatic-speech-recognition' : task;
-    pipe = opts.transformers().then((tf) => {
+    pipe = Promise.resolve().then(() => {
+      if (pipes.get(model.id) !== pipe) throw notReady(model.id);
+      return opts.transformers!();
+    }).then((tf) => {
+      if (pipes.get(model.id) !== pipe) throw notReady(model.id);
       if (tf.env) tf.env.allowLocalModels = false;
       return tf.pipeline(pipeTask, model.repo, {
         ...(model.dtype && { dtype: model.dtype }),
         ...(model.device && { device: model.device }),
         progress_callback: (e: { file?: string; loaded?: number }) => {
-          if (!e.file || typeof e.loaded !== 'number') return;
+          if (pipes.get(model.id) !== pipe || !e.file || typeof e.loaded !== 'number') return;
           files.set(e.file, e.loaded);
           const loaded = [...files.values()].reduce((a, b) => a + b, 0);
           onProgress?.({ loaded, total: model.bytes, fraction: Math.min(1, loaded / model.bytes) });
         },
       });
     });
-    pipe.catch(() => pipes.delete(model.id));
+    pipe.catch(() => {
+      if (pipes.get(model.id) === pipe) pipes.delete(model.id);
+    });
     pipes.set(model.id, pipe);
     return pipe;
   };
@@ -262,52 +259,96 @@ export function createOnDevice(opts: OnDeviceOptions = {}): OnDevice {
     let worker = workers.get(lang);
     if (worker) return worker;
     if (!opts.tesseract) return Promise.reject(new Error('Tesseract.js is not set up'));
-    worker = opts.tesseract().then((t) => t.createWorker(lang));
-    worker.catch(() => workers.delete(lang));
+    worker = Promise.resolve().then(() => {
+      if (workers.get(lang) !== worker) throw notReady(`tesseract-${lang}`);
+      return opts.tesseract!();
+    }).then((t) => {
+      if (workers.get(lang) !== worker) throw notReady(`tesseract-${lang}`);
+      return t.createWorker(lang);
+    });
+    worker.catch(() => {
+      if (workers.get(lang) === worker) workers.delete(lang);
+    });
     workers.set(lang, worker);
     return worker;
   };
 
-  const requireReady = (id: string) => {
-    if (!ready.has(id)) throw new NotDownloadedError(`Download ${onDeviceModel(id).label} first`);
+  const usePipe = async (id: string, run: (pipe: Pipe) => Promise<unknown>): Promise<unknown> => {
+    const pipe = pipes.get(id);
+    if (!ready.has(id) || !pipe) throw notReady(id);
+    const loaded = await pipe;
+    if (!ready.has(id) || pipes.get(id) !== pipe) throw notReady(id);
+    return run(loaded);
+  };
+
+  const useWorker = async (lang: string, image: unknown): Promise<{ data: { text: string } }> => {
+    const id = `tesseract-${lang}`;
+    const worker = workers.get(lang);
+    if (!ready.has(id) || !worker) throw notReady(id);
+    const loaded = await worker;
+    if (!ready.has(id) || workers.get(lang) !== worker) throw notReady(id);
+    return loaded.recognize(image);
   };
 
   return {
     isDownloaded: (id) => ready.has(id),
     async download(id, o = {}) {
       const model = onDeviceModel(id);
-      if (model.task === 'ocr') await loadWorker(model.repo);
-      else await loadPipe(model, o.onProgress);
-      o.onProgress?.({ loaded: model.bytes, total: model.bytes, fraction: 1 });
-      ready.add(id);
-      save();
+      const isOcr = model.task === 'ocr';
+      const runtime = isOcr ? loadWorker(model.repo) : loadPipe(model, o.onProgress);
+      downloads.set(runtime, (downloads.get(runtime) ?? 0) + 1);
+      const current = () => (isOcr ? workers.get(model.repo) : pipes.get(id)) === runtime;
+      try {
+        await runtime;
+        if (!current()) throw notReady(id);
+        o.onProgress?.({ loaded: model.bytes, total: model.bytes, fraction: 1 });
+        if (!current()) throw notReady(id);
+        ready.add(id);
+      } finally {
+        const remaining = downloads.get(runtime)! - 1;
+        if (remaining) downloads.set(runtime, remaining);
+        else {
+          downloads.delete(runtime);
+          if (!ready.has(id) && current()) {
+            if (isOcr) {
+              const worker = workers.get(model.repo)!;
+              workers.delete(model.repo);
+              void worker.then((loaded) => loaded.terminate().catch(() => {}), () => {});
+            } else pipes.delete(id);
+          }
+        }
+      }
     },
     forget(id) {
       ready.delete(id);
       pipes.delete(id);
-      save();
+      if (id.startsWith('tesseract-')) {
+        const lang = id.slice('tesseract-'.length);
+        const worker = workers.get(lang);
+        workers.delete(lang);
+        if (worker) void worker.then((loaded) => loaded.terminate().catch(() => {}), () => {});
+      }
+      try {
+        storage?.removeItem(READY_KEY);
+      } catch {
+        // Blocked legacy storage does not affect readiness.
+      }
     },
     async removeBackground(image, o = {}) {
       const id = o.model ?? 'modnet';
-      requireReady(id);
-      return (await loadPipe(onDeviceModel(id)))(image);
+      return usePipe(id, (pipe) => pipe(image));
     },
     async transcribe(audio, o = {}) {
-      requireReady('whisper-tiny');
-      const out = (await (
-        await loadPipe(onDeviceModel('whisper-tiny'))
-      )(audio, {
+      const out = (await usePipe('whisper-tiny', (pipe) => pipe(audio, {
         ...(o.language && { language: o.language }),
         task: 'transcribe',
         chunk_length_s: 30,
-      })) as { text?: string };
+      }))) as { text?: string };
       return (out.text ?? '').trim();
     },
     async describeImage(image, o = {}) {
-      requireReady('smolvlm-256m');
-      const pipe = await loadPipe(onDeviceModel('smolvlm-256m'));
       const prompt = o.prompt ?? 'Describe this image in one short sentence for alt text.';
-      const out = (await pipe(
+      const out = (await usePipe('smolvlm-256m', (pipe) => pipe(
         [
           {
             role: 'user',
@@ -318,7 +359,7 @@ export function createOnDevice(opts: OnDeviceOptions = {}): OnDevice {
           },
         ],
         { max_new_tokens: 64 },
-      )) as Array<{ generated_text?: unknown }>;
+      ))) as Array<{ generated_text?: unknown }>;
       const gen = out[0]?.generated_text;
       if (typeof gen === 'string') return gen.trim();
       const last = Array.isArray(gen) ? (gen.at(-1) as { content?: unknown } | undefined) : undefined;
@@ -326,8 +367,7 @@ export function createOnDevice(opts: OnDeviceOptions = {}): OnDevice {
     },
     async ocr(image, o = {}) {
       const lang = o.lang ?? 'eng';
-      requireReady(`tesseract-${lang}`);
-      const { data } = await (await loadWorker(lang)).recognize(image);
+      const { data } = await useWorker(lang, image);
       return data.text.trim();
     },
   };
