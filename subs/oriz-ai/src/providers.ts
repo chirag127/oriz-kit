@@ -46,7 +46,7 @@ export interface ProviderInfo {
   hidden?: boolean;
   /** Runs on the device or on the user's own computer: the prompt never goes to a third party. */
   local?: boolean;
-  /** The provider (or the servers it routes to) may log or read prompts. Skipped for `privacy: 'no-log'`. */
+  /** True if prompts may be logged or read, false only when explicitly known not to be; omitted means unknown. */
   mayLog?: boolean;
   /** Ask for a non-streamed reply when the model is not `auto` (g4f.space caches non-streamed `auto`, so `auto` always streams). */
   nonStream?: boolean;
@@ -166,6 +166,7 @@ export const PROVIDERS: readonly ProviderInfo[] = [
     defaultModel: 'gemini-3.5-flash-lite',
     models: ['gemini-3.5-flash-lite', 'gemini-2.5-flash-lite', 'gemini-2.5-flash'],
     optIn: false,
+    mayLog: true,
     cost: 'Free key',
     notice: 'Google may use free-tier prompts to improve its products.',
     keyUrl: 'https://aistudio.google.com/apikey',

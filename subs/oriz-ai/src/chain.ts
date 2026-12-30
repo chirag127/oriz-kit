@@ -21,8 +21,8 @@ import { type ChunkMeta, readDeltas } from './sse.js';
 /**
  * Privacy floor for a request:
  * - `any`: every enabled tier may answer.
- * - `no-log`: skips tiers that may log prompts (gpt4free, GrexLabs, AI Horde). Use for personal-data features that still allow cloud BYOK or Pollinations.
- * - `local`: keeps the prompt on this device or computer (Chrome built-in AI, WebLLM, Ollama).
+ * - `no-log`: browser requests use on-device tiers, loopback Ollama, or providers explicitly marked nonlogging; unknown remote providers are excluded.
+ * - `local`: browser requests use on-device tiers or loopback Ollama only.
  */
 export type Privacy = 'any' | 'no-log' | 'local';
 

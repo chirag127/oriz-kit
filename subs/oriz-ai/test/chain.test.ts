@@ -311,13 +311,157 @@ describe('GrexLabs tier', () => {
 });
 
 describe('privacy levels', () => {
-  it('no-log skips gpt4free, GrexLabs and AI Horde', async () => {
-    const { fetch, calls } = mockFetch([[POLLINATIONS_URL, () => sseMeta(['private enough'])]]);
-    const client = createAiClient({ fetch, now, storage: null, enabled: { 'ai-horde': true } });
+  it('no-log skips logging and unknown remote providers and fails over to loopback Ollama', async () => {
+    const { fetch, calls } = mockFetch([
+      [OLLAMA_TAGS, () => Response.json({ models: [{ name: 'llama3.2:1b' }] })],
+      [OLLAMA_CHAT, () => sseMeta(['on this pc'])],
+    ]);
+    const client = createAiClient({
+      fetch, now, storage: null,
+      enabled: { 'ai-horde': true, llm7: true, ollama: true },
+      keys: { gemini: 'test', custom: 'test', openrouter: 'test' },
+      customUrl: 'https://custom.example.invalid/v1',
+    });
     const stream = client.chat({ messages, privacy: 'no-log' });
-    expect(await stream.text).toBe('private enough');
+    expect(await stream.text).toBe('on this pc');
+    expect(stream.provider).toBe('ollama');
+    expect(calls).toEqual([OLLAMA_TAGS, OLLAMA_CHAT]);
+  });
+
+  it.each(['gemini', 'custom', 'pollinations', 'openrouter', 'llm7'] as const)(
+    'no-log never contacts %s when no eligible tier exists',
+    async (id) => {
+      const { fetch, calls } = mockFetch([]);
+      const stream = createAiClient({
+        fetch, now, storage: null, enabled: only(id),
+        keys: { [id]: 'test' },
+        customUrl: 'https://custom.example.invalid/v1',
+      }).chat({ messages, privacy: 'no-log' });
+      await expect(stream.text).rejects.toBeInstanceOf(OzAiError);
+      expect(calls).toEqual([]);
+    },
+  );
+
+  it('any still permits an unknown remote provider', async () => {
+    const { fetch, calls } = mockFetch([[POLLINATIONS_URL, () => sseMeta(['cloud'])]]);
+    const stream = createAiClient({ fetch, now, storage: null, enabled: only('pollinations') }).chat({ messages, privacy: 'any' });
+    expect(await stream.text).toBe('cloud');
+    expect(stream.provider).toBe('pollinations');
     expect(calls).toEqual([POLLINATIONS_URL]);
-    expect(calls.some((c) => c.startsWith(GREXLABS_URL) || c.startsWith(HORDE_URL))).toBe(false);
+  });
+
+  it.each([
+    ['gemini', 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions'],
+    ['custom', 'https://custom.example.invalid/v1/chat/completions'],
+  ] as const)('any still permits %s with a configured key', async (id, url) => {
+    const { fetch, calls } = mockFetch([[url, () => sseMeta(['cloud'])]]);
+    const stream = createAiClient({
+      fetch, now, storage: null, enabled: only(id), keys: { [id]: 'test' },
+      customUrl: 'https://custom.example.invalid/v1',
+    }).chat({ messages, privacy: 'any' });
+    expect(await stream.text).toBe('cloud');
+    expect(stream.provider).toBe(id);
+    expect(calls).toEqual([url]);
+  });
+
+  it('no-log prevents redirects on both Ollama model probe and chat', async () => {
+    const { fetch, calls } = mockFetch([
+      [OLLAMA_TAGS, (init) => {
+        expect(init?.redirect).toBe('error');
+        return Response.json({ models: [{ name: 'test' }] });
+      }],
+      [OLLAMA_CHAT, (init) => {
+        expect(init?.redirect).toBe('error');
+        return sseMeta(['local']);
+      }],
+    ]);
+    const stream = createAiClient({ fetch, now, storage: null, enabled: only('ollama') })
+      .chat({ messages, privacy: 'no-log' });
+    expect(await stream.text).toBe('local');
+    expect(stream.provider).toBe('ollama');
+    expect(calls).toEqual([OLLAMA_TAGS, OLLAMA_CHAT]);
+  });
+
+  it.each(['http://localhost:11434', 'http://127.0.0.1:11434', 'http://[::1]:11434'])(
+    'local allows loopback Ollama at %s and prevents redirects',
+    async (url) => {
+      const { fetch, calls } = mockFetch([[`${url}/v1/chat/completions`, (init) => {
+        expect(init?.redirect).toBe('error');
+        return sseMeta(['local']);
+      }]]);
+      const stream = createAiClient({ fetch, now, storage: null, enabled: only('ollama'), ollamaUrl: url, models: { ollama: 'test' } })
+        .chat({ messages, privacy: 'local' });
+      expect(await stream.text).toBe('local');
+      expect(calls).toEqual([`${url}/v1/chat/completions`]);
+    },
+  );
+
+  it.each([
+    'https://remote.example.invalid', 'http://192.168.1.5:11434', 'http://localhost.example.invalid',
+    'http://localhost@remote.example.invalid', 'http://127.0.0.1@remote.example.invalid',
+    'http://remote.example.invalid/localhost', 'http://[::ffff:127.0.0.1]:11434',
+    'http://localhost:11434?next=https://remote.example.invalid', 'http://localhost:11434?',
+    'http://localhost:11434#', 'not a URL',
+  ])('restricted floors never contact non-loopback or misleading Ollama URL %s', async (url) => {
+    const { fetch, calls } = mockFetch([]);
+    const client = createAiClient({ fetch, now, storage: null, enabled: only('ollama'), ollamaUrl: url, models: { ollama: 'test' } });
+    for (const privacy of ['local', 'no-log'] as const) {
+      await expect(client.chat({ messages, privacy }).text).rejects.toBeInstanceOf(OzAiError);
+    }
+    expect(calls).toEqual([]);
+  });
+
+  it('rechecks a changed Ollama destination before a restricted stream starts', async () => {
+    const { fetch, calls } = mockFetch([]);
+    const client = createAiClient({ fetch, now, storage: null, enabled: only('ollama'), models: { ollama: 'test' } });
+    const stream = client.chat({ messages, privacy: 'local' });
+    client.configure({ ollamaUrl: 'https://remote.example.invalid' });
+    await expect(stream.text).rejects.toBeInstanceOf(OzAiError);
+    expect(calls).toEqual([]);
+  });
+
+  it('snapshots privacy before the caller changes the request and Ollama destination', async () => {
+    const { fetch, calls } = mockFetch([]);
+    const client = createAiClient({ fetch, now, storage: null, enabled: only('ollama'), models: { ollama: 'test' }, english: false });
+    const req: { messages: typeof messages; privacy: 'local' | 'any' } = { messages, privacy: 'local' };
+    const stream = client.chat(req);
+    req.privacy = 'any';
+    client.configure({ ollamaUrl: 'https://remote.example.invalid' });
+    await expect(stream.text).rejects.toBeInstanceOf(OzAiError);
+    expect(calls).toEqual([]);
+  });
+
+  it('does not reuse an unrestricted Ollama probe for a restricted request', async () => {
+    let release!: (response: Response) => void;
+    const pending = new Promise<Response>((resolve) => { release = resolve; });
+    const { fetch, calls } = mockFetch([
+      [OLLAMA_TAGS, (init) => init?.redirect === 'error'
+        ? Response.json({ models: [{ name: 'local-model' }] })
+        : pending],
+      [OLLAMA_CHAT, (init) => {
+        const body = bodyOf(init);
+        return sseMeta([String(body.model)]);
+      }],
+    ]);
+    const client = createAiClient({ fetch, now, storage: null, enabled: only('ollama') });
+    const unrestricted = client.chat({ messages, privacy: 'any' }).text;
+    const restricted = client.chat({ messages, privacy: 'local' }).text;
+    try {
+      expect(await restricted).toBe('local-model');
+      expect(calls.filter((url) => url === OLLAMA_TAGS)).toHaveLength(2);
+    } finally {
+      release(Response.json({ models: [{ name: 'remote-model' }] }));
+      await unrestricted;
+    }
+  });
+
+  it('any permits an explicitly configured remote Ollama server', async () => {
+    const url = 'https://remote.example.invalid';
+    const { fetch, calls } = mockFetch([[`${url}/v1/chat/completions`, () => sseMeta(['remote'])]]);
+    const stream = createAiClient({ fetch, now, storage: null, enabled: only('ollama'), ollamaUrl: url, models: { ollama: 'test' } })
+      .chat({ messages, privacy: 'any' });
+    expect(await stream.text).toBe('remote');
+    expect(calls).toEqual([`${url}/v1/chat/completions`]);
   });
 
   it('local allows Ollama on this computer but no cloud tier', async () => {

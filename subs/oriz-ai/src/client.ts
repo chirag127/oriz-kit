@@ -176,12 +176,26 @@ export function isEnabled(id: ProviderId, enabled: ChainConfig['enabled']): bool
   return enabled?.[id] ?? !providerInfo(id).optIn;
 }
 
-/** Whether a provider satisfies the requested privacy floor. */
-export function allowsPrivacy(id: ProviderId, privacy: Privacy = 'any'): boolean {
+/** Whether an Ollama endpoint is on this computer, rather than on the local network or a remote host. */
+function isLoopbackOllama(base?: string): boolean {
+  try {
+    const normalized = ollamaBaseUrl(base);
+    if (/[?#]/.test(normalized)) return false;
+    const url = new URL(normalized);
+    if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) return false;
+    return url.hostname === 'localhost' || url.hostname === '[::1]' || /^127(?:\.\d{1,3}){3}$/.test(url.hostname);
+  } catch {
+    return false;
+  }
+}
+
+/** Whether a provider and its effective destination satisfy the requested privacy floor. */
+export function allowsPrivacy(id: ProviderId, privacy: Privacy = 'any', ollamaUrl?: string): boolean {
   const info = providerInfo(id);
-  if (privacy === 'local') return Boolean(info.local);
-  if (privacy === 'no-log') return !info.mayLog;
-  return true;
+  if (privacy === 'any') return true;
+  const local = info.local === true && (id !== 'ollama' || isLoopbackOllama(ollamaUrl));
+  if (privacy === 'local') return local;
+  return local || (info.local !== true && info.mayLog === false);
 }
 
 /** The chat completions URL for a custom base URL. A URL that already ends in `/chat/completions` is kept. */
@@ -247,7 +261,7 @@ export function createAiClient(opts: AiClientOptions = {}): AiClient {
     retries: opts.retries,
   };
   let hordeModels: Promise<string[]> | undefined;
-  let ollamaModels: Promise<string[]> | undefined;
+  let ollamaModels: { base: string; restricted: boolean; promise: Promise<string[]> } | undefined;
   let puterLoad: Promise<PuterApi> | undefined;
   const engines = new Map<string, Promise<WebLLMEngine>>();
 
@@ -274,17 +288,19 @@ export function createAiClient(opts: AiClientOptions = {}): AiClient {
     return hordeModels;
   };
 
-  const loadOllamaModels = () => {
-    ollamaModels ??= probeOllama(config.ollamaUrl, f, 5_000)
+  const loadOllamaModels = (base: string, restricted: boolean, fetchFn: typeof fetch) => {
+    if (ollamaModels?.base === base && ollamaModels.restricted === restricted) return ollamaModels.promise;
+    const promise = probeOllama(base, fetchFn, 5_000)
       .then((res) => {
         if (!res.ok) throw new ProviderError(0, res.error ?? 'Ollama is not reachable');
         return res.models;
       })
       .catch((err: unknown) => {
-        ollamaModels = undefined;
+        if (ollamaModels?.promise === promise) ollamaModels = undefined;
         throw err;
       });
-    return ollamaModels;
+    ollamaModels = { base, restricted, promise };
+    return promise;
   };
 
   const loadPuter = (): Promise<PuterApi> => {
@@ -467,13 +483,19 @@ export function createAiClient(opts: AiClientOptions = {}): AiClient {
       name: 'ollama',
       async *run(req, signal) {
         const base = ollamaBaseUrl(config.ollamaUrl);
+        if (!allowsPrivacy('ollama', req.privacy, base)) throw new Skip('Ollama destination does not meet the privacy level');
+        // Never let a loopback server redirect a restricted request to a remote destination.
+        const restricted = req.privacy !== undefined && req.privacy !== 'any';
+        const fetchFn: typeof fetch = restricted
+          ? (input, init) => f(input, { ...init, redirect: 'error' })
+          : f;
         let model = config.models?.ollama?.trim();
         if (!model || model === 'auto') {
-          const installed = await loadOllamaModels();
+          const installed = await loadOllamaModels(base, restricted, fetchFn);
           model = installed[0];
         }
         if (!model) throw new Skip('Ollama has no model installed');
-        yield* post(f, `${base}/v1/chat/completions`, req, signal, { model });
+        yield* post(fetchFn, `${base}/v1/chat/completions`, req, signal, { model });
       },
     },
     puter: {
@@ -526,8 +548,8 @@ export function createAiClient(opts: AiClientOptions = {}): AiClient {
     resetCooldowns: (provider) => breaker.clear(provider),
     chat(req) {
       const english = req.english ?? opts.english ?? true;
-      const full: ChatRequest = english ? { ...req, messages: withEnglish(req.messages) } : req;
-      const ids = active().filter((id) => allowsPrivacy(id, req.privacy));
+      const full: ChatRequest = { ...req, messages: english ? withEnglish(req.messages) : req.messages };
+      const ids = active().filter((id) => allowsPrivacy(id, full.privacy, config.ollamaUrl));
       return new ChatStream(
         failover(
           ids.map((id) => tiers[id]),

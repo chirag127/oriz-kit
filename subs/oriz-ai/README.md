@@ -206,10 +206,10 @@ Per request: `privacy`, `stream`, `tools`, `signal`, `english`, `maxTokens`.
 | Level | What can answer |
 | --- | --- |
 | `any` | Every enabled provider. |
-| `no-log` | Skips providers marked `mayLog: true` (keyless gateways, AI Horde, cookie providers, some BYOK). |
-| `local` | Only on-device or this computer: Chrome built-in AI, WebLLM, Ollama. |
+| `no-log` | In the browser, only on-device providers, loopback Ollama, and remote providers explicitly marked nonlogging. Unknown remote providers are excluded. Node uses its provider catalog's `mayLog` flags. |
+| `local` | In the browser, only on-device providers or Ollama on a loopback address. Node uses its provider catalog's local flag. |
 
-Use `no-log` or `local` for personal data.
+A remote or LAN Ollama URL is not local in the browser. Restricted browser requests do not follow redirects from Ollama. These levels are not a guarantee about data handling by an independently configured local service.
 
 ### Failover rules
 
