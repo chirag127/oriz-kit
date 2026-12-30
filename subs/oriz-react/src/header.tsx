@@ -2,7 +2,7 @@
 
 // React twin of src/astro/Header.astro: same HTML and classes. For Next.js and Vite/React sites.
 import { ChevronDownIcon, MenuIcon, MonitorIcon, MoonIcon, SearchIcon, SunIcon } from 'lucide-react';
-import { lazy, type ReactNode, Suspense, useEffect, useState } from 'react';
+import { lazy, type ReactNode, Suspense, useEffect, useRef, useState } from 'react';
 import { initShellMenus } from '@chirag127/oriz-browser';
 import { header as c, join } from '@chirag127/oriz-core/classes';
 import { type HeaderProps, headerModel, isCurrentPath, type HeaderNavLink, withPathPrefix } from '@chirag127/oriz-core';
@@ -26,6 +26,53 @@ export type OrizHeaderProps = HeaderProps & {
 export function OrizHeader(props: OrizHeaderProps) {
   const { homeHref, navLabel = 'Sections', searchLabel = 'Search', actions, linkComponent } = props;
   const [mounted, setMounted] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchOpenRef = useRef(false);
+  const returnFocus = useRef<HTMLElement | null>(null);
+  const changeSearchOpen = (open: boolean) => {
+    searchOpenRef.current = open;
+    setSearchOpen(open);
+  };
+  const searchEnabled = props.search !== false;
+  useEffect(() => {
+    if (!searchEnabled) {
+      changeSearchOpen(false);
+      return;
+    }
+    const key = (event: KeyboardEvent) => {
+      if (event.defaultPrevented) return;
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        if (!searchOpenRef.current) {
+          returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        }
+        changeSearchOpen(!searchOpenRef.current);
+      }
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (!event.defaultPrevented && event.key === 'Escape' && searchOpenRef.current) {
+        // Also cancel an opening intent while the lazy dialog has not mounted yet.
+        event.preventDefault();
+        changeSearchOpen(false);
+      }
+    };
+    const click = (event: MouseEvent) => {
+      const opener = (event.target as Element | null)?.closest?.<HTMLElement>('[data-oriz-palette-open]');
+      if (opener && !searchOpenRef.current) {
+        returnFocus.current = opener;
+        changeSearchOpen(true);
+      }
+    };
+    // Own the shortcut before cmdk's bubbling Ctrl+K previous-item handler consumes it.
+    document.addEventListener('keydown', key, true);
+    document.addEventListener('keydown', escape);
+    document.addEventListener('click', click);
+    return () => {
+      document.removeEventListener('keydown', key, true);
+      document.removeEventListener('keydown', escape);
+      document.removeEventListener('click', click);
+    };
+  }, [searchEnabled]);
   const [path, setPath] = useState<string | undefined>(props.currentPath);
   useEffect(() => {
     setMounted(true);
@@ -145,7 +192,7 @@ export function OrizHeader(props: OrizHeaderProps) {
       {/* The palette mounts on the client only, like the Astro client:idle island. */}
       {mounted && props.search !== false && (
         <Suspense fallback={null}>
-          <OrizCommandPalette items={m.palette} {...(typeof props.search === 'object' ? props.search : {})} />
+          <OrizCommandPalette items={m.palette} {...(typeof props.search === 'object' ? props.search : {})} open={searchOpen} onOpenChange={changeSearchOpen} returnFocusTarget={returnFocus.current} />
         </Suspense>
       )}
     </header>

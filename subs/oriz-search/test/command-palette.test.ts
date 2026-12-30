@@ -19,6 +19,31 @@ afterEach(async () => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
+it('lets a controlled host own shortcuts and restores its supplied focus target on close', async () => {
+  const previous = document.querySelector<HTMLInputElement>('input')!;
+  const onOpenChange = vi.fn();
+  await act(async () => {
+    root.render(createElement(OrizCommandPalette, {
+      items: [], open: true, onOpenChange, returnFocusTarget: previous,
+    }));
+  });
+  expect(document.querySelector('[role="dialog"]')).not.toBeNull();
+  await act(async () => {
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true }));
+  });
+  expect(onOpenChange).not.toHaveBeenCalled();
+  await dismiss();
+  expect(onOpenChange).toHaveBeenCalledWith(false);
+  await act(async () => {
+    root.render(createElement(OrizCommandPalette, {
+      items: [], open: false, onOpenChange, returnFocusTarget: previous,
+    }));
+  });
+  await act(async () => { await vi.runOnlyPendingTimersAsync(); });
+  expect(document.querySelector('[role="dialog"]')).toBeNull();
+  expect(document.activeElement).toBe(previous);
+});
+
 const opener = () => document.getElementById('first')!;
 const shortcut = () => document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true, cancelable: true }));
 async function dismiss(key = 'Escape') {

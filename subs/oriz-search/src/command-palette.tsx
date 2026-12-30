@@ -33,14 +33,27 @@ export function OrizCommandPalette({
   bundlePath,
   loadPagefind,
   onNavigate = (url: string) => window.location.assign(url),
+  open: controlledOpen,
+  onOpenChange,
+  returnFocusTarget,
 }: {
   items: readonly PaletteItem[];
   placeholder?: string;
   bundlePath?: string;
   loadPagefind?: PagefindLoader;
   onNavigate?: (url: string) => void;
+  /** Controlled hosts own opener/shortcut listeners, including intent before lazy loading. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** The actual pointer opener or element focused before the opening shortcut. */
+  returnFocusTarget?: HTMLElement | null;
 }) {
-  const [open, setOpen] = useState(false);
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
+  const open = controlledOpen ?? uncontrolledOpen;
+  const setOpen = (next: boolean) => {
+    if (controlledOpen === undefined) setUncontrolledOpen(next);
+    onOpenChange?.(next);
+  };
   const [query, setQuery] = useState('');
   const [indexed, setIndexed] = useState<{ query: string; items: PaletteItem[] } | null>(null);
   // A prior query's hits must disappear in the same render as the new input, before its debounce/effect.
@@ -65,6 +78,7 @@ export function OrizCommandPalette({
   }, [open, bundlePath, loadPagefind, query]);
   const returnFocus = useRef<HTMLElement | null>(null);
   useEffect(() => {
+    if (controlledOpen !== undefined) return;
     const key = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
@@ -85,7 +99,7 @@ export function OrizCommandPalette({
       document.removeEventListener('keydown', key);
       document.removeEventListener('click', click);
     };
-  }, [open]);
+  }, [open, controlledOpen, onOpenChange]);
   return (
     <CommandDialog
       open={open}
@@ -95,7 +109,7 @@ export function OrizCommandPalette({
       onCloseAutoFocus={(event) => {
         // External Astro/React openers are not Radix DialogTriggers. Restore the exact
         // pointer opener or pre-shortcut focus; use another search opener if it vanished.
-        const previous = returnFocus.current;
+        const previous = controlledOpen === undefined ? returnFocus.current : returnFocusTarget;
         const target = previous?.isConnected && !previous.matches(':disabled')
           ? previous
           : document.querySelector<HTMLElement>('[data-oriz-palette-open]:not(:disabled)');
