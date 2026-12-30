@@ -10,7 +10,8 @@
   },
   "files": [
     "dist",
-    "sources.css"
+    "sources.css",
+    "THIRD_PARTY_NOTICES.md"
   ],
   "sideEffects": ["*.css"],
   "exports": {
