@@ -7,8 +7,8 @@
 #   2. On npmjs.com, add chirag127/oriz-kit with workflow filename `release.yml` as a Trusted Publisher
 #      on each @chirag127/* package.
 #   3. In GitHub repo settings -> Secrets and variables -> Actions -> Variables, set
-#      NPM_TRUSTED_PUBLISHING=true. Until that variable is set, `pack` still verifies tarballs on main
-#      and `publish` is skipped.
+#      NPM_TRUSTED_PUBLISHING=true. Publishing also requires explicit manual approval.
+# Pushes only select the release mode and verify publishable tarballs; version PRs require approval.
 name: Release
 
 on:
@@ -16,6 +16,17 @@ on:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      approve_version:
+        description: Approve creating or updating the version pull request
+        type: boolean
+        default: false
+        required: true
+      approve_publish:
+        description: Approve publishing packages to npm
+        type: boolean
+        default: false
+        required: true
 
 permissions: {}
 
@@ -54,7 +65,7 @@ jobs:
         uses: changesets/action/select-mode@v2
 
   version:
-    if: needs.select-mode.outputs.mode == 'version'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.approve_version && needs.select-mode.outputs.mode == 'version'
     needs: select-mode
     runs-on: ubuntu-latest
     permissions:
@@ -119,7 +130,7 @@ jobs:
           publish-plan-artifact-id: ${{ needs.select-mode.outputs.publish-plan-artifact-id }}
 
   publish:
-    if: vars.NPM_TRUSTED_PUBLISHING == 'true'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.approve_publish && vars.NPM_TRUSTED_PUBLISHING == 'true'
     needs: pack
     runs-on: ubuntu-latest
     permissions:
@@ -141,8 +152,8 @@ jobs:
           node-version: 24
           package-manager-cache: false
 
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+      - name: Install dependencies without lifecycle scripts
+        run: pnpm install --frozen-lockfile --ignore-scripts --ignore-pnpmfile
 
       - name: Publish packages with npm trusted publishing (OIDC)
         uses: changesets/action/publish@v2

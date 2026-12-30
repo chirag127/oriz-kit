@@ -1,17 +1,21 @@
 name: notify-oriz-site
 
-# Tells chirag127/oriz-site to rebuild its catalog after a push.
+# Manually requests a catalog rebuild; never dispatches on push or schedule.
 # Needs a fine-grained token secret ORIZ_DISPATCH_TOKEN (Contents: read and write on oriz-site).
-# Without the secret this job does nothing; oriz-site also rebuilds the catalog every day.
 on:
-  push:
-    branches: [main]
+  workflow_dispatch:
+    inputs:
+      approve_dispatch:
+        description: Approve sending a rebuild request to oriz-site
+        type: boolean
+        default: false
+        required: true
 
-permissions:
-  contents: read
+permissions: {}
 
 jobs:
   notify:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.approve_dispatch
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
@@ -20,8 +24,8 @@ jobs:
       - name: Send repository_dispatch
         run: |
           if [ -z "$ORIZ_DISPATCH_TOKEN" ]; then
-            echo "ORIZ_DISPATCH_TOKEN is not set. The daily rebuild in oriz-site will pick this change up."
-            exit 0
+            echo "ORIZ_DISPATCH_TOKEN is required for the approved dispatch."
+            exit 1
           fi
           curl --fail-with-body -sS -X POST \
             -H "Accept: application/vnd.github+json" \
