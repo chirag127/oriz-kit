@@ -2,6 +2,7 @@ import reactRenderer from '@astrojs/react/server.js';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it } from 'vitest';
 import Header from '../src/Header.astro';
+import GuideLayout from '../src/GuideLayout.astro';
 import PageFrame from '../src/PageFrame.astro';
 
 const header = {
@@ -13,17 +14,21 @@ const frame = {
   siteUrl: 'https://example.invalid', footer: { name: 'Example Library', blurb: 'Caller-owned footer' },
 };
 
-async function render(component: typeof Header, search?: boolean | { bundlePath?: string; placeholder?: string }) {
+async function render(component: typeof Header | typeof PageFrame | typeof GuideLayout, search?: boolean | { bundlePath?: string; placeholder?: string }) {
   const container = await AstroContainer.create();
   container.addServerRenderer({ name: '@astrojs/react', renderer: reactRenderer });
   container.addClientRenderer({ name: '@astrojs/react', entrypoint: '@astrojs/react/client.js' });
   return container.renderToString(component, {
-    props: component === Header ? { ...header, search } : { ...frame, header: { ...header, search } },
+    props: component === Header
+      ? { ...header, search }
+      : component === GuideLayout
+        ? { ...frame, ...header, blurb: 'Caller-owned footer', search }
+        : { ...frame, header: { ...header, search } },
     request: new Request('https://example.invalid/library/manual/'),
   });
 }
 
-describe.each([['Header', Header], ['PageFrame', PageFrame]] as const)('%s search ownership', (_name, component) => {
+describe.each([['Header', Header], ['PageFrame', PageFrame], ['GuideLayout', GuideLayout]] as const)('%s search ownership', (_name, component) => {
   it('omits both the opener and the search island when disabled', async () => {
     const html = await render(component, false);
     expect(html).not.toContain('data-oriz-palette-open');

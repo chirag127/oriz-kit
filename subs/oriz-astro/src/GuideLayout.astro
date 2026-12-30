@@ -1,6 +1,7 @@
 ---
 import type { NavItem, FooterProps } from '@chirag127/oriz-core';
 import { frame } from '@chirag127/oriz-core/classes';
+import type { AstroHeaderProps } from '../dist/model.js';
 import BaseLayout from './BaseLayout.astro';
 import Footer from './Footer.astro';
 import Header from './Header.astro';
@@ -24,6 +25,7 @@ export interface Props {
   section?: string;
   nav?: readonly NavItem[];
   menu?: readonly NavItem[];
+  search?: AstroHeaderProps['search'];
   /** Footer. */
   blurb: string;
   sectionTitle?: string;
@@ -62,6 +64,7 @@ const {
   section,
   nav = [],
   menu = [],
+  search,
   blurb,
   sectionTitle = 'Guides',
   links = [],
@@ -98,7 +101,7 @@ const hasAside = toc.length > 0 || Astro.slots.has('aside');
 <BaseLayout title={title} description={description} siteName={siteName} siteUrl={siteUrl} lang={lang} organization={organization} ogImage={ogImage} jsonLd={jsonLd} breadcrumbs={breadcrumbs} noindex={noindex}>
   <slot name="head" slot="head" />
   <slot name="sidebar" slot="sidebar" />
-  <Header slot="header" name={name} homeHref={homeHref} badge={badge} section={section} nav={nav} tools={menu} />
+  <Header slot="header" name={name} homeHref={homeHref} badge={badge} section={section} nav={nav} tools={menu} search={search} />
   <div data-guide-layout class={hasAside ? frame.withToc : frame.inner}>
     <div class="min-w-0">
       {
