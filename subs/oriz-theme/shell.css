@@ -1,0 +1,147 @@
+/*
+ * Shared renderer presentation. Import after the design tokens:
+ *   @import "@chirag127/oriz-theme/globals.css";
+ *   @import "@chirag127/oriz-theme/shell.css";
+ * Then import @chirag127/oriz-react/sources.css or @chirag127/oriz-astro/sources.css
+ * to register the installed renderer and its dependencies with Tailwind v4.
+ * Theme CSS never resolves or scans a renderer package itself.
+ */
+
+/* Opt-in card accents keep reading surfaces neutral; titles and icons identify each category. */
+.oriz-tone-violet { --oriz-tone-surface: var(--tone-violet-surface); --oriz-tone-foreground: var(--tone-violet-foreground); --oriz-tone-border: var(--tone-violet-border); }
+.oriz-tone-blue { --oriz-tone-surface: var(--tone-blue-surface); --oriz-tone-foreground: var(--tone-blue-foreground); --oriz-tone-border: var(--tone-blue-border); }
+.oriz-tone-emerald { --oriz-tone-surface: var(--tone-emerald-surface); --oriz-tone-foreground: var(--tone-emerald-foreground); --oriz-tone-border: var(--tone-emerald-border); }
+.oriz-tone-amber { --oriz-tone-surface: var(--tone-amber-surface); --oriz-tone-foreground: var(--tone-amber-foreground); --oriz-tone-border: var(--tone-amber-border); }
+.oriz-tone-rose { --oriz-tone-surface: var(--tone-rose-surface); --oriz-tone-foreground: var(--tone-rose-foreground); --oriz-tone-border: var(--tone-rose-border); }
+.oriz-card-tone { border-color: var(--oriz-tone-border); background: color-mix(in srgb, var(--oriz-tone-surface) 30%, var(--card)); }
+.oriz-card-tone [data-oriz-card-icon] { color: var(--oriz-tone-foreground); background: var(--oriz-tone-surface); }
+[data-oriz-card-badge] { color: var(--muted-foreground); background: var(--muted); }
+.oriz-card-tone:is(:hover, :focus-visible) { border-color: var(--oriz-tone-foreground); background: color-mix(in srgb, var(--oriz-tone-surface) 45%, var(--card)); }
+.oriz-card-tone:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
+
+/* Landing parts share this presentation across Astro and React consumers. */
+.oriz-landing-hero { display: grid; gap: clamp(2rem, 4vw, 3.5rem); padding-block: clamp(1rem, 3vw, 2.5rem); }
+.oriz-landing-copy { min-width: 0; align-self: center; }
+.oriz-landing-panels { display: grid; min-width: 0; gap: 1.5rem; }
+.oriz-landing-eyebrow { color: var(--primary); font-size: .8125rem; font-weight: 650; letter-spacing: .015em; line-height: 1.6; }
+.oriz-landing-title { max-width: 16ch; font-size: clamp(2.25rem, 4.3vw, 3.5rem); font-weight: 700; letter-spacing: -.04em; line-height: 1.12; text-wrap: balance; overflow-wrap: anywhere; }
+.oriz-landing-eyebrow + .oriz-landing-title { margin-top: 1rem; }
+.oriz-landing-title-accent { display: block; color: var(--primary); }
+.oriz-landing-description { max-width: 48ch; margin-top: 1.5rem; color: var(--muted-foreground); font-size: 1rem; line-height: 1.7; text-wrap: pretty; }
+.oriz-landing-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.75rem; }
+.oriz-landing-action { display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; gap: 1rem; padding: .75rem 1rem; border: 1px solid transparent; border-radius: .5rem; font-weight: 650; touch-action: manipulation; }
+.oriz-landing-action-primary { color: var(--primary-foreground); background: var(--primary); }
+.oriz-landing-action-secondary { color: var(--accent-foreground); border-color: var(--primary); background: var(--accent); }
+.oriz-landing-action:hover { text-decoration: underline; text-underline-offset: .2em; }
+.oriz-landing-external-icon { width: .875rem; height: .875rem; flex-shrink: 0; color: inherit; }
+.oriz-stat-panel { align-self: stretch; display: flex; min-width: 0; flex-direction: column; justify-content: center; gap: 1.5rem; padding: clamp(1.25rem, 2vw, 2rem); border-inline-start: 3px solid var(--primary); border-radius: .875rem; background: var(--card); }
+.oriz-stat-panel-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1rem; }
+.oriz-stat-panel-stat { display: flex; min-width: 0; flex-direction: column-reverse; gap: .4rem; }
+.oriz-stat-panel-label { font-size: .8125rem; color: var(--muted-foreground); line-height: 1.5; overflow-wrap: anywhere; }
+.oriz-stat-panel-value { color: var(--primary); font-size: clamp(2rem, 3vw, 2.75rem); font-weight: 700; line-height: 1.1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.oriz-stat-panel-description { color: var(--muted-foreground); line-height: 1.7; text-wrap: pretty; }
+.oriz-stat-panel-link { display: flex; min-height: 2.75rem; align-items: center; justify-content: space-between; gap: 1rem; border-top: 1px solid var(--border); padding-top: 1rem; color: var(--primary); font-weight: 650; }
+.oriz-stat-panel-link:hover { text-decoration: underline; text-underline-offset: .25em; }
+.oriz-landing-section { margin-top: clamp(2.25rem, 4vw, 3.25rem); }
+.oriz-section-heading { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .75rem 1.5rem; margin-bottom: 1.25rem; }
+.oriz-section-heading-copy { min-width: 0; }
+.oriz-section-heading-title { margin-top: .35rem; font-size: clamp(1.375rem, 2.5vw, 1.75rem); font-weight: 700; letter-spacing: -.025em; line-height: 1.25; text-wrap: balance; overflow-wrap: anywhere; scroll-margin-top: 1rem; }
+.oriz-section-heading-description { max-width: 34ch; color: var(--muted-foreground); line-height: 1.6; text-wrap: pretty; }
+.oriz-landing-text-link { display: inline-flex; min-height: 2.75rem; align-items: center; gap: .75rem; color: var(--primary); font-weight: 650; text-decoration: underline; text-underline-offset: .25em; }
+.oriz-landing-text-link:hover { text-decoration-thickness: 2px; }
+.oriz-landing-section-muted { border-top: 1px solid var(--border); padding-top: 1.5rem; }
+.oriz-landing-list > ul { gap: 0 2rem; grid-template-columns: minmax(0, 1fr); }
+.oriz-landing-list > ul > li > a { align-items: center; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; padding: 1rem .25rem; }
+.oriz-landing-list > ul > li > a:hover { background: var(--muted); }
+
+/* One task board, with generous linked rows rather than a grid of cards. */
+.oriz-task-panel { --oriz-tone-surface: var(--accent); --oriz-tone-foreground: var(--accent-foreground); --oriz-tone-border: var(--primary); min-width: 0; border: 1px solid var(--border); border-top: 4px solid var(--primary); background: var(--card); }
+.oriz-task-panel-title { padding: 1.25rem 1.25rem 1rem; font-size: 1.0625rem; font-weight: 700; letter-spacing: -.015em; }
+.oriz-task-panel-list { margin: 0; padding: 0; list-style: none; }
+.oriz-task-panel-list > li { border-top: 1px solid var(--border); }
+.oriz-task-panel-row { display: flex; min-height: 6rem; align-items: center; gap: 1rem; padding: 1.125rem 1.25rem; color: var(--foreground); touch-action: manipulation; }
+.oriz-task-panel-row:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--oriz-tone-surface) 45%, var(--card)); }
+.oriz-task-panel-row:hover .oriz-task-panel-item-title { text-decoration: underline; text-underline-offset: .2em; }
+.oriz-task-panel-icon { display: grid; flex-shrink: 0; width: 2.75rem; height: 2.75rem; place-items: center; border-radius: .5rem; color: var(--oriz-tone-foreground); background: var(--oriz-tone-surface); }
+.oriz-task-panel-icon svg { width: 1.25rem; height: 1.25rem; }
+.oriz-task-panel-body { display: grid; min-width: 0; flex: 1; gap: .3rem; overflow-wrap: anywhere; }
+.oriz-task-panel-item-title { font-size: 1.0625rem; font-weight: 650; line-height: 1.4; }
+.oriz-task-panel-description { color: var(--muted-foreground); font-size: .875rem; line-height: 1.6; text-wrap: pretty; }
+.oriz-task-panel-arrow { width: 1.125rem; height: 1.125rem; flex-shrink: 0; color: var(--oriz-tone-foreground); }
+.oriz-task-panel-footer { display: flex; min-height: 3rem; align-items: center; justify-content: space-between; gap: 1rem; border-top: 1px solid var(--border); padding: .75rem 1.25rem; color: var(--primary); font-size: .875rem; font-weight: 650; }
+.oriz-task-panel-footer:hover { text-decoration: underline; text-underline-offset: .2em; }
+
+/* The directory hero is opt-in; standalone task panels and other landings keep their card treatment. */
+.oriz-landing-hero-directory { gap: clamp(1.5rem, 3vw, 2.75rem); padding-block: clamp(1rem, 2vw, 1.75rem) .5rem; }
+.oriz-landing-hero-directory .oriz-landing-title { max-width: 15ch; font-size: clamp(2rem, 3.4vw, 2.75rem); letter-spacing: -.035em; line-height: 1.22; }
+.oriz-landing-hero-directory .oriz-landing-eyebrow { font-size: .9375rem; font-weight: 700; }
+.oriz-landing-hero-directory .oriz-landing-eyebrow + .oriz-landing-title { margin-top: .75rem; }
+.oriz-landing-hero-directory .oriz-landing-description { max-width: 40ch; margin-top: 1rem; color: color-mix(in srgb, var(--foreground) 75%, var(--muted-foreground)); font-size: 1rem; line-height: 1.7; }
+.oriz-landing-hero-directory .oriz-landing-actions { margin-top: 1.25rem; }
+.oriz-landing-hero-directory .oriz-landing-action { min-width: 7.25rem; max-width: 100%; }
+.oriz-landing-hero-directory .oriz-landing-action-primary:hover { border-color: var(--primary); }
+.oriz-landing-hero-directory .oriz-landing-action-secondary:hover { border-color: var(--primary); background: var(--accent); }
+.oriz-landing-hero-directory .oriz-landing-panels { gap: 1rem; }
+.oriz-landing-hero-directory .oriz-task-panel { border: 0; background: transparent; }
+.oriz-landing-hero-directory .oriz-task-panel-title { padding: 0 0 .75rem; font-size: .9375rem; }
+.oriz-landing-hero-directory .oriz-task-panel-list { display: grid; grid-template-columns: minmax(0, 1fr); }
+.oriz-landing-hero-directory .oriz-task-panel-row { min-height: 4.5rem; gap: .875rem; border: 1px solid var(--oriz-tone-border); border-radius: .5rem; padding: .875rem .625rem; background: color-mix(in srgb, var(--oriz-tone-surface) 30%, var(--card)); }
+.oriz-landing-hero-directory .oriz-task-panel-row:is(:hover, :focus-visible) { border-color: var(--oriz-tone-foreground); background: color-mix(in srgb, var(--oriz-tone-surface) 45%, var(--card)); }
+.oriz-landing-hero-directory .oriz-task-panel-icon { width: 2.25rem; height: 2.25rem; border-radius: .5rem; }
+.oriz-landing-hero-directory .oriz-task-panel-item-title { font-size: 1rem; }
+.oriz-landing-hero-directory .oriz-task-panel-description { max-width: 42ch; font-size: .875rem; line-height: 1.55; }
+.oriz-landing-hero-directory .oriz-task-panel-footer { padding-inline: .25rem; text-decoration: underline; text-underline-offset: .25em; }
+.oriz-landing-hero-directory .oriz-task-panel-footer:hover { text-decoration-thickness: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .oriz-landing-hero-directory .oriz-task-panel-arrow { transition: transform 150ms ease; }
+  .oriz-landing-hero-directory .oriz-task-panel-row:is(:hover, :focus-visible) .oriz-task-panel-arrow { transform: translateX(.1875rem); }
+}
+.oriz-landing-hero-directory :is(.oriz-landing-eyebrow, .oriz-landing-description, .oriz-landing-action, .oriz-task-panel-title, .oriz-task-panel-footer, .oriz-stat-panel-description, .oriz-stat-panel-link) { min-width: 0; overflow-wrap: anywhere; }
+.oriz-landing-hero-directory + .oriz-landing-section { margin-top: clamp(1.5rem, 2.5vw, 2rem); }
+
+.oriz-landing-disclosure { margin-top: 1.5rem; border-top: 1px solid var(--border); padding-top: 1rem; }
+.oriz-landing-disclosure summary { width: fit-content; min-height: 2.75rem; padding-block: .65rem; cursor: pointer; color: var(--muted-foreground); font-size: .875rem; font-weight: 600; }
+.oriz-landing-disclosure summary:hover { color: var(--foreground); }
+:where(.oriz-landing-action, .oriz-stat-panel-link, .oriz-landing-text-link, .oriz-landing-disclosure summary, .oriz-task-panel-row, .oriz-task-panel-footer):focus-visible { position: relative; z-index: 1; outline: 3px solid var(--ring); outline-offset: 3px; }
+@media (min-width: 40rem) { .oriz-landing-list > ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 64rem) {
+  .oriz-landing-hero-with-summary { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; }
+  .oriz-landing-hero-directory.oriz-landing-hero-with-summary { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
+}
+@media (forced-colors: active) {
+  .oriz-landing-hero { background: Canvas; }
+  .oriz-stat-panel, .oriz-task-panel, .oriz-task-panel-row { border-color: CanvasText; }
+  .oriz-landing-hero-directory .oriz-task-panel-list > li, .oriz-landing-hero-directory .oriz-task-panel-footer { border-color: CanvasText; }
+  .oriz-task-panel-icon, .oriz-task-panel-arrow { color: CanvasText; background: Canvas; }
+  .oriz-landing-action, .oriz-card-tone { border-color: ButtonText; }
+  .oriz-card-tone [data-oriz-card-icon], .oriz-card-tone [data-oriz-card-badge] { color: CanvasText; background: Canvas; }
+  .oriz-card-tone:focus-visible { outline-color: Highlight; }
+  :where(.oriz-landing-action, .oriz-stat-panel-link, .oriz-landing-text-link, .oriz-landing-disclosure summary, .oriz-task-panel-row, .oriz-task-panel-footer):focus-visible { outline-color: Highlight; }
+}
+
+/* Only kit overlays: respect motion preferences without resetting consumer content. */
+@media (prefers-reduced-motion: reduce) {
+  :where(
+    [data-slot="dialog-overlay"],
+    [data-slot="dialog-content"],
+    [data-slot="sheet-overlay"],
+    [data-slot="sheet-content"],
+    [data-slot="accordion-content"],
+    [data-slot="tooltip-content"],
+    [data-slot="dropdown-menu-content"]
+  ) {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    transition-duration: 0.01ms;
+  }
+}
+
+/* Box-shadow focus rings disappear in Windows high contrast mode. */
+@media (forced-colors: active) {
+  :where([data-oriz-header], [data-oriz-frame-content], nav[aria-label="Sidebar"], nav[aria-label="On this page"])
+    :focus-visible,
+  :where([data-slot="input"], [data-slot="textarea"], [data-slot="native-select"], [data-slot="button"]):focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}

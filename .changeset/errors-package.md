@@ -1,5 +1,5 @@
 ---
-'@chirag127/errors': minor
+'@chirag127/oriz-errors': minor
 ---
 
-Add `@chirag127/errors`: a zero-dependency Sentry error reporter for browsers. It posts sampled uncaught errors to the Sentry envelope endpoint with no SDK, no IP, no replay and no personal data, and starts only when the app calls it after consent.
+Add `@chirag127/oriz-errors`: an opt-in browser error reporter that posts sampled errors to a configured Sentry envelope endpoint without loading the Sentry SDK or session replay. Applications remain responsible for consent and excluding sensitive data from reported errors. Network requests disclose connection metadata to the destination.

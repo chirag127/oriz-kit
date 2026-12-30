@@ -15,5 +15,6 @@ next-env.d.ts
 .claude/agent-memory/
 .claude/memory/
 .playwright-cli/
+.runtime/
 
 packages/*/pnpm-lock.yaml

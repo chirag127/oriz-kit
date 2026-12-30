@@ -1,0 +1,5 @@
+@import "@chirag127/oriz-core/sources.css";
+@import "@chirag127/oriz-search/sources.css";
+
+/* Astro templates ship as source within this package. */
+@source "./src";

@@ -2,8 +2,25 @@
 type: Architecture
 title: oriz-kit architecture
 description: "How the oriz-kit packages, the demo app, the checks and the release flow fit together."
-tags: [architecture, nextjs, pnpm, changesets]
-generated: { by: "omp/gemini-4-carbon", at: "2026-12-22T20:00:00Z" }
+tags: [architecture, astro, react, pnpm, changesets]
+generated: { by: "omp/sap-aic/gpt-6-astra", at: "2026-12-29T01:07:20Z" }
+status: draft
+sources:
+  - id: workspace
+    resource: "local oriz-kit package.json and pnpm-workspace.yaml"
+    title: Workspace membership and scripts
+  - id: manifests
+    resource: "local oriz-kit subs/oriz-*/package.json and site/package.json"
+    title: Active package exports and documentation app
+  - id: release
+    resource: "local oriz-kit .github/workflows/release.yml"
+    title: Manual release gates
+  - id: boundary
+    resource: "user-authorized local extraction documentation scope, 2026-12-29"
+    title: Unreleased extraction and unresolved ownership boundary
+  - id: license
+    resource: "local oriz-kit LICENSE and subs/oriz-*/package.json"
+    title: Original-code licensing
 x-legacy-updated: 2026-12-11
 x-legacy-verified-date: "2026-12-10"
 ---
@@ -12,26 +29,25 @@ x-legacy-verified-date: "2026-12-10"
 
 ## Workspace
 
-- pnpm 12.28.0 workspace: `packages/*` and `examples/*`. Node 22.14.0 or later.
-- TypeScript 6.0.3, Vitest 5.1.2, Biome 2.6.10, lefthook 2.3.2 in the root `devDependencies`.
-- The kit moved from Astro to Next.js 16 App Router with `output: "export"` on 2026-12-10.
+- pnpm 12.28.0 workspace: `subs/oriz-*`, explicitly excluding `subs/oriz-kit-packages-ai`, plus `examples/*` and `site`. The exclusion keeps the legacy `@chirag127/oz-ai` checkout outside workspace release membership without deleting its history or migrating its consumers. Node 22.14.0 or later; root tools include TypeScript 6.0.3, Vitest 5.1.2, Biome 2.6.10 and lefthook 2.3.2.[^workspace]
+- Framework-free logic, React and Astro are selectable entries; Next-specific packages and the Next demo do not impose Next on all consumers. `site/` is the Astro documentation app.[^manifests]
+- This is an unreleased local artifact. Caller migration and legacy `packages/` / `subs/oriz-kit-packages-ai` ownership remain unresolved. Builds do not prove Git registration, clean-clone reproducibility, publication or fleet rollout.[^boundary]
 
 ## Packages
 
-| Package | Folder | Job |
-| --- | --- | --- |
-| `@chirag127/seo` | `packages/seo` | `Metadata`, JSON-LD, sitemap, robots, `llms.txt` |
-| `@chirag127/ads` | `packages/ads` | Lazy AdSense slot with a global off switch |
-| `@chirag127/layout` | `packages/layout` | shadcn/ui Sidebar site shell |
-| `@chirag127/auth` | `packages/auth` | Firebase Auth with email links sent by a Worker |
-| `@chirag127/sync` | `packages/sync` | Firestore sync and Google Drive backup |
-| `@chirag127/telegram` | `packages/telegram` | Send-only Telegram alerts |
-| `@chirag127/errors` | `packages/errors` | Sentry error reporter (envelope endpoint, no SDK) |
-| `@chirag127/oz-ai` | `subs/oriz-kit-packages-ai` (submodule `chirag127/oz-ai`) | Browser AI client |
+The 21 active manifests use names `@chirag127/oriz-*` in corresponding `subs/oriz-*` folders:[^manifests]
 
-- Each package builds with `tsc` into `dist/` (JS plus `.d.ts`). Apps need no `transpilePackages`.
-- Apps add `@source "../node_modules/@chirag127/<pkg>/dist";` to their CSS so Tailwind v4 sees the classes.
-- React, react-dom and next are peer dependencies.
+| Packages (suffix after `oriz-`) | Role |
+| --- | --- |
+| `theme`, `core`, `browser` | CSS, pure models/classes, DOM behavior |
+| `ui`, `search`, `react`, `astro` | Primitives, search and optional renderers |
+| `brand`, `chrome` | Optional Oriz identity and Astro chrome |
+| `seo`, `layout`, `ads` | Next-oriented integrations |
+| `auth`, `sync`, `telegram`, `errors` | Optional services |
+| `ai`, `ai-settings` | Multi-runtime AI and React settings |
+| `file`, `consent`, `analytics` | Browser helpers and consent-aware integrations |
+
+Manifest exports, rather than a universal `dist/` rule, define consumption: Astro components and CSS can be source assets; JS entries generally point at built JS and types. Peer requirements vary by package. Original code is MIT; preserve copyright/permission notices and third-party terms.[^manifests][^license]
 
 ## Demo and checks
 
@@ -49,8 +65,13 @@ x-legacy-verified-date: "2026-12-10"
 
 ## Release
 
-- Changesets record changes. On `main`, `release.yml` opens a "Version Packages" pull request.
-- Merging it packs the packages and publishes them with npm trusted publishing (OIDC, no token).
-  The publish job runs only when the repository variable `NPM_TRUSTED_PUBLISHING` is `true`.
-- The npm trusted publisher must name `chirag127/oriz-kit` and `release.yml`.
-- Renovate (`renovate.json`, preset `github>chirag127/renovate-config`) rolls new versions out to the apps.
+- Pushes to `main` select mode; publish mode runs checks and packing, not automatic publication.[^release]
+- A version PR requires manual `workflow_dispatch` on `main`, `approve_version=true` and mode `version`.[^release]
+- Publishing requires manual dispatch on `main`, `approve_publish=true`, `NPM_TRUSTED_PUBLISHING=true` and a successful pack job. Trusted-publisher setup names `chirag127/oriz-kit` and `release.yml`; publishing uses OIDC.[^release]
+- No publication or downstream rollout is established by this note. The [commands](commands.md) describe configured behavior, not execution receipts.[^boundary]
+
+[^workspace]: Local root package.json and pnpm-workspace.yaml.
+[^manifests]: Local active package manifests and site/package.json.
+[^release]: Local .github/workflows/release.yml job conditions.
+[^boundary]: User-authorized extraction scope and unresolved ownership boundary.
+[^license]: Local LICENSE and active manifest license fields; retain third-party notices.

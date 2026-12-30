@@ -1,0 +1,28 @@
+---
+import { ArrowRightIcon, ExternalLinkIcon } from 'lucide-react';
+import { card, taskPanel as t, taskLinkClass } from '@chirag127/oriz-core/classes';
+import { isExternalHref, type TaskPanelProps } from '../dist/model.js';
+import LandingLink from './LandingLink.astro';
+type Props = TaskPanelProps;
+const { label, items, link } = Astro.props;
+---
+{items.length > 0 && <nav class={t.root} aria-label={label}>
+  <h2 class={t.title}>{label}</h2>
+  <ul class={t.list}>
+    {items.map(({ title, description, href, icon: Icon, tone, external }) => {
+      const ext = isExternalHref(href, external);
+      return <li>
+        <a href={href} class={taskLinkClass(tone)} target={ext ? '_blank' : undefined} rel={ext ? 'noopener noreferrer' : undefined}>
+          {Icon && <span class={t.icon} aria-hidden="true"><Icon /></span>}
+          <span class={t.body}>
+            <span class={t.itemTitle}>{title}</span>
+            <span class={t.description}>{description}</span>
+            {ext && <span class={card.srOnly}>(opens in a new tab)</span>}
+          </span>
+          {ext ? <ExternalLinkIcon className={t.arrow} aria-hidden="true" /> : <ArrowRightIcon className={t.arrow} aria-hidden="true" />}
+        </a>
+      </li>;
+    })}
+  </ul>
+  {link && <LandingLink item={link} class={t.footer} />}
+</nav>}

@@ -1,4 +1,4 @@
-import { buildMetadata } from '@chirag127/seo';
+import { buildMetadata } from '@chirag127/oriz-seo';
 import { DemoFrame } from '@/components/demo-frame';
 import { site } from '@/lib/site';
 

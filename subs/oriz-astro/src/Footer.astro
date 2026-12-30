@@ -1,0 +1,37 @@
+---
+// Oriz site footer: about, up to 3 link columns plus Legal (Privacy policy, Terms of use, Cookies), and the
+// MIT license line. Same HTML and classes as the React OrizFooter (src/react/footer.tsx).
+import { footer as c } from '@chirag127/oriz-core/classes';
+import { type FooterProps, footerColumns } from '../dist/model.js';
+
+type Props = FooterProps & { copyright?: string };
+const { name, blurb, credit = '', sourceHref, license, copyright } = Astro.props;
+const columns = footerColumns(Astro.props);
+---
+
+<footer class={c.root}>
+  <div class={c.grid}>
+    <div class={c.about}>
+      <p class={c.name}>{name}</p>
+      <p class={c.blurb}>{blurb}</p>
+    </div>
+    {
+      columns.map((col) => (
+        <nav aria-label={`Footer: ${col.title}`}>
+          <p class={c.title}>{col.title}</p>
+          <ul class={c.list}>
+            {col.items.map((l) => (
+              <li>
+                <a class={c.link} href={l.href}>{l.label}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ))
+    }
+  </div>
+  <p class={c.bottom}>
+    {copyright}
+    {license && (sourceHref ? <a class={c.bottomLink} href={sourceHref}>{license}</a> : license)} {credit}
+  </p>
+</footer>

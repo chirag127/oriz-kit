@@ -1,0 +1,15 @@
+---
+import { landing, statPanel as s } from '@chirag127/oriz-core/classes';
+import type { StatPanelProps } from '../dist/model.js';
+import LandingLink from './LandingLink.astro';
+type Props = StatPanelProps;
+const { label, eyebrow, stats, description, link } = Astro.props;
+---
+<aside class={s.root} aria-label={label}>
+  {eyebrow && <p class={landing.eyebrow}>{eyebrow}</p>}
+  <dl class={s.list}>
+    {stats.map((stat) => <div class={s.stat}><dt class={s.label}>{stat.label}</dt><dd class={s.value}>{stat.value}</dd></div>)}
+  </dl>
+  {description && <p class={s.description}>{description}</p>}
+  {link && <LandingLink item={link} class={s.link} />}
+</aside>

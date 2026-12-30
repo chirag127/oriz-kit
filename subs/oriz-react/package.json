@@ -1,0 +1,13 @@
+{
+  "name": "@chirag127/oriz-react",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "files": ["dist", "sources.css"],
+  "sideEffects": ["*.css"],
+  "exports": {".": {"types": "./dist/index.d.ts", "import": "./dist/index.js"}, "./sources.css": "./sources.css", "./package.json": "./package.json"},
+  "scripts": {"clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"", "build": "pnpm clean && tsc -p tsconfig.build.json", "typecheck": "tsc -p tsconfig.json --noEmit", "test": "vitest run", "prepack": "pnpm build"},
+  "dependencies": {"@chirag127/oriz-core": "workspace:*", "@chirag127/oriz-browser": "workspace:*", "@chirag127/oriz-search": "workspace:*"},
+  "peerDependencies": {"react": "^19.3.0", "react-dom": "^19.3.0", "lucide-react": "^1.89.0"},
+  "devDependencies": {"@chirag127/oriz-brand": "workspace:*", "@chirag127/oriz-ui": "workspace:*", "@chirag127/oriz-theme": "workspace:*", "@chirag127/oriz-astro": "workspace:*", "@astrojs/react": "7.1.9", "astro": "7.5.1", "@types/react": "19.3.3", "@types/react-dom": "19.3.0", "@types/node": "^22.0.0", "happy-dom": "21.0.4", "lucide-react": "1.90.0", "react": "19.3.1", "react-dom": "19.3.1", "typescript": "6.0.3", "vitest": "5.1.2"}
+}

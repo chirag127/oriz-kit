@@ -3,16 +3,14 @@ import { expect, test } from '@playwright/test';
 test('home page renders the shell, no consent banner and no console errors', async ({ page }) => {
   const errors: string[] = [];
   page.on('console', (message) => {
-    // The demo beacon token is fake, so its report request fails; the message text has no URL, the location has.
-    if (message.type() === 'error' && !message.location().url.includes('cloudflareinsights'))
-      errors.push(message.text());
+    if (message.type() === 'error') errors.push(message.text());
   });
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1, name: 'oriz-kit demo' })).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Demo' })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Your privacy choices' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Reject' })).toHaveCount(0);
-  expect(errors.filter((text) => !text.includes('cloudflareinsights'))).toEqual([]);
+  expect(errors).toEqual([]);
 });
 
 test('header is not sticky', async ({ page }) => {
@@ -48,5 +46,5 @@ test('oriz-shell React parts: plain nav buttons, same heights, nothing sticky', 
         .evaluate((el) => getComputedStyle(el).position),
     ).not.toBe('sticky');
   }
-  await expect(page.locator('footer')).toContainText('AGPL-3.0-or-later');
+  await expect(page.locator('footer')).toContainText('MIT');
 });

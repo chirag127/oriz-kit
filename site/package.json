@@ -1,6 +1,6 @@
 {
   "name": "@chirag127/oriz-docs-site",
-  "license": "AGPL-3.0-or-later",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "scripts": {
@@ -13,8 +13,9 @@
   },
   "dependencies": {
     "@astrojs/react": "7.1.9",
-    "@chirag127/oriz-design": "workspace:*",
-    "@chirag127/oriz-shell": "workspace:*",
+    "@chirag127/oriz-theme": "workspace:*",
+    "@chirag127/oriz-astro": "workspace:*",
+    "@chirag127/oriz-brand": "workspace:*",
     "@tailwindcss/vite": "4.3.5",
     "@vite-pwa/astro": "2.0.5",
     "astro": "7.5.1",

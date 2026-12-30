@@ -1,7 +1,8 @@
 ---
 import '../styles/globals.css';
 import { pwaInfo } from 'virtual:pwa-info';
-import PageFrame from '@chirag127/oriz-shell/PageFrame.astro';
+import PageFrame from '@chirag127/oriz-astro/PageFrame.astro';
+import { orizFooter, orizSite } from '@chirag127/oriz-brand';
 import { EDIT_BASE, GROUPS, NAV, PAGES } from '../nav';
 
 interface Props {
@@ -50,6 +51,7 @@ const article = {
 };
 ---
 <PageFrame
+  {...orizSite}
   title={`${title} | Oriz Docs`}
   description={description}
   siteName="Oriz Docs"
@@ -59,7 +61,7 @@ const article = {
   header={{ name: 'Oriz Docs', section: 'Docs', homeHref: '/docs/', navLabel: 'Docs pages', allLabel: 'Docs home', searchItems }}
   sidebar={sidebar}
   toc={toc}
-  footer={{ name: 'Oriz Docs', blurb: 'Docs for the oriz.in GitHub JSON data API. No backend, no keys.', sectionTitle: 'Docs', links: NAV }}
+  footer={{ ...orizFooter, name: 'Oriz Docs', blurb: 'Docs for the oriz.in GitHub JSON data API. No backend, no keys.', sectionTitle: 'Docs', links: NAV }}
 >
   <Fragment slot="head">
     <link rel="icon" href="/docs/favicon.svg" type="image/svg+xml" />
@@ -68,8 +70,8 @@ const article = {
   </Fragment>
   <article class="prose-docs max-w-[80ch]">
     {group && <p class="text-sm font-medium text-muted-foreground">{group.label}</p>}
-    <h1 class="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
-    <p class="lead mt-3 text-lg text-muted-foreground">{description}</p>
+    <h1 class="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">{title}</h1>
+    <p class="lead mt-3 text-base text-muted-foreground">{description}</p>
     <ul class="mt-4 flex list-none flex-wrap gap-2 pl-0 text-sm" aria-label="API facts">
       {['v1 stable', 'Free', 'No API key', 'CORS enabled', 'Open source'].map((b) => <li class="rounded-md border bg-card px-2.5 py-1 font-medium">{b}</li>)}
     </ul>
@@ -97,10 +99,12 @@ const article = {
       <span role="status" aria-live="polite" data-vote-msg></span>
     </div>
   </article>
-  <script slot="body-end">
-    import { registerSW } from 'virtual:pwa-register';
-    import { initDocs } from '../scripts/docs';
-    registerSW({ immediate: true });
-    initDocs();
-  </script>
+  <Fragment slot="body-end">
+    <script>
+      import { registerSW } from 'virtual:pwa-register';
+      import { initDocs } from '../scripts/docs';
+      registerSW({ immediate: true });
+      initDocs();
+    </script>
+  </Fragment>
 </PageFrame>

@@ -1,8 +1,8 @@
 ---
-'@chirag127/seo': minor
+'@chirag127/oriz-seo': minor
 ---
 
-Convert `@chirag127/seo` to Next.js 16 App Router static export.
+Provide `@chirag127/oriz-seo` for Next.js 16 App Router static export.
 
 - New `buildMetadata({ site, page })` returns a Next.js `Metadata` object (title template, canonical with a trailing slash, Open Graph, Twitter, robots, icons, manifest).
 - New `JsonLd` server component and JSON-LD builders for WebSite (optional SearchAction), WebApplication, FAQPage and HowTo, plus `jsonLdGraph()`.

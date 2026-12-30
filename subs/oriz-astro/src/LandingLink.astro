@@ -1,0 +1,15 @@
+---
+// Private link primitive shared by the landing parts.
+import { ExternalLinkIcon } from 'lucide-react';
+import { card, landing } from '@chirag127/oriz-core/classes';
+import { isExternalHref, type LandingLinkItem } from '../dist/model.js';
+interface Props { item: LandingLinkItem; class?: string }
+const { item, class: className } = Astro.props;
+const ext = isExternalHref(item.href, item.external);
+---
+<a href={item.href} class={className} target={ext ? '_blank' : undefined} rel={ext ? 'noopener noreferrer' : undefined}>
+  {item.label}
+  {ext && <ExternalLinkIcon className={landing.externalIcon} aria-hidden="true" />}
+  {ext && <span class={card.srOnly}>(opens in a new tab)</span>}
+  {item.arrow && <span aria-hidden="true">{item.arrow === 'down' ? '↓' : '→'}</span>}
+</a>

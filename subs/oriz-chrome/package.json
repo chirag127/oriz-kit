@@ -1,0 +1,65 @@
+{
+  "name": "@chirag127/oriz-chrome",
+  "version": "0.1.0",
+  "description": "Shared Astro chrome for oriz.in sites \u2014 one wordmark + header/footer + accessible tool-page shell. Themes per site via --oz-* tokens.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./components/OzHeader.astro": "./src/components/OzHeader.astro",
+    "./components/OzFooter.astro": "./src/components/OzFooter.astro",
+    "./components/OzToolShell.astro": "./src/components/OzToolShell.astro",
+    "./styles.css": "./src/styles.css",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepack": "npm run build"
+  },
+  "peerDependencies": {
+    "astro": ">=4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "astro": {
+      "optional": false
+    }
+  },
+  "devDependencies": {
+    "astro": "^7.4.13",
+    "tsup": "^9.0.0",
+    "typescript": "^5.8.3",
+    "vitest": "^5.0.5"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chirag127/oriz-kit.git",
+    "directory": "subs/oriz-chrome"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "astro",
+    "oriz",
+    "chrome",
+    "header",
+    "footer",
+    "design-system"
+  ],
+  "allowScripts": {
+    "esbuild@0.27.7": true,
+    "sharp@0.34.5": true
+  }
+}

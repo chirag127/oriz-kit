@@ -1,5 +1,5 @@
-@import "tailwindcss";
-@import "@chirag127/layout/theme.css";
-@import "@chirag127/oriz-shell/shell.css";
-@source "../node_modules/@chirag127/layout/dist";
-@source "../node_modules/@chirag127/ads/dist";
+@import "@chirag127/oriz-theme/globals.css";
+@import "@chirag127/oriz-layout/theme.css";
+@import "@chirag127/oriz-theme/shell.css";
+@import "@chirag127/oriz-react/sources.css";
+@source "../node_modules/@chirag127/oriz-layout/dist";

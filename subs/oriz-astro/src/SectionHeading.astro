@@ -1,0 +1,15 @@
+---
+import { landing, sectionHeading as s } from '@chirag127/oriz-core/classes';
+import type { SectionHeadingProps } from '../dist/model.js';
+import LandingLink from './LandingLink.astro';
+type Props = SectionHeadingProps;
+const { id, title, eyebrow, description, link } = Astro.props;
+---
+<div class={s.root}>
+  <div class={s.copy}>
+    {eyebrow && <p class={landing.eyebrow}>{eyebrow}</p>}
+    <h2 id={id} class={s.title}>{title}</h2>
+  </div>
+  {description && <p class={s.description}>{description}</p>}
+  {link && <LandingLink item={link} class={landing.textLink} />}
+</div>

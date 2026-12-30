@@ -1,0 +1,47 @@
+{
+  "name": "@chirag127/oriz-telegram",
+  "version": "0.1.0",
+  "description": "Send-only Telegram alerts with the user's own bot token: AES-GCM token encryption (WebCrypto), sendMessage, and a verify step. No webhook.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "author": "Chirag Singhal",
+  "homepage": "https://github.com/chirag127/oriz-kit/tree/main/subs/oriz-telegram#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chirag127/oriz-kit.git",
+    "directory": "subs/oriz-telegram"
+  },
+  "bugs": {
+    "url": "https://github.com/chirag127/oriz-kit/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.14.0"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "clean": "node --input-type=module -e \"import { rmSync } from 'node:fs'; rmSync('dist', { recursive: true, force: true });\"",
+    "build": "pnpm clean && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

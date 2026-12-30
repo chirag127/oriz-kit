@@ -1,7 +1,7 @@
 {
   "name": "@chirag127/oriz-kit-demo",
   "version": "0.0.0",
-  "license": "AGPL-3.0-or-later",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "scripts": {
@@ -12,10 +12,11 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@chirag127/ads": "workspace:*",
-    "@chirag127/layout": "workspace:*",
-    "@chirag127/oriz-shell": "workspace:*",
-    "@chirag127/seo": "workspace:*",
+    "@chirag127/oriz-layout": "workspace:*",
+    "@chirag127/oriz-react": "workspace:*",
+    "@chirag127/oriz-theme": "workspace:*",
+    "@chirag127/oriz-brand": "workspace:*",
+    "@chirag127/oriz-seo": "workspace:*",
     "lucide-react": "1.90.0",
     "next": "16.5.1",
     "react": "19.3.1",

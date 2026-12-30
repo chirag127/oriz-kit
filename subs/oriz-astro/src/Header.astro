@@ -1,0 +1,144 @@
+---
+// Oriz site header. Same HTML and classes as the React OrizHeader (src/react/header.tsx).
+// Nav: direct links and native disclosure groups, with an optional legacy Tools dropdown.
+// One search button (the kit Ctrl+K palette; add site entries with `searchItems`), then one theme button.
+// On phones the nav, the Tools dropdown and the sidebar groups move into the menu button.
+// Current page: `currentPath`, else Astro.url.pathname under the site URL prefix (Astro base or ORIZ_PATH_PREFIX).
+import { ChevronDownIcon, MenuIcon, MonitorIcon, MoonIcon, SearchIcon, SunIcon } from 'lucide-react';
+import { header as c, join } from '@chirag127/oriz-core/classes';
+import {
+  envPathPrefix,
+  type AstroHeaderProps,
+  headerModel,
+  headerHrefs,
+  isCurrentPath,
+  shellCurrentPath,
+} from '../dist/model.js';
+import CommandPalette from '../dist/command-palette.js';
+import NavItems from './NavItems.astro';
+
+type Props = AstroHeaderProps;
+const props = Astro.props;
+const { homeHref, navLabel = 'Sections', searchLabel = 'Search' } = props;
+const search = typeof props.search === 'object' ? props.search : undefined;
+const links = headerHrefs(props);
+const current = shellCurrentPath(props, Astro.url.pathname, import.meta.env.BASE_URL, envPathPrefix(), links);
+const m = headerModel(props, current);
+const on = (href: string) => isCurrentPath(href, current);
+const hasNav = m.nav.length > 0;
+const menu = { current, itemClass: c.menuItem, currentClass: c.menuItemCurrent, childListClass: c.menuChildList };
+---
+
+<header data-oriz-header class={c.root}>
+  <div class={c.bar}>
+    <a href={homeHref} class={c.brand}>
+      <span data-oriz-logo class={c.logo} aria-hidden="true">{props.name.charAt(0)}</span>
+      <span>{props.name}</span>
+      {props.section && <span class={c.section}>{props.section}</span>}
+    </a>
+    {
+      hasNav && (
+        <nav aria-label={navLabel} class={c.nav}>
+          <ul class={c.navList}>
+            {m.nav.map((item) => (
+              <li>
+                {'items' in item ? (
+                  <details data-oriz-menu data-oriz-nav-group class={c.menuRoot}>
+                    <summary data-oriz-current={item.current ? 'true' : undefined} class={join(c.navItem, item.current && c.groupCurrent)}>
+                      {item.label}
+                      {item.current && <span class="sr-only"> (current section)</span>}
+                      <ChevronDownIcon className={c.navChevron} aria-hidden="true" />
+                    </summary>
+                    <ul class={c.dropdown}>
+                      {item.items.map((link) => (
+                        <li>
+                          <a href={link.href} aria-current={on(link.href) ? 'page' : undefined} class={join(c.menuItem, on(link.href) && c.menuItemCurrent)}>
+                            <span class={c.itemBody}>
+                              <span>{link.label}</span>
+                              {link.description && <span class={c.itemDescription}>{link.description}</span>}
+                            </span>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                ) : (
+                  <a href={item.href} aria-current={on(item.href) ? 'page' : undefined} class={join(c.navItem, on(item.href) && c.navItemCurrent)}>
+                    {item.label}
+                  </a>
+                )}
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )
+    }
+    <div class={c.actions}>
+      <slot name="actions" />
+      {props.search !== false && (
+        <button type="button" data-oriz-palette-open class={c.search} aria-keyshortcuts="Control+K Meta+K">
+          <SearchIcon aria-hidden="true" />
+          <span class={c.searchLabel}>{searchLabel}</span>
+          <kbd class={c.kbd}>Ctrl K</kbd>
+        </button>
+      )}
+      <details data-oriz-menu class={c.menuRoot}>
+        <summary class={c.iconButton} aria-label="Theme" title="Theme">
+          <SunIcon className={c.sun} aria-hidden="true" />
+          <MoonIcon className={c.moon} aria-hidden="true" />
+        </summary>
+        <div role="group" aria-label="Theme" class={c.themeMenu}>
+          <button type="button" class={c.menuItem} data-theme-choice="light" aria-pressed="false"><SunIcon aria-hidden="true" />Light</button>
+          <button type="button" class={c.menuItem} data-theme-choice="dark" aria-pressed="false"><MoonIcon aria-hidden="true" />Dark</button>
+          <button type="button" class={c.menuItem} data-theme-choice="system" aria-pressed="false"><MonitorIcon aria-hidden="true" />System</button>
+        </div>
+      </details>
+      <details data-oriz-menu class={c.phoneMenuRoot}>
+        <summary class={c.iconButton} aria-label="Open menu" title="Menu">
+          <MenuIcon aria-hidden="true" />
+        </summary>
+        <nav aria-label={`${navLabel} (menu)`} class={c.phoneMenu}>
+          {
+            m.menuTop.length > 0 && (
+              <ul class={c.menuList}>
+                <NavItems items={m.menuTop} {...menu} />
+              </ul>
+            )
+          }
+          {m.menuSections.map((s) =>
+            s.collapsible ? (
+              <details data-oriz-menu data-oriz-nav-group={s.current !== undefined ? '' : undefined} class={c.menuDetails} open={s.open}>
+                <summary data-oriz-current={s.current ? 'true' : undefined} class={join(c.menuSummary, s.current && c.groupCurrent)}>
+                  {s.label}
+                  {s.current && <span class="sr-only"> (current section)</span>}
+                  <ChevronDownIcon className={c.menuChevron} aria-hidden="true" />
+                </summary>
+                <ul class={c.menuList}>
+                  <NavItems items={s.items} {...menu} />
+                </ul>
+              </details>
+            ) : (
+              <div>
+                {s.label && <p class={c.menuHeading}>{s.label}</p>}
+                <ul class={c.menuList}>
+                  <NavItems items={s.items} {...menu} />
+                </ul>
+              </div>
+            ),
+          )}
+        </nav>
+      </details>
+    </div>
+  </div>
+  <span data-oriz-theme-status class="sr-only" role="status" aria-live="polite" aria-atomic="true"></span>
+  {props.search !== false && (
+    <CommandPalette client:idle items={m.palette} bundlePath={search?.bundlePath} placeholder={search?.placeholder} />
+  )}
+</header>
+
+<script>
+  // Theme buttons, and closing the Tools, theme and phone menus on an outside click or Escape.
+  import { initShellMenus } from '@chirag127/oriz-browser';
+
+  initShellMenus();
+</script>

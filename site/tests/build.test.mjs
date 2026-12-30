@@ -35,7 +35,7 @@ test('docs use the one kit search and the kit frame', () => {
   assert.equal((h.match(/data-oriz-palette-open/g) ?? []).length, 1);
   assert.ok(!h.includes('Search docs...'));
   assert.ok(h.includes('data-oriz-frame-grid'));
-  assert.ok(h.includes('AGPL-3.0-or-later'));
+  assert.ok(h.includes('MIT'));
   const shell = readFileSync(new URL('../dist/shell/index.html', import.meta.url), 'utf8');
   for (const s of ['data-oriz-card-badge', 'aria-label="Sidebar"', 'On this page']) assert.ok(shell.includes(s), s);
 });

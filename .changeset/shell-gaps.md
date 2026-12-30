@@ -1,5 +1,7 @@
 ---
-'@chirag127/oriz-shell': minor
+'@chirag127/oriz-core': minor
+'@chirag127/oriz-react': minor
+'@chirag127/oriz-astro': minor
 ---
 
 Shell gaps found while moving the Oriz sites onto the kit (December 2026). All changes are backward compatible.

@@ -1,0 +1,22 @@
+---
+import { join, landing as l } from '@chirag127/oriz-core/classes';
+import type { LandingHeroProps } from '../dist/model.js';
+import LandingLink from './LandingLink.astro';
+import StatPanel from './StatPanel.astro';
+import TaskPanel from './TaskPanel.astro';
+type Props = LandingHeroProps;
+const { variant, titleId, title, titleAccent, eyebrow, description, actions = [], tasks, summary } = Astro.props;
+const hasTasks = tasks !== undefined && tasks.items.length > 0;
+---
+<section class={join(l.hero, (hasTasks || summary) && l.heroWithSummary, variant === 'directory' && l.directory)} aria-labelledby={titleId}>
+  <div class={l.copy}>
+    {eyebrow && <p class={l.eyebrow}>{eyebrow}</p>}
+    <h1 id={titleId} class={l.title}>{title}{titleAccent && <> <span class={l.titleAccent}>{titleAccent}</span></>}</h1>
+    {description && <p class={l.description}>{description}</p>}
+    {actions.length > 0 && <div class={l.actions}>{actions.map((action) => <LandingLink item={action} class={join(l.action, action.variant === 'secondary' ? l.secondary : l.primary)} />)}</div>}
+  </div>
+  {(hasTasks || summary) && <div class={l.panels}>
+    {hasTasks && <TaskPanel {...tasks} />}
+    {summary && <StatPanel {...summary} />}
+  </div>}
+</section>

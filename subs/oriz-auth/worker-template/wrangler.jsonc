@@ -1,0 +1,24 @@
+// Cloudflare Worker for email sign-in links. Preview only: workers.dev, no routes.
+// Secrets (set with `wrangler secret put`): TURNSTILE_SECRET, FIREBASE_SERVICE_ACCOUNT_JSON, RESEND_API_KEY.
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "oriz-auth",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "vars": {
+    // Comma-separated exact origins that may call the Worker and receive links.
+    "ALLOWED_ORIGINS": "http://localhost:3000",
+    // A sender on a domain verified in Resend.
+    "EMAIL_FROM": "Sign-in <sign-in@example.com>",
+    "APP_NAME": "Oriz"
+  },
+  // Workers Rate Limiting binding. Counts are per Cloudflare location and approximate.
+  // namespace_id must be unique in the account; change it if another Worker uses these numbers.
+  "ratelimits": [
+    { "name": "IP_RATE_LIMITER", "namespace_id": "4201", "simple": { "limit": 5, "period": 60 } },
+    { "name": "EMAIL_RATE_LIMITER", "namespace_id": "4202", "simple": { "limit": 2, "period": 60 } }
+  ],
+  "observability": { "enabled": true }
+}

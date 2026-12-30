@@ -22,8 +22,8 @@ export default defineConfig({
         display: 'standalone',
         lang: 'en',
         description: 'Documentation for the oriz.in GitHub JSON data API.',
-        background_color: '#ffffff',
-        theme_color: '#171717',
+        background_color: '#f7f5f0',
+        theme_color: '#f7f5f0',
         icons: [
           { src: '/docs/icons/pwa-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
           { src: '/docs/icons/pwa-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },

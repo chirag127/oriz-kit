@@ -1,6 +1,6 @@
 'use client';
 
-import { type Crumb, type SiteNav, SiteShell } from '@chirag127/layout';
+import { type Crumb, type SiteNav, SiteShell } from '@chirag127/oriz-layout';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';

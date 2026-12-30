@@ -1,0 +1,74 @@
+@import 'vanilla-cookieconsent/dist/cookieconsent.css';
+
+#cc-main {
+  --cc-bg: var(--background, #f7f5f0);
+  --cc-primary-color: var(--foreground, #111820);
+  --cc-secondary-color: var(--muted-foreground, #3d4b58);
+  --cc-btn-primary-bg: var(--primary, #111820);
+  --cc-btn-primary-color: var(--primary-foreground, #f7f5f0);
+  --cc-btn-primary-border-color: var(--primary, #111820);
+  --cc-btn-primary-hover-bg: var(--primary, #111820);
+  --cc-btn-primary-hover-color: var(--primary-foreground, #f7f5f0);
+  --cc-btn-primary-hover-border-color: var(--ring, #3979a5);
+  --cc-btn-secondary-bg: var(--primary, #111820);
+  --cc-btn-secondary-color: var(--primary-foreground, #f7f5f0);
+  --cc-btn-secondary-border-color: var(--primary, #111820);
+  --cc-btn-secondary-hover-bg: var(--primary, #111820);
+  --cc-btn-secondary-hover-color: var(--primary-foreground, #f7f5f0);
+  --cc-btn-secondary-hover-border-color: var(--ring, #3979a5);
+  --cc-cookie-category-block-bg: var(--card, #f7f5f0);
+  --cc-cookie-category-block-hover-bg: var(--muted, #eeece7);
+  --cc-separator-border-color: var(--border, #3d4b58);
+  --cc-font-family: inherit;
+}
+
+#cc-main button {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.oriz-consent-preferences {
+  position: fixed;
+  inset-inline-start: max(1rem, env(safe-area-inset-left, 0px));
+  inset-block-end: max(1rem, env(safe-area-inset-bottom, 0px));
+  z-index: 100;
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: 44px;
+  max-width: calc(100% - 2rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--border, #3d4b58);
+  border-radius: 0.5rem;
+  background: var(--card, #f7f5f0);
+  color: var(--foreground, #111820);
+  font: inherit;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+#cc-main :is(button, a, input):focus-visible,
+.oriz-consent-preferences:focus-visible {
+  outline: 3px solid var(--ring, #3979a5);
+  outline-offset: 3px;
+}
+
+/* Keep the persistent control out of the consent dialogs' hit areas. */
+:is(.show--consent, .show--preferences) .oriz-consent-preferences {
+  visibility: hidden;
+}
+
+@media (max-width: 40rem) {
+  .oriz-consent-preferences {
+    /* Leave the opposite corner available for other floating controls. */
+    max-width: calc(50% - 1.5rem - env(safe-area-inset-left, 0px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #cc-main *, #cc-main *::before, #cc-main *::after,
+  .oriz-consent-preferences { animation: none !important; transition: none !important; }
+}
+
+@media print {
+  #cc-main, .oriz-consent-preferences { display: none !important; }
+}

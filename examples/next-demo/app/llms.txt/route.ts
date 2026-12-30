@@ -1,4 +1,4 @@
-import { createLlmsTxtHandler } from '@chirag127/seo';
+import { createLlmsTxtHandler } from '@chirag127/oriz-seo';
 import { site } from '@/lib/site';
 
 export const dynamic = 'force-static';

@@ -1,0 +1,5 @@
+@import "@chirag127/oriz-core/sources.css";
+@import "@chirag127/oriz-search/sources.css";
+
+/* Register this package's compiled renderer classes with Tailwind v4. */
+@source "./dist";

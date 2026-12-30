@@ -1,0 +1,48 @@
+{
+  "name": "@chirag127/oriz-search",
+  "version": "0.1.0",
+  "description": "Oriz command palette with site-owned Pagefind search.",
+  "license": "MIT",
+  "type": "module",
+  "author": "Chirag Singhal",
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist",
+    "sources.css"
+  ],
+  "sideEffects": ["*.css"],
+  "exports": {
+    "./sources.css": "./sources.css",
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "clean": "node --input-type=module -e \"import { rmSync } from 'node:fs'; rmSync('dist', { recursive: true, force: true });\"",
+    "build": "pnpm clean && tsc -p tsconfig.build.json",
+    "prepack": "pnpm build",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@chirag127/oriz-core": "workspace:*",
+    "@chirag127/oriz-ui": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2",
+    "happy-dom": "21.0.4"
+  }
+}

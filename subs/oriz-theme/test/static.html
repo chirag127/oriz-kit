@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en" class="oriz-static">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Oriz static design proof</title>
+  <link rel="stylesheet" href="/static.css">
+</head>
+<body>
+  <a class="oriz-skip" href="#main">Skip to main content</a>
+  <header>
+    <nav aria-label="Sections"><ul><li><a href="/" aria-current="page">Oriz Kit</a></li><li><a href="#forms">Native controls</a></li></ul></nav>
+    <button type="button" id="theme" aria-pressed="false">Dark theme</button>
+  </header>
+  <main id="main" tabindex="-1" class="oriz-page">
+    <article class="oriz-reading">
+      <h1>One neutral theme, no runtime compiler</h1>
+      <p>This standalone HTML uses the generated Oriz design stylesheet. All examples are local; nothing is submitted.</p>
+    </article>
+    <div class="oriz-grid">
+      <section class="oriz-card" aria-labelledby="forms">
+        <h2 id="forms">Native controls</h2>
+        <p><label for="project">Project name</label><input id="project" name="project" autocomplete="off" placeholder="Example project…"></p>
+        <p><label for="format">Output format</label><select id="format" name="format"><option>Plain text</option><option>Markdown</option></select></p>
+        <p><label for="notes">Notes</label><textarea id="notes" name="notes" autocomplete="off" placeholder="Add a short note…"></textarea></p>
+        <p><label><input type="checkbox" name="local" checked> Keep work on this device</label></p>
+        <button type="button" disabled>Unavailable action</button>
+      </section>
+      <section class="oriz-card oriz-reading">
+        <h2>Readable at every width</h2>
+        <p>Cards follow the available space. Keyboard focus stays visible, and native select options use the selected color scheme.</p>
+        <ul><li>Neutral light and dark tokens</li><li>Rectangular ghost navigation</li><li>Nonsticky header and footer</li></ul>
+        <p><a href="#forms">Return to native controls</a></p>
+        <p>Long content wraps: local-example-with-a-deliberately-long-unbroken-reference-for-small-screens.</p>
+      </section>
+    </div>
+  </main>
+  <footer>Oriz Kit static design proof. Synthetic local content only.</footer>
+  <script>
+    document.querySelector('#theme').addEventListener('click', event => {
+      const dark = document.documentElement.classList.toggle('dark');
+      event.currentTarget.setAttribute('aria-pressed', String(dark));
+    });
+  </script>
+</body>
+</html>

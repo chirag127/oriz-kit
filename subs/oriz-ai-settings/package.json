@@ -1,0 +1,70 @@
+{
+  "name": "@chirag127/oriz-ai-settings",
+  "version": "0.3.0",
+  "description": "React AI settings panel for @chirag127/oriz-ai: providers in four groups with one-line rows (drag, arrow keys, switch, closed details), \"Try my own keys first\", live model lists, timeouts and retries, privacy per feature by app, download rules, Ollama Connect, BYOK keys that always sync, usage meter, settings file import and export, alert-dialog reset, consent dialog and AiAssist.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "author": "Chirag Singhal",
+  "homepage": "https://github.com/chirag127/oriz-kit/tree/main/subs/oriz-ai-settings#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chirag127/oriz-kit.git",
+    "directory": "subs/oriz-ai-settings"
+  },
+  "bugs": {
+    "url": "https://github.com/chirag127/oriz-kit/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.14.0"
+  },
+  "keywords": [
+    "ai",
+    "settings",
+    "byok",
+    "react",
+    "oriz-ai",
+    "oriz"
+  ],
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "peerDependencies": {
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0"
+  },
+  "dependencies": {
+    "@atlaskit/pragmatic-drag-and-drop": "4.0.0",
+    "@chirag127/oriz-ai": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "axe-core": "4.14.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "@types/node": "26.6.11",
+    "happy-dom": "21.0.4",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  },
+  "scripts": {
+    "clean": "node --input-type=module -e \"import('node:fs').then((fs) => fs.rmSync('dist', { recursive: true, force: true }))\"",
+    "build": "pnpm clean && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "prepack": "npm run build"
+  }
+}

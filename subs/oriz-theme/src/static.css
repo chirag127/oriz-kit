@@ -1,0 +1,189 @@
+@import "./globals.css";
+
+/* Opt in on <html class="oriz-static">. Tokens and reading styles come from globals.css. */
+@layer base {
+  .oriz-static {
+    font-family: var(--font-sans);
+  }
+  .oriz-static body {
+    margin: 0;
+    min-height: 100svh;
+    line-height: 1.6;
+  }
+  .oriz-static :where(h1, h2, h3, h4) {
+    line-height: 1.2;
+    text-wrap: balance;
+    scroll-margin-block-start: 1.5rem;
+  }
+  .oriz-static h1 {
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 700;
+  }
+  .oriz-static h2 {
+    font-size: 1.5rem;
+    font-weight: 600;
+  }
+  .oriz-static h3 {
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+  .oriz-static :where(p, li, label, a) {
+    overflow-wrap: anywhere;
+  }
+  .oriz-static :where(p, ul, ol) {
+    margin-block: 1rem;
+  }
+  .oriz-static :where(ul, ol):not(nav *) {
+    padding-inline-start: 1.5rem;
+  }
+  .oriz-static ul:not(nav *) {
+    list-style: disc;
+  }
+  .oriz-static ol:not(nav *) {
+    list-style: decimal;
+  }
+  .oriz-static a {
+    text-underline-offset: 0.2em;
+  }
+  .oriz-static :where(main a:not(nav a)) {
+    text-decoration-line: underline;
+  }
+  .oriz-static :where(a, button, summary, input, select, textarea):focus-visible {
+    outline: 2px solid var(--foreground);
+    outline-offset: 3px;
+  }
+  .oriz-static :where(button, summary, input, select, textarea) {
+    font: inherit;
+  }
+  .oriz-static
+    :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea) {
+    width: 100%;
+    min-width: 0;
+    min-height: 2.75rem;
+    border: 1px solid var(--input);
+    border-radius: var(--radius-md);
+    background: var(--background);
+    color: var(--foreground);
+    padding: 0.5rem 0.75rem;
+  }
+  .oriz-static :where(option, optgroup) {
+    background: Canvas;
+    color: CanvasText;
+  }
+  .oriz-static textarea {
+    min-height: 6rem;
+    resize: vertical;
+  }
+  .oriz-static :where(input, textarea)::placeholder {
+    color: var(--muted-foreground);
+  }
+  .oriz-static :where(input, textarea, select)[aria-invalid="true"] {
+    border-color: var(--destructive);
+  }
+  .oriz-static :where(button, summary) {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .oriz-static button {
+    min-height: 2.75rem;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: var(--background);
+    color: var(--foreground);
+  }
+  .oriz-static :where(button, input, textarea, select):disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+  .oriz-static :where(button:hover:not(:disabled), nav a:hover) {
+    background: var(--muted);
+    color: var(--foreground);
+  }
+  .oriz-static :where(header, footer) {
+    padding: 1rem max(1rem, env(safe-area-inset-left));
+  }
+  .oriz-static header {
+    border-bottom: 1px solid var(--border);
+  }
+  .oriz-static footer {
+    border-top: 1px solid var(--border);
+    color: var(--muted-foreground);
+  }
+  .oriz-static nav :where(ul, ol) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .oriz-static nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    border: 0;
+    border-radius: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    text-decoration: none;
+  }
+  .oriz-static nav a[aria-current="page"] {
+    background: var(--muted);
+    font-weight: 600;
+  }
+}
+@layer components {
+  .oriz-static .oriz-page {
+    width: min(100%, 80rem);
+    margin-inline: auto;
+    padding: clamp(1rem, 4vw, 2rem);
+  }
+  .oriz-static .oriz-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 1rem;
+  }
+  .oriz-static .oriz-card {
+    min-width: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    padding: 1rem;
+    background: var(--card);
+    color: var(--card-foreground);
+  }
+  .oriz-static .oriz-skip {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .oriz-static .oriz-skip:focus {
+    position: fixed;
+    top: 1rem;
+    left: 1rem;
+    z-index: 100;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    padding: 0.75rem 1rem;
+    border-radius: 0.5rem;
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+}
+@media (forced-colors: active) {
+  .oriz-static :focus-visible {
+    outline-color: Highlight;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .oriz-static {
+    scroll-behavior: auto;
+  }
+  .oriz-static :where(button, a, input, select, textarea) {
+    transition-duration: 0s;
+    animation-duration: 0s;
+  }
+}
