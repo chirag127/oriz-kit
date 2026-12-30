@@ -30,16 +30,30 @@ function writeStoredTheme(theme: Theme): void {
 /** Light/dark mode toggle button that syncs `.dark` on `<html>` and persists to `localStorage`. */
 export function ThemeToggle({ className }: ThemeToggleProps) {
   const [theme, setTheme] = React.useState<Theme>('light');
+  const followsSystem = React.useRef(false);
 
   React.useEffect(() => {
-    const prefersDark =
-      typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const initial = resolveTheme(readStoredTheme(), prefersDark);
+    const stored = readStoredTheme();
+    followsSystem.current = stored === 'system';
+    const media = followsSystem.current && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(prefers-color-scheme: dark)')
+      : null;
+    const initial = resolveTheme(stored, media?.matches ?? false);
     setTheme(initial);
     applyTheme(document.documentElement, initial);
+
+    const onSystemChange = (event: MediaQueryListEvent) => {
+      if (!followsSystem.current) return;
+      const next = resolveTheme('system', event.matches);
+      setTheme(next);
+      applyTheme(document.documentElement, next);
+    };
+    media?.addEventListener('change', onSystemChange);
+    return () => media?.removeEventListener('change', onSystemChange);
   }, []);
 
   const toggle = React.useCallback(() => {
+    followsSystem.current = false;
     setTheme((prev) => {
       const next: Theme = prev === 'dark' ? 'light' : 'dark';
       applyTheme(document.documentElement, next);

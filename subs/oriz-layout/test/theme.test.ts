@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { applyTheme, resolveTheme, THEME_STORAGE_KEY, themeInitScript } from '../src/theme.js';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { applyTheme, readThemeChoice, resolveTheme, saveThemeChoice, THEME_STORAGE_KEY, themeInitScript } from '../src/theme.js';
 
 describe('theme helpers', () => {
   beforeEach(() => {
@@ -9,11 +9,44 @@ describe('theme helpers', () => {
     window.localStorage.clear();
   });
 
-  it('resolves stored theme before system preference', () => {
-    expect(resolveTheme('dark', false)).toBe('dark');
-    expect(resolveTheme('light', true)).toBe('light');
-    expect(resolveTheme(null, true)).toBe('dark');
-    expect(resolveTheme('unknown', false)).toBe('light');
+  afterEach(() => vi.restoreAllMocks());
+
+  it.each([
+    [null, true, 'light'],
+    [undefined, true, 'light'],
+    ['unknown', true, 'light'],
+    ['light', true, 'light'],
+    ['dark', false, 'dark'],
+    ['system', true, 'dark'],
+    ['system', false, 'light'],
+  ])('resolves %s with system-dark %s to %s', (stored, prefersDark, expected) => {
+    expect(resolveTheme(stored, prefersDark)).toBe(expected);
+  });
+
+  it('reads only valid choices and defaults to light if storage is unavailable', () => {
+    expect(readThemeChoice(undefined)).toBe('light');
+    expect(readThemeChoice({ getItem: () => { throw new Error('blocked'); } })).toBe('light');
+    for (const value of ['light', 'dark', 'system'] as const) {
+      window.localStorage.setItem(THEME_STORAGE_KEY, value);
+      expect(readThemeChoice(window.localStorage)).toBe(value);
+    }
+    window.localStorage.setItem(THEME_STORAGE_KEY, 'invalid');
+    expect(readThemeChoice(window.localStorage)).toBe('light');
+    window.localStorage.removeItem(THEME_STORAGE_KEY);
+    expect(readThemeChoice(window.localStorage)).toBe('light');
+  });
+
+  it('persists each explicit choice, including system, and reports unavailable storage', () => {
+    for (const value of ['light', 'dark', 'system'] as const) {
+      expect(saveThemeChoice(value, window.localStorage)).toBe(true);
+      expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe(value);
+      expect(readThemeChoice(window.localStorage)).toBe(value);
+    }
+    expect(saveThemeChoice('system', undefined)).toBe(false);
+    expect(saveThemeChoice('system', {
+      setItem: () => { throw new Error('blocked'); },
+      removeItem: () => { throw new Error('unexpected removal'); },
+    })).toBe(false);
   });
 
   it('applies .dark class and colorScheme to root element', () => {
@@ -26,25 +59,35 @@ describe('theme helpers', () => {
     expect(document.documentElement.style.colorScheme).toBe('light');
   });
 
-  it('runs themeInitScript with stored preference and falls back when storage throws', () => {
-    window.localStorage.setItem(THEME_STORAGE_KEY, 'dark');
+  it.each([
+    [null, true, false],
+    ['invalid', true, false],
+    ['light', true, false],
+    ['dark', false, true],
+    ['system', true, true],
+    ['system', false, false],
+  ])('prepaints %s with system-dark %s without saving', (stored, systemDark, expectedDark) => {
+    if (stored !== null) window.localStorage.setItem(THEME_STORAGE_KEY, stored);
+    const setItem = vi.spyOn(Storage.prototype, 'setItem');
+    vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: systemDark } as MediaQueryList);
+    document.documentElement.classList.add('dark');
+
     new Function(themeInitScript)();
-    expect(document.documentElement.classList.contains('dark')).toBe(true);
 
-    document.documentElement.classList.remove('dark');
-    const getItemSpy = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
-      throw new Error('blocked');
-    });
-    const matchSpy = vi.spyOn(window, 'matchMedia').mockReturnValue({
-      matches: true,
-    } as MediaQueryList);
+    expect(document.documentElement.classList.contains('dark')).toBe(expectedDark);
+    expect(document.documentElement.style.colorScheme).toBe(expectedDark ? 'dark' : 'light');
+    expect(setItem).not.toHaveBeenCalled();
+    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe(stored);
+  });
 
-    try {
-      new Function(themeInitScript)();
-      expect(document.documentElement.classList.contains('dark')).toBe(true);
-    } finally {
-      getItemSpy.mockRestore();
-      matchSpy.mockRestore();
-    }
+  it('prepaints light when storage reads fail even on a dark system', () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('blocked'); });
+    const setItem = vi.spyOn(Storage.prototype, 'setItem');
+    vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true } as MediaQueryList);
+    document.documentElement.classList.add('dark');
+    new Function(themeInitScript)();
+    expect(document.documentElement.classList.contains('dark')).toBe(false);
+    expect(document.documentElement.style.colorScheme).toBe('light');
+    expect(setItem).not.toHaveBeenCalled();
   });
 });

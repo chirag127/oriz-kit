@@ -597,6 +597,56 @@ describe('SiteShell, ThemeToggle and lazy SearchPalette', () => {
     });
   });
 
+  it.each([
+    [null, false],
+    ['invalid', false],
+    ['light', false],
+    ['dark', true],
+    ['system', true],
+  ])('initializes the toggle from %s on a dark system without writing', async (stored, expectedDark) => {
+    mockViewportWidth(1280);
+    vi.mocked(window.matchMedia).mockImplementation((query) => ({
+      matches: query === '(prefers-color-scheme: dark)',
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }) as unknown as MediaQueryList);
+    if (stored !== null) window.localStorage.setItem('theme', stored);
+    const setItem = vi.spyOn(Storage.prototype, 'setItem');
+    await React.act(async () => { root.render(<ThemeToggle />); });
+    expect(document.documentElement.classList.contains('dark')).toBe(expectedDark);
+    expect(setItem).not.toHaveBeenCalled();
+    expect(window.localStorage.getItem('theme')).toBe(stored);
+  });
+
+  it('follows a saved system choice until the user toggles explicitly', async () => {
+    window.localStorage.setItem('theme', 'system');
+    let onChange: ((event: MediaQueryListEvent) => void) | undefined;
+    vi.spyOn(window, 'matchMedia').mockReturnValue({
+      matches: true,
+      addEventListener: (_type: string, listener: (event: MediaQueryListEvent) => void) => { onChange = listener; },
+      removeEventListener: vi.fn(),
+    } as unknown as MediaQueryList);
+    await React.act(async () => { root.render(<ThemeToggle />); });
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+    await React.act(async () => { onChange?.({ matches: false } as MediaQueryListEvent); });
+    expect(document.documentElement.classList.contains('dark')).toBe(false);
+    await React.act(async () => { container.querySelector('button')?.click(); });
+    expect(window.localStorage.getItem('theme')).toBe('dark');
+    await React.act(async () => { onChange?.({ matches: false } as MediaQueryListEvent); });
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+  });
+
+  it('keeps the toggle usable when storage is blocked on a dark system', async () => {
+    mockViewportWidth(1280);
+    vi.mocked(window.matchMedia).mockReturnValue({ matches: true } as MediaQueryList);
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('blocked'); });
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('blocked'); });
+    await React.act(async () => { root.render(<ThemeToggle />); });
+    expect(document.documentElement.classList.contains('dark')).toBe(false);
+    await React.act(async () => { container.querySelector('button')?.click(); });
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+  });
+
   it('toggles dark class and persists to localStorage', async () => {
     mockViewportWidth(1280);
     await React.act(async () => {

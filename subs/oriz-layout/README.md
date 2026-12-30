@@ -40,6 +40,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 }
 ```
 
+With no valid saved preference (or when storage is unavailable), the theme starts in light mode,
+regardless of the operating system. A saved `light` or `dark` preference is respected; a saved
+`system` preference follows the operating system. The light/dark toggle saves the choice only when
+used. Choosing either mode replaces a previous `system` preference.
+
 ### 3. Wrap pages in `<SiteShell>`
 
 ```tsx

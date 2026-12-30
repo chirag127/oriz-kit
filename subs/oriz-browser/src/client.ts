@@ -2,19 +2,19 @@ export type ThemeChoice = 'light' | 'dark' | 'system';
 
 const KEY = 'theme';
 
-/** Read the stored theme choice. Missing or blocked storage means "system". */
+/** Read the stored theme choice. Missing, invalid or blocked storage means "light". */
 export function readTheme(): ThemeChoice {
   try {
     const v = localStorage.getItem(KEY);
-    return v === 'light' || v === 'dark' ? v : 'system';
+    return v === 'light' || v === 'dark' || v === 'system' ? v : 'light';
   } catch {
-    return 'system';
+    return 'light';
   }
 }
 
 /**
  * Persist under the shared local-data lock without overwriting a newer stored value.
- * "system" removes the key. False means no preference was saved; there is no unlocked fallback.
+ * False means no preference was saved; there is no unlocked fallback.
  * An optional signal invalidates a pending choice before it can write.
  */
 export async function writeTheme(choice: ThemeChoice, signal?: AbortSignal): Promise<boolean> {
@@ -24,8 +24,7 @@ export async function writeTheme(choice: ThemeChoice, signal?: AbortSignal): Pro
     if (!locks || signal?.aborted) return false;
     return await locks.request('oriz-notes-write', { mode: 'exclusive', ifAvailable: true }, (lock) => {
       if (!lock || signal?.aborted || localStorage.getItem(KEY) !== captured) return false;
-      if (choice === 'system') localStorage.removeItem(KEY);
-      else localStorage.setItem(KEY, choice);
+      localStorage.setItem(KEY, choice);
       return true;
     });
   } catch {
@@ -38,6 +37,29 @@ export function resolveDark(choice: ThemeChoice, systemDark: boolean): boolean {
 }
 
 export function applyTheme(root: HTMLElement, choice: ThemeChoice, systemDark: boolean): void {
+  renderTheme(root, choice, systemDark);
+  notifyTheme(root.ownerDocument, choice);
+}
+
+const themeNotifications = new WeakMap<Document, Event>();
+
+function notifyTheme(doc: Document, choice: ThemeChoice, ownNotifications?: WeakSet<Event>): void {
+  const Event = doc.defaultView?.CustomEvent;
+  if (!Event) return;
+  const previous = themeNotifications.get(doc);
+  previous?.stopImmediatePropagation();
+  const event = new Event('oriz-theme-change', { detail: choice });
+  ownNotifications?.add(event);
+  themeNotifications.set(doc, event);
+  try {
+    doc.dispatchEvent(event);
+  } finally {
+    if (previous) themeNotifications.set(doc, previous);
+    else themeNotifications.delete(doc);
+  }
+}
+
+function renderTheme(root: HTMLElement, choice: ThemeChoice, systemDark: boolean): void {
   const dark = resolveDark(choice, systemDark);
   root.classList.toggle('dark', dark);
   root.style.colorScheme = dark ? 'dark' : 'light';
@@ -51,7 +73,7 @@ export function applyTheme(root: HTMLElement, choice: ThemeChoice, systemDark: b
  * React sites: `<script dangerouslySetInnerHTML={{ __html: themeInitScript }} />`.
  */
 export const themeInitScript =
-  "(()=>{let s=null;try{s=localStorage.getItem('theme')}catch{}const d=s==='dark'||(s!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);const r=document.documentElement;r.classList.toggle('dark',d);r.style.colorScheme=d?'dark':'light';for(const m of document.querySelectorAll('meta[name=\"theme-color\"]'))m.content=d?'#111820':'#f7f5f0'})();";
+  "(()=>{let s=null;try{s=localStorage.getItem('theme')}catch{}const d=s==='dark'||(s==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);const r=document.documentElement;r.classList.toggle('dark',d);r.style.colorScheme=d?'dark':'light';for(const m of document.querySelectorAll('meta[name=\"theme-color\"]'))m.content=d?'#111820':'#f7f5f0'})();";
 
 /**
  * Wires the shell header: theme choice buttons ([data-theme-choice]), and closing open menus
@@ -66,13 +88,14 @@ export function initShellMenus(doc: Document = document): () => void {
   let generation = 0;
   let active = true;
   let pending: AbortController | undefined;
+  const ownNotifications = new WeakSet<Event>();
   const announce = (message: string) => {
     for (const status of doc.querySelectorAll<HTMLElement>('[data-oriz-theme-status]')) {
       status.textContent = message;
     }
   };
   const sync = () => {
-    applyTheme(root, choice, media?.matches ?? false);
+    renderTheme(root, choice, media?.matches ?? false);
     for (const b of doc.querySelectorAll<HTMLButtonElement>('[data-theme-choice]')) {
       b.setAttribute('aria-pressed', String(b.dataset.themeChoice === choice));
     }
@@ -82,9 +105,9 @@ export function initShellMenus(doc: Document = document): () => void {
     const b = typeof t?.closest === 'function' ? t.closest<HTMLButtonElement>('[data-theme-choice]') : null;
     const selected = b?.dataset.themeChoice;
     if (!b || (selected !== 'light' && selected !== 'dark' && selected !== 'system')) return;
-    const action = ++generation;
     pending?.abort();
     const controller = new AbortController();
+    const action = ++generation;
     pending = controller;
     choice = selected;
     sync();
@@ -92,6 +115,9 @@ export function initShellMenus(doc: Document = document): () => void {
     const menu = b.closest('details');
     menu?.removeAttribute('open');
     menu?.querySelector<HTMLElement>('summary')?.focus();
+    if (!active || action !== generation || controller.signal.aborted) return;
+    notifyTheme(doc, selected, ownNotifications);
+    if (!active || action !== generation || controller.signal.aborted) return;
     const saved = await writeTheme(selected, controller.signal);
     if (!active || action !== generation) return;
     pending = undefined;
@@ -100,6 +126,17 @@ export function initShellMenus(doc: Document = document): () => void {
         ? 'Theme preference saved.'
         : 'Theme applied to this page only. The preference could not be saved. Try again.',
     );
+  };
+  const onThemeChange = (e: Event) => {
+    if (ownNotifications.has(e)) return;
+    const selected = (e as CustomEvent<ThemeChoice>).detail;
+    if (selected !== 'light' && selected !== 'dark' && selected !== 'system') return;
+    ++generation;
+    pending?.abort();
+    pending = undefined;
+    choice = selected;
+    sync();
+    announce('Theme updated on this page.');
   };
   const onStorage = (e: StorageEvent) => {
     if (e.key !== KEY && e.key !== null) return;
@@ -114,6 +151,7 @@ export function initShellMenus(doc: Document = document): () => void {
     choice = readTheme();
     sync();
     announce('Theme preference updated in another tab.');
+    notifyTheme(doc, choice, ownNotifications);
   };
   const selector = 'details[data-oriz-menu]';
   const closeOutside = (target: Node | null) => {
@@ -164,6 +202,7 @@ export function initShellMenus(doc: Document = document): () => void {
     menu.querySelector<HTMLElement>(':scope > summary')?.focus();
   };
   sync();
+  doc.addEventListener('oriz-theme-change', onThemeChange);
   media?.addEventListener('change', sync);
   doc.defaultView?.addEventListener('storage', onStorage);
   doc.addEventListener('click', choose);
@@ -177,6 +216,7 @@ export function initShellMenus(doc: Document = document): () => void {
     active = false;
     ++generation;
     pending?.abort();
+    doc.removeEventListener('oriz-theme-change', onThemeChange);
     media?.removeEventListener('change', sync);
     doc.defaultView?.removeEventListener('storage', onStorage);
     doc.removeEventListener('click', choose);

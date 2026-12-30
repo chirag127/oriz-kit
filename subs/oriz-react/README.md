@@ -30,7 +30,8 @@ The shared frame keeps its header and sidebar nonsticky. Phone menus stay within
 text; reading content can opt into `.oriz-reading` for 18px text and balanced headings. Kit controls and links
 retain visible keyboard focus, including Windows high-contrast mode, and kit overlays respect reduced motion.
 `BaseLayout` and the React `themeInitScript` synchronize the selected theme with native controls and browser
-chrome before hydration. Put the React script after your theme-color metadata in the document head.
+chrome before hydration. A missing or unreadable preference defaults to Light; an explicit System choice follows
+the device theme. Put the React script after your theme-color metadata in the document head.
 
 ## Local build and package
 
