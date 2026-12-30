@@ -9,6 +9,7 @@
 
 import type { ChatDelta, ChatMessage } from '../core.js';
 import { ProviderError } from '../core.js';
+import { readErrorBody } from '../sse.js';
 import { GEMINI_WEB_URL } from './providers.js';
 import { formatPrompt, parseCookieHeader, readLines, tryJson } from './text.js';
 
@@ -114,7 +115,10 @@ export async function* geminiWebChat(f: typeof fetch, req: GeminiWebRequest): As
   const cookies = parseCookieHeader(req.cookie);
   if (!cookies.get('__Secure-1PSID')) throw new ProviderError(401, 'Gemini web: the cookie has no __Secure-1PSID');
   const page = await f(`${GEMINI_WEB_URL}/app`, { headers: { cookie: req.cookie }, signal: req.signal });
-  if (!page.ok) throw new ProviderError(page.status, `HTTP ${page.status}`, page.headers.get('retry-after'));
+  if (!page.ok) {
+    const text = await readErrorBody(page).catch(() => '');
+    throw new ProviderError(page.status, `HTTP ${page.status}`, page.headers.get('retry-after'), text.slice(0, 300));
+  }
   const { at, bl, sid } = parseAppPage(await page.text());
   if (!at) throw new ProviderError(401, 'Gemini web: the cookie is not signed in (no SNlM0e token)');
 
@@ -140,7 +144,7 @@ export async function* geminiWebChat(f: typeof fetch, req: GeminiWebRequest): As
     signal: req.signal,
   });
   if (!res.ok) {
-    const text = await res.text().catch(() => '');
+    const text = await readErrorBody(res).catch(() => '');
     throw new ProviderError(res.status, `HTTP ${res.status}`, res.headers.get('retry-after'), text.slice(0, 300));
   }
   let last = '';

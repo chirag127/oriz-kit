@@ -16,7 +16,7 @@ import {
   withTtfb,
 } from './core.js';
 import type { ProviderId } from './providers.js';
-import { type ChunkMeta, readDeltas } from './sse.js';
+import { type ChunkMeta, readDeltas, readErrorBody } from './sse.js';
 
 /**
  * Privacy floor for a request:
@@ -91,7 +91,7 @@ export async function* post(
     signal,
   });
   if (!res.ok) {
-    const text = await res.text().catch(() => '');
+    const text = await readErrorBody(res).catch(() => '');
     throw new ProviderError(res.status, `HTTP ${res.status}`, res.headers.get('retry-after'), text.slice(0, 500));
   }
   yield* readDeltas(res, { onMeta: extra.onMeta });

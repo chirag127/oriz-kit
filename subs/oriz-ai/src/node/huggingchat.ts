@@ -8,6 +8,7 @@
 
 import type { ChatDelta, ChatMessage } from '../core.js';
 import { ProviderError } from '../core.js';
+import { readErrorBody } from '../sse.js';
 import { HUGGINGCHAT_URL } from './providers.js';
 import { formatPrompt, readLines, tryJson } from './text.js';
 
@@ -22,7 +23,7 @@ export interface HuggingChatRequest {
 }
 
 async function fail(res: Response): Promise<never> {
-  const text = await res.text().catch(() => '');
+  const text = await readErrorBody(res).catch(() => '');
   throw new ProviderError(res.status, `HTTP ${res.status}`, res.headers.get('retry-after'), text.slice(0, 300));
 }
 

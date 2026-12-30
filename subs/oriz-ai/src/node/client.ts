@@ -20,7 +20,7 @@ import { Breaker, DEFAULT_RETRIES, ProviderError, SeenIds, StaleReplyError } fro
 import { ollamaBaseUrl, probeOllama } from '../models.js';
 import { ANTHROPIC_URL, G4F_EXPLICIT_MODEL, G4F_URL, HORDE_ANON_KEY, HORDE_URL } from '../providers.js';
 import { type RuntimeName, runtimeBlocker, sendsBrowserOrigin } from '../runtime/profiles.js';
-import { readAnthropic } from '../sse.js';
+import { readAnthropic, readErrorBody } from '../sse.js';
 import { geminiWebChat } from './gemini-web.js';
 import { huggingChat } from './huggingchat.js';
 import {
@@ -323,7 +323,7 @@ export function createNodeAiClient(opts: NodeAiClientOptions = {}): NodeAiClient
               signal,
             });
             if (!res.ok) {
-              const text = await res.text().catch(() => '');
+              const text = await readErrorBody(res).catch(() => '');
               throw new ProviderError(
                 res.status,
                 `HTTP ${res.status}`,

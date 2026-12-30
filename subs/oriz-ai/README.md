@@ -220,6 +220,18 @@ A remote or LAN Ollama URL is not local in the browser. Restricted browser reque
 - **Stale-reply guard** on public gateways: a reply whose `created` is more than 60 s old, or whose `id` was seen
   before, is rejected before any text. The tier retries once with a stream or an explicit model.
 
+OpenAI-compatible and Anthropic chat responses are limited to 8 MiB of received body bytes, including SSE framing.
+Each SSE line is additionally limited to 1 MiB, excluding LF but including any CR. Limits are inclusive and checked
+before decoding or parsing the bytes that would exceed them; an oversized response fails rather than being truncated.
+The full byte length of each received chunk counts, even when it contains `[DONE]`. Streams are cancelled on a
+limit, `[DONE]`, or when the caller stops reading. Before any delta, ordinary provider failover rules apply; after a
+delta, an error is partial and no other provider is tried. HTTP error bodies are read only up to an 8 KiB UTF-8
+byte prefix and cancelled, with at most 500 characters retained in `ProviderError.body` (300 for the Node web-app
+providers). A prefix cut within a UTF-8 sequence may end in a replacement character. These limits cover these chat
+response readers, not model-list requests, on-device streams, or successful reverse-engineered web-app responses.
+The default userscript GM text transport buffers the response in the userscript manager before providing a
+`Response`; these are reader limits, not universal ingress-memory bounds.
+
 ## Providers
 
 Probe date for the Node results: 2026-12-11, plain `fetch` from Node, a random nonce in each prompt, so "fresh"

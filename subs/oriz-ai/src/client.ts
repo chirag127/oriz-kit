@@ -46,7 +46,7 @@ import {
   providerInfo,
   WEBLLM_DEFAULT_MODEL,
 } from './providers.js';
-import { readAnthropic, readText } from './sse.js';
+import { readAnthropic, readErrorBody, readText } from './sse.js';
 
 export { type ChatRequest, ChatStream, type Privacy } from './chain.js';
 
@@ -459,7 +459,7 @@ export function createAiClient(opts: AiClientOptions = {}): AiClient {
           signal,
         });
         if (!res.ok) {
-          const text = await res.text().catch(() => '');
+          const text = await readErrorBody(res).catch(() => '');
           throw new ProviderError(res.status, `HTTP ${res.status}`, res.headers.get('retry-after'), text.slice(0, 500));
         }
         yield* readAnthropic(res);
